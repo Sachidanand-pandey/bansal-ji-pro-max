@@ -1,0 +1,1 @@
+Blender is not used in this project. This folder is retained only because it existed in the original starter scaffold.

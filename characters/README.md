@@ -1,0 +1,1 @@
+Character artwork is drawn procedurally by scripts/video_builder.py in this starter version. Later we can replace these drawings with custom consistent character assets.

@@ -1,0 +1,45 @@
+import argparse
+import sys
+from datetime import date
+from pathlib import Path
+
+from render_3d_short import render_short
+from upload_youtube import upload_video
+
+ROOT = Path(__file__).resolve().parent
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Daily 3D Short automation: Generate -> Render -> Upload")
+    parser.add_argument("--date", default=date.today().isoformat(), help="Episode date YYYY-MM-DD")
+    parser.add_argument("--episode", type=int, default=None, help="Optional episode template override")
+    parser.add_argument("--topic", default=None, help="Optional reference/topic for brainrot story generation")
+    parser.add_argument(
+        "--privacy",
+        choices=["private", "unlisted", "public"],
+        default="private",
+        help="YouTube privacy status (default: private)",
+    )
+    parser.add_argument("--skip-upload", action="store_true", help="Only generate & render MP4")
+    parser.add_argument("--force", action="store_true", help="Re-render even if today's MP4 exists")
+    args = parser.parse_args()
+
+    mp4_path = ROOT / "output" / f"episode_3d_{args.date}.mp4"
+    try:
+        if mp4_path.exists() and not args.force:
+            print(f"Today's 3D MP4 already exists: {mp4_path}")
+        else:
+            mp4_path = render_short(day_string=args.date, episode_idx=args.episode, topic=args.topic)
+
+        if args.skip_upload:
+            print("Skipping YouTube upload (--skip-upload).")
+            return
+
+        upload_video(video_path=mp4_path, privacy=args.privacy)
+    except Exception as exc:
+        print(f"\nDAILY PIPELINE ERROR: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

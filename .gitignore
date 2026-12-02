@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+output/*.mp4
+audio/*.mp3
+audio/*.wav
+godot_3d/.godot/
+godot_3d/assets/audio/*.mp3
+godot_3d/assets/audio/*.wav
+godot_3d/assets/audio/*.import
+frames/
+.cache/
+.env
+client_secret*.json
+token*.json

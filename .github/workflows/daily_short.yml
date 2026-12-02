@@ -1,0 +1,147 @@
+name: Daily 3D Short
+
+on:
+  schedule:
+    # 08:00 AM IST (UTC+05:30) every day
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+    inputs:
+      privacy:
+        description: "YouTube privacy status"
+        required: true
+        default: "public"
+        type: choice
+        options:
+          - private
+          - unlisted
+          - public
+      episode:
+        description: "Optional episode template index (leave blank for daily brainrot)"
+        required: false
+        default: ""
+        type: string
+      topic:
+        description: "Optional brainrot topic / reference idea"
+        required: false
+        default: ""
+        type: string
+      skip_upload:
+        description: "Render video only without uploading to YouTube"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  generate-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg \
+            xvfb \
+            mesa-vulkan-drivers \
+            libvulkan1 \
+            libgl1-mesa-dri \
+            libglu1-mesa \
+            libxi6 \
+            libxcursor1 \
+            libxinerama1 \
+            libxrandr2 \
+            libxkbcommon0 \
+            libasound2t64 \
+            fonts-noto-core \
+            fonts-noto-color-emoji \
+            fonts-dejavu-core \
+            curl \
+            unzip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Cache Godot 4.7.2 Linux binary
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: .godot-bin
+          key: godot-4.7.2-stable-linux-x86_64
+
+      - name: Download Godot 4.7.2 Linux binary
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p .godot-bin
+          curl -fL "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip" -o /tmp/godot.zip
+          unzip -o /tmp/godot.zip -d /tmp/godot_extract
+          BIN_PATH=$(find /tmp/godot_extract -maxdepth 2 -type f -name "Godot_v*" | head -n 1)
+          mv "$BIN_PATH" .godot-bin/godot
+          chmod +x .godot-bin/godot
+          rm -rf /tmp/godot.zip /tmp/godot_extract
+
+      - name: Configure YouTube OAuth credentials
+        id: yt-creds
+        env:
+          CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
+          TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+        run: |
+          if [ -n "$CLIENT_SECRET_JSON" ] && [ -n "$TOKEN_JSON" ]; then
+            printf '%s' "$CLIENT_SECRET_JSON" > client_secret.json
+            printf '%s' "$TOKEN_JSON" > token.json
+            echo "has_creds=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "YouTube secrets not configured; video will be rendered with --skip-upload."
+            echo "has_creds=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Generate, render 3D Short, and upload
+        env:
+          GODOT_PATH: ${{ github.workspace }}/.godot-bin/godot
+          GODOT_EXTRA_ARGS: "--rendering-method gl_compatibility"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          INPUT_PRIVACY: ${{ inputs.privacy || 'public' }}
+          INPUT_EPISODE: ${{ inputs.episode || '' }}
+          INPUT_TOPIC: ${{ inputs.topic || '' }}
+          INPUT_SKIP_UPLOAD: ${{ inputs.skip_upload || false }}
+          HAS_CREDS: ${{ steps.yt-creds.outputs.has_creds }}
+        run: |
+          ARGS=(--force --privacy "$INPUT_PRIVACY")
+          if [ -n "$INPUT_EPISODE" ]; then
+            ARGS+=(--episode "$INPUT_EPISODE")
+          fi
+          if [ -n "$INPUT_TOPIC" ]; then
+            ARGS+=(--topic "$INPUT_TOPIC")
+          fi
+          if [ "$INPUT_SKIP_UPLOAD" = "true" ] || [ "$HAS_CREDS" != "true" ]; then
+            ARGS+=(--skip-upload)
+          fi
+          xvfb-run -a -s "-screen 0 1280x1024x24" python run_daily.py "${ARGS[@]}"
+
+      - name: Upload rendered Short artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: malik-ji-3d-short
+          path: output/episode_3d_*.mp4
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Clean up OAuth credential files
+        if: always()
+        run: rm -f client_secret.json token.json

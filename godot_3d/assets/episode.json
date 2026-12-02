@@ -1,0 +1,423 @@
+{
+  "series": "MALIK JI PRO MAX",
+  "date": "2026-12-02",
+  "title": "PANKHA SPEED TAX 🌀",
+  "youtube_title": "Malik Ji ne pankha 5 pe chalane pe fine laga diya 💀 | Malik Ji Pro Max #Shorts",
+  "youtube_description": "Malik Ji ne pankha 5 pe chalane pe fine laga diya 💀 | Malik Ji Pro Max #Shorts\n\nDaily Hindi Office Brainrot 3D Shorts — Malik Ji, Chintu, Tanvi aur Chacha Ji!\n#MalikJiProMax #Brainrot #OfficeComedy #HindiShorts #CorporateMemes #Shorts",
+  "youtube_tags": [
+    "Malik Ji Pro Max",
+    "Malik Ji",
+    "Hindi Brainrot",
+    "Office Comedy",
+    "Hindi Shorts",
+    "Corporate Memes",
+    "Shorts"
+  ],
+  "shots": [
+    {
+      "index": 1,
+      "speaker": "narrator",
+      "speaker_name": "NARRATOR",
+      "color": [
+        0.95,
+        0.95,
+        0.98
+      ],
+      "text": "Garmi 45 degree hai... par Malik Ji ne ceiling fan ke regulator pe lock laga diya!",
+      "voice_text": "गर्मी पैंतालीस डिग्री है... पर मलिक जी ने सीलिंग फ़ैन के रेगुलेटर पर लॉक लगा दिया!",
+      "duration": 4.8,
+      "cam_from": [
+        -2.8,
+        2.35,
+        3.9
+      ],
+      "cam_to": [
+        2.2,
+        2.25,
+        3.6
+      ],
+      "look_from": [
+        -0.6,
+        1.15,
+        -1.6
+      ],
+      "look_to": [
+        0.4,
+        1.15,
+        -1.4
+      ],
+      "speed_lines": false,
+      "stamp": "BRAINROT ALERT 🚨",
+      "black_card": "",
+      "expr": {
+        "tanvi": "tired",
+        "malik": "smug"
+      },
+      "actions": {},
+      "shake": 0.04,
+      "fov_punch": 0.0,
+      "tilt": 0.0,
+      "flash": true,
+      "sfx": "boom",
+      "stamp_color": [
+        1.0,
+        0.85,
+        0.3
+      ]
+    },
+    {
+      "index": 2,
+      "speaker": "malik",
+      "speaker_name": "MALIK JI",
+      "color": [
+        0.96,
+        0.56,
+        0.24
+      ],
+      "text": "Pankha 2 se upar gaya toh har extra number pe ₹100 hawa tax katega!",
+      "voice_text": "पंखा दो से ऊपर गया तो हर एक्स्ट्रा नंबर पर सौ रुपये हवा टैक्स कटेगा!",
+      "duration": 4.42,
+      "cam_from": [
+        -0.15,
+        1.18,
+        -0.78
+      ],
+      "cam_to": [
+        -0.3,
+        1.32,
+        -1.16
+      ],
+      "look_from": [
+        -0.3,
+        1.5,
+        -2.05
+      ],
+      "look_to": [
+        -0.3,
+        1.54,
+        -2.05
+      ],
+      "speed_lines": true,
+      "stamp": "HAWA TAX 💨",
+      "black_card": "",
+      "expr": {
+        "malik": "angry"
+      },
+      "actions": {
+        "malik": "spin"
+      },
+      "shake": 0.05,
+      "fov_punch": 35.0,
+      "tilt": -5.0,
+      "flash": false,
+      "sfx": "boom",
+      "stamp_color": [
+        1.0,
+        0.78,
+        0.45
+      ]
+    },
+    {
+      "index": 3,
+      "speaker": "chintu",
+      "speaker_name": "CHINTU",
+      "color": [
+        0.36,
+        0.76,
+        1.0
+      ],
+      "text": "Sir, mere laptop se itni garmi nikal rahi hai ki uspe Chacha Ji papad sek rahe hain!",
+      "voice_text": "सर, मेरे लैपटॉप से इतनी गर्मी निकल रही है कि उसपर चाचा जी पापड़ सेक रहे हैं!",
+      "duration": 4.8,
+      "cam_from": [
+        -1.15,
+        1.5,
+        2.45
+      ],
+      "cam_to": [
+        -1.35,
+        1.48,
+        1.75
+      ],
+      "look_from": [
+        -1.55,
+        1.35,
+        -0.95
+      ],
+      "look_to": [
+        -1.55,
+        1.35,
+        0.25
+      ],
+      "speed_lines": false,
+      "stamp": "",
+      "black_card": "",
+      "expr": {
+        "chintu": "shocked"
+      },
+      "actions": {
+        "chintu": "spin"
+      },
+      "shake": 0.0,
+      "fov_punch": 40.0,
+      "tilt": 0.0,
+      "flash": false,
+      "sfx": "glitch",
+      "walk": {
+        "char": "chintu",
+        "from": [
+          -1.55,
+          0.0,
+          -1.35
+        ],
+        "to": [
+          -1.55,
+          0.0,
+          0.2
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "speaker": "tanvi",
+      "speaker_name": "TANVI",
+      "color": [
+        0.76,
+        0.58,
+        0.98
+      ],
+      "text": "Split AC sirf Malik Ji ke ego ko thanda rakhne ke liye wall pe laga hai!",
+      "voice_text": "स्प्लिट एसी सिर्फ़ मलिक जी के ईगो को ठंडा रखने के लिए वॉल पर लगा है!",
+      "duration": 4.8,
+      "cam_from": [
+        1.25,
+        1.48,
+        1.45
+      ],
+      "cam_to": [
+        1.42,
+        1.48,
+        1.22
+      ],
+      "look_from": [
+        1.65,
+        1.38,
+        0.15
+      ],
+      "look_to": [
+        1.65,
+        1.38,
+        0.15
+      ],
+      "speed_lines": false,
+      "stamp": "ROASTED 🔥",
+      "black_card": "",
+      "expr": {
+        "tanvi": "smug"
+      },
+      "actions": {},
+      "shake": 0.0,
+      "fov_punch": 0.0,
+      "tilt": 4.0,
+      "flash": false,
+      "sfx": "ding",
+      "stamp_color": [
+        0.88,
+        0.76,
+        1.0
+      ]
+    },
+    {
+      "index": 5,
+      "speaker": "narrator",
+      "speaker_name": "NARRATOR",
+      "color": [
+        0.95,
+        0.95,
+        0.98
+      ],
+      "text": "Aur phir office ka dimaag poora hang ho gaya!",
+      "voice_text": "और फिर ऑफ़िस का दिमाग़ पूरा हैंग हो गया!",
+      "duration": 3.2700000000000005,
+      "cam_from": [
+        -2.8,
+        2.35,
+        3.9
+      ],
+      "cam_to": [
+        2.2,
+        2.25,
+        3.6
+      ],
+      "look_from": [
+        -0.6,
+        1.15,
+        -1.6
+      ],
+      "look_to": [
+        0.4,
+        1.15,
+        -1.4
+      ],
+      "speed_lines": false,
+      "stamp": "",
+      "black_card": "MEANWHILE...\nSYSTEM HANG HO GAYA 💀",
+      "expr": {},
+      "actions": {},
+      "shake": 0.0,
+      "fov_punch": 0.0,
+      "tilt": 0.0,
+      "flash": true,
+      "sfx": "glitch"
+    },
+    {
+      "index": 6,
+      "speaker": "malik",
+      "speaker_name": "MALIK JI",
+      "color": [
+        0.96,
+        0.56,
+        0.24
+      ],
+      "text": "Garmi lag rahi hai toh thande comments padho! Budget ₹500 hi rahega!",
+      "voice_text": "गर्मी लग रही है तो ठंडे कमेंट्स पढ़ो! बजट पाँच सौ रुपये ही रहेगा!",
+      "duration": 3.96,
+      "cam_from": [
+        -0.25,
+        1.56,
+        -0.55
+      ],
+      "cam_to": [
+        -0.3,
+        1.56,
+        -1.02
+      ],
+      "look_from": [
+        -0.3,
+        1.43,
+        -2.05
+      ],
+      "look_to": [
+        -0.3,
+        1.44,
+        -2.05
+      ],
+      "speed_lines": true,
+      "stamp": "SIGMA BUDGET",
+      "black_card": "",
+      "expr": {
+        "malik": "angry"
+      },
+      "actions": {
+        "malik": "big_head",
+        "chintu": "panic"
+      },
+      "shake": 0.09,
+      "fov_punch": 34.0,
+      "tilt": -7.0,
+      "flash": true,
+      "sfx": "chaos",
+      "stamp_color": [
+        1.0,
+        0.68,
+        0.68
+      ]
+    },
+    {
+      "index": 7,
+      "speaker": "chacha",
+      "speaker_name": "CHACHA JI",
+      "color": [
+        0.32,
+        0.86,
+        0.52
+      ],
+      "text": "Maine toh AC ke pipe mein baraf daal ke apna alag fridge bana liya!",
+      "voice_text": "मैंने तो एसी के पाइप में बर्फ़ डालकर अपना अलग फ़्रिज बना लिया!",
+      "duration": 4.42,
+      "cam_from": [
+        2.15,
+        1.46,
+        1.95
+      ],
+      "cam_to": [
+        2.95,
+        1.44,
+        1.35
+      ],
+      "look_from": [
+        3.65,
+        1.42,
+        0.95
+      ],
+      "look_to": [
+        3.65,
+        1.45,
+        0.95
+      ],
+      "speed_lines": false,
+      "stamp": "DESI JUGAAD 🧊",
+      "black_card": "",
+      "expr": {
+        "chacha": "smug",
+        "chintu": "shocked"
+      },
+      "actions": {
+        "chacha": "spin"
+      },
+      "shake": 0.0,
+      "fov_punch": 38.0,
+      "tilt": 5.0,
+      "flash": false,
+      "sfx": "boom",
+      "stamp_color": [
+        0.7,
+        1.0,
+        0.78
+      ]
+    },
+    {
+      "index": 8,
+      "speaker": "narrator",
+      "speaker_name": "NARRATOR",
+      "color": [
+        0.95,
+        0.95,
+        0.98
+      ],
+      "text": "Is video ko apne office group mein bhejo aur Malik Ji ko tag karo! Like & Subscribe!",
+      "voice_text": "इस वीडियो को अपने ऑफ़िस ग्रुप में भेजो और मलिक जी को टैग करो! लाइक एंड सब्सक्राइब!",
+      "duration": 4.8,
+      "cam_from": [
+        0.0,
+        2.45,
+        4.4
+      ],
+      "cam_to": [
+        0.4,
+        2.65,
+        5.2
+      ],
+      "look_from": [
+        0.0,
+        1.15,
+        -1.2
+      ],
+      "look_to": [
+        0.0,
+        1.15,
+        -1.2
+      ],
+      "speed_lines": false,
+      "stamp": "TAG YOUR BOSS 💀",
+      "black_card": "",
+      "expr": {},
+      "actions": {},
+      "shake": 0.0,
+      "fov_punch": 0.0,
+      "tilt": 0.0,
+      "flash": false,
+      "sfx": "ding"
+    }
+  ]
+}

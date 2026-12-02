@@ -1,0 +1,50 @@
+{
+  "series": "Bansal Ji Pro Max",
+  "date": "2026-12-01",
+  "title": "ऑफिस का नया नियम | Bansal Ji Pro Max",
+  "format": "1080x1920",
+  "scenes": [
+    {
+      "number": 1,
+      "speaker": "bansal",
+      "speaker_name": "बंसल जी",
+      "dialogue": "सुप्रभात टीम! आज है ऑफिस का नया नियम।",
+      "seconds": 8
+    },
+    {
+      "number": 2,
+      "speaker": "bansal",
+      "speaker_name": "बंसल जी",
+      "dialogue": "आज से ऑफिस में कोई बहाना नहीं चलेगा।",
+      "seconds": 8
+    },
+    {
+      "number": 3,
+      "speaker": "chintu",
+      "speaker_name": "चिंटू",
+      "dialogue": "सर, ये नियम लागू करने के लिए भी एक बहाना चाहिए।",
+      "seconds": 8
+    },
+    {
+      "number": 4,
+      "speaker": "tanvi",
+      "speaker_name": "तन्वी",
+      "dialogue": "चाचा जी, आप तो नियम से पहले ही रिटायर हो गए!",
+      "seconds": 8
+    },
+    {
+      "number": 5,
+      "speaker": "chacha",
+      "speaker_name": "चाचा जी",
+      "dialogue": "हमारे ज़माने में बहाने नहीं, सीधे छुट्टी ली जाती थी!",
+      "seconds": 8
+    },
+    {
+      "number": 6,
+      "speaker": "bansal",
+      "speaker_name": "बंसल जी",
+      "dialogue": "बस बहुत हुआ! कल से सब समय पर काम करेंगे... शायद!",
+      "seconds": 8
+    }
+  ]
+}

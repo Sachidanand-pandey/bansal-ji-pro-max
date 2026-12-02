@@ -501,6 +501,524 @@ BRAINROT_ARCS = [
             "DESI JUGAAD 🧊",
         ),
     },
+    {
+        "slug": "lunchbox_gst",
+        "title": "TIFFIN OPENING TAX 🍱",
+        "youtube_title": "Malik Ji ne office mein tiffin kholne pe bhi tax laga diya 💀 | Malik Ji Pro Max #Shorts",
+        "hook": (
+            "Lunch time! Par jaise hi Chintu ne tiffin khola, Malik Ji calculator leke aa gaye!",
+            "लंच टाइम! पर जैसे ही चिंटू ने टिफ़िन खोला, मालिक जी कैलकुलेटर लेकर आ गए!",
+        ),
+        "malik_rule": (
+            "Office ke microwave aur khushbu ka bill kaun dega? Har roti pe ₹20 platform fee!",
+            "ऑफ़िस के माइक्रोवेव और ख़ुशबू का बिल कौन देगा? हर रोटी पर बीस रुपये प्लैटफ़ॉर्म फ़ी!",
+            "ROTI TAX 🫓",
+        ),
+        "chintu_reply": (
+            "Sir, meri maa ne bhindi bheji hai... ispe bhi GST lagega toh main hawa kha ke kaam karoon?!",
+            "सर, मेरी माँ ने भिंडी भेजी है... इसपर भी जीएसटी लगेगा तो मैं हवा खाकर काम करूँ?!",
+        ),
+        "tanvi_burn": (
+            "Zomato se bhi zyada convenience fee toh Malik Ji tiffin pe laga rahe hain!",
+            "ज़ोमैटो से भी ज़्यादा कन्वीनियंस फ़ी तो मालिक जी टिफ़िन पर लगा रहे हैं!",
+            "ZOMATO WHO? 💀",
+        ),
+        "malik_double": (
+            "Chup! Jo office mein paneer laayega usko luxury slab mein 28% extra kaam karna hoga!",
+            "चुप! जो ऑफ़िस में पनीर लाएगा उसको लक्ज़री स्लैब में अट्ठाईस परसेंट एक्स्ट्रा काम करना होगा!",
+            "PANEER SLAB 28%",
+        ),
+        "chacha_twist": (
+            "Main toh khali tiffin laata hoon aur sabke lunch mein se 'quality check' ke naam pe kha leta hoon!",
+            "मैं तो खाली टिफ़िन लाता हूँ और सबके लंच में से क्वालिटी चेक के नाम पर खा लेता हूँ!",
+            "TAX FREE CHACHA 😎",
+        ),
+    },
+    {
+        "slug": "bigg_boss_cctv",
+        "title": "OFFICE BANA BIGG BOSS 👁️",
+        "youtube_title": "Malik Ji ne office ke CCTV ko Bigg Boss bana diya 😂 | Malik Ji Pro Max #Shorts",
+        "hook": (
+            "Shocking! Malik Ji ne office mein naya 4K CCTV lagwa ke Bigg Boss wali awaaz chala di!",
+            "शॉकिंग! मालिक जी ने ऑफ़िस में नया फ़ोर-के सीसीटीवी लगवाकर बिग बॉस वाली आवाज़ चला दी!",
+        ),
+        "malik_rule": (
+            "Bigg Boss chahte hain ki Chintu apni neend tyag ke turant Excel sheet complete kare!",
+            "बिग बॉस चाहते हैं कि चिंटू अपनी नींद त्यागकर तुरंत एक्सेल शीट कंप्लीट करे!",
+            "MALIK BOSS 👁️",
+        ),
+        "chintu_reply": (
+            "Sir, washroom ke bahar bhi mic laga diya! Ab chhup ke reels bhi nahi dekh sakta!",
+            "सर, वॉशरूम के बाहर भी माइक लगा दिया! अब छुपकर रील्स भी नहीं देख सकता!",
+        ),
+        "tanvi_burn": (
+            "Weekend Ka Vaar mein Malik Ji appraisal nahi, seedha elimination announce karte hain!",
+            "वीकेंड का वार में मालिक जी अप्रेज़ल नहीं, सीधा एलिमिनेशन अनाउंस करते हैं!",
+            "NOMINATED 💀",
+        ),
+        "malik_double": (
+            "Aaj ka task: jo sabse kam bathroom break lega, usko ek free chai token milega!",
+            "आज का टास्क: जो सबसे कम बाथरूम ब्रेक लेगा, उसको एक फ़्री चाय टोकन मिलेगा!",
+            "CAPTAIN TASK 🏆",
+        ),
+        "chacha_twist": (
+            "Maine toh CCTV ke saamne cardboard ka apna cutout rakh diya... camera 3 din se confuse hai!",
+            "मैंने तो सीसीटीवी के सामने कार्डबोर्ड का अपना कटआउट रख दिया... कैमरा तीन दिन से कन्फ़्यूज़ है!",
+            "PRO GAMER MOVE 🎮",
+        ),
+    },
+    {
+        "slug": "kundali_hiring",
+        "title": "KUNDALI SE HIRING 🔮",
+        "youtube_title": "Malik Ji ne resume chhod ke kundali dekh ke hiring shuru kar di 😂 #Shorts",
+        "hook": (
+            "HR shock mein hai! Malik Ji ne resume aur coding test band karke kundali mangwa li!",
+            "एचआर शॉक में है! मालिक जी ने रिज़्यूमे और कोडिंग टेस्ट बंद करके कुंडली मँगवा ली!",
+        ),
+        "malik_rule": (
+            "Python aaye ya na aaye, agar shani bhaari hai toh server crash karwa dega! Kundali dikhao!",
+            "पाइथन आए या न आए, अगर शनि भारी है तो सर्वर क्रैश करवा देगा! कुंडली दिखाओ!",
+            "MANGAL DOSH 🔮",
+        ),
+        "chintu_reply": (
+            "Sir, mere resume mein 5-star Python skill hai... par pandit ji bole mujhe chai ka yog hai!",
+            "सर, मेरे रिज़्यूमे में फ़ाइव-स्टार पाइथन स्किल है... पर पंडित जी बोले मुझे चाय का योग है!",
+        ),
+        "tanvi_burn": (
+            "Company ka code Mercury retrograde mein likha tha kya jo roz subah crash hota hai?",
+            "कंपनी का कोड मर्करी रेट्रोग्रेड में लिखा था क्या जो रोज़ सुबह क्रैश होता है?",
+            "ASTRO BUG 🪐",
+        ),
+        "malik_double": (
+            "Kal se sab keyboard pe peela dhaaga baandh ke deploy karenge! No bugs guaranteed!",
+            "कल से सब कीबोर्ड पर पीला धागा बाँधकर डिप्लॉय करेंगे! नो बग्स गारंटीड!",
+            "VEDIC DEVOPS 🙏",
+        ),
+        "chacha_twist": (
+            "Meri kundali mein likha hai ki mujhe bina kaam kiye har mahine samosa aur salary milegi!",
+            "मेरी कुंडली में लिखा है कि मुझे बिना काम किए हर महीने समोसा और सैलरी मिलेगी!",
+            "RAJYOG ACTIVATED 👑",
+        ),
+    },
+    {
+        "slug": "soan_papdi_bonus",
+        "title": "BONUS MEIN SOAN PAPDI 📦",
+        "youtube_title": "Jab Malik Ji ne 1 lakh bonus bolke Soan Papdi ka dabba pakda diya 😭 #Shorts",
+        "hook": (
+            "Sabko laga is baar fat bonus milega... par Malik Ji ek bada red box leke aaye!",
+            "सबको लगा इस बार फ़ैट बोनस मिलेगा... पर मालिक जी एक बड़ा रेड बॉक्स लेकर आए!",
+        ),
+        "malik_rule": (
+            "Congratulations team! Yeh 2022 ki rare vintage Soan Papdi box tumhara annual bonus hai!",
+            "कांग्रेचुलेशन्स टीम! यह दो हज़ार बाईस की रेयर विंटेज सोन पापड़ी बॉक्स तुम्हारा एनुअल बोनस है!",
+            "VINTAGE BONUS 🎁",
+        ),
+        "chintu_reply": (
+            "Sir, is dabbe pe toh mera hi purana naam likha hai... yeh pichhle saal maine hi return kiya tha!",
+            "सर, इस डब्बे पर तो मेरा ही पुराना नाम लिखा है... यह पिछले साल मैंने ही रिटर्न किया था!",
+        ),
+        "tanvi_burn": (
+            "Is Soan Papdi ne jitna travel kiya hai, utna toh humare company ke client bhi nahi ghoome!",
+            "इस सोन पापड़ी ने जितना ट्रैवल किया है, उतना तो हमारी कंपनी के क्लाइंट भी नहीं घूमे!",
+            "WORLD TOUR 📦",
+        ),
+        "malik_double": (
+            "Recycled gift hai toh kya hua? Environment bachana bhi toh humara Q4 mission hai!",
+            "रीसाइकल्ड गिफ़्ट है तो क्या हुआ? एनवायरनमेंट बचाना भी तो हमारा क्यू-फ़ोर मिशन है!",
+            "GREENwashing 🌱",
+        ),
+        "chacha_twist": (
+            "Chup raho! Main toh isi dabbe mein eent bhar ke Malik Ji ke ghar shaadi mein de aaya hoon!",
+            "चुप रहो! मैं तो इसी डब्बे में ईंट भरकर मालिक जी के घर शादी में दे आया हूँ!",
+            "SAVAGE CHACHA 🔥",
+        ),
+    },
+    {
+        "slug": "face_scan_smile",
+        "title": "SMILE ATTENDANCE SCAN 😁",
+        "youtube_title": "Malik Ji ki nayi machine: bina smile kiye office mein entry band 😂 #Shorts",
+        "hook": (
+            "Office gate pe nayi AI machine lag gayi! Bina fake smile ke attendance mark nahi hogi!",
+            "ऑफ़िस गेट पर नई एआई मशीन लग गई! बिना फ़ेक स्माइल के अटेंडेंस मार्क नहीं होगी!",
+        ),
+        "malik_rule": (
+            "Sad face leke aane se office ka vibe kharab hota hai! 100% Colgate smile dikhao tab entry!",
+            "सैड फ़ेस लेकर आने से ऑफ़िस का वाइब ख़राब होता है! हंड्रेड परसेंट कोलगेट स्माइल दिखाओ तब एंट्री!",
+            "FAKE SMILE 😁",
+        ),
+        "chintu_reply": (
+            "Sir, Monday subah mera face machine dekh ke khud hi 'Error: Dead Inside' bol raha hai!",
+            "सर, मंडे सुबह मेरा फ़ेस मशीन देखकर ख़ुद ही एरर डेड इनसाइड बोल रहा है!",
+        ),
+        "tanvi_burn": (
+            "Appraisal dekh ke rona aa raha hai aur aap gate pe Oscar-level acting maang rahe ho!",
+            "अप्रेज़ल देखकर रोना आ रहा है और आप गेट पर ऑस्कर-लेवल एक्टिंग माँग रहे हो!",
+            "DEAD INSIDE 💀",
+        ),
+        "malik_double": (
+            "Jo smile nahi karega usko positive energy fee mein ₹250 katwana padega!",
+            "जो स्माइल नहीं करेगा उसको पॉज़िटिव एनर्जी फ़ी में ढाई सौ रुपये कटवाना पड़ेगा!",
+            "SMILE OR PAY 💸",
+        ),
+        "chacha_twist": (
+            "Maine toh gate ke camera pe Shah Rukh Khan ka poster chipka diya... ab sabka attendance full hai!",
+            "मैंने तो गेट के कैमरा पर शाहरुख़ ख़ान का पोस्टर चिपका दिया... अब सबका अटेंडेंस फ़ुल है!",
+            "SRK HACK 😎",
+        ),
+    },
+    {
+        "slug": "powerbank_rent",
+        "title": "CHARGING SOCKET BILL 🔌",
+        "youtube_title": "Phone charge karne ka bhi ₹50 ghanta rent maang liya Malik Ji ne 💀 #Shorts",
+        "hook": (
+            "Chintu ne office socket mein apna phone lagaya... aur Malik Ji meter leke khade ho gaye!",
+            "चिंटू ने ऑफ़िस सॉकेट में अपना फ़ोन लगाया... और मालिक जी मीटर लेकर खड़े हो गए!",
+        ),
+        "malik_rule": (
+            "Personal phone aur powerbank office ki bijli se charge karna chori hai! ₹50 per 10% battery!",
+            "पर्सनल फ़ोन और पावरबैंक ऑफ़िस की बिजली से चार्ज करना चोरी है! पचास रुपये पर टेन परसेंट बैटरी!",
+            "BIJLI CHORI ⚡",
+        ),
+        "chintu_reply": (
+            "Sir, aap hi ke WhatsApp message padh-padh ke toh meri battery 100 se 2% pe aayi hai!",
+            "सर, आप ही के व्हाट्सएप मैसेज पढ़-पढ़कर तो मेरी बैटरी सौ से दो परसेंट पर आई है!",
+        ),
+        "tanvi_burn": (
+            "Laptop bhi kya ab ghar se petrol generator laake chalayein hum log?!",
+            "लैपटॉप भी क्या अब घर से पेट्रोल जेनरेटर लाकर चलाएँ हम लोग?!",
+            "ZERO WATTS 🔋",
+        ),
+        "malik_double": (
+            "Cycle dynamo lagwa raha hoon har desk ke neeche! Pair chalao aur laptop charge karo!",
+            "साइकिल डायनेमो लगवा रहा हूँ हर डेस्क के नीचे! पैर चलाओ और लैपटॉप चार्ज करो!",
+            "GYM + WORK 💪",
+        ),
+        "chacha_twist": (
+            "Main toh 3 mahine se Malik Ji ke cabin wale socket se apni e-scooter charge kar raha hoon!",
+            "मैं तो तीन महीने से मालिक जी के केबिन वाले सॉकेट से अपनी ई-स्कूटर चार्ज कर रहा हूँ!",
+            "TESLA CHACHA 🛵",
+        ),
+    },
+    {
+        "slug": "4am_whatsapp_boss",
+        "title": "4 BAJE KA WHATSAPP 📱",
+        "youtube_title": "Jab boss raat 4 baje 'Urgent Call' likh ke khud so jaye 💀 #Shorts",
+        "hook": (
+            "Raat ke 3:58 AM... Malik Ji ne group pe likha 'Sab urgent call pe aao'!",
+            "रात के तीन बजकर अट्ठावन मिनट... मालिक जी ने ग्रुप पर लिखा सब अर्जेंट कॉल पर आओ!",
+        ),
+        "malik_rule": (
+            "Ek million-dollar idea aaya hai! Hum samosa delivery drone app banayenge... abhi shuru karo!",
+            "एक मिलियन डॉलर आइडिया आया है! हम समोसा डिलीवरी ड्रोन ऐप बनाएँगे... अभी शुरू करो!",
+            "4AM GENIUS 🧠",
+        ),
+        "chintu_reply": (
+            "Sir, 4 baje main neend mein kharaate le raha tha... aapne mujhe meeting host bana diya!",
+            "सर, चार बजे मैं नींद में खर्राटे ले रहा था... आपने मुझे मीटिंग होस्ट बना दिया!",
+        ),
+        "tanvi_burn": (
+            "Aur jab subah 10 baje humne code bheja, tab aap 'Good morning' likh ke so rahe the!",
+            "और जब सुबह दस बजे हमने कोड भेजा, तब आप गुड मॉर्निंग लिखकर सो रहे थे!",
+            "SLEEP SCHEDULE RIP",
+        ),
+        "malik_double": (
+            "Founder ko neend ki zaroorat nahi hoti! Tum log 8 ghante so ke time waste karte ho!",
+            "फ़ाउंडर को नींद की ज़रूरत नहीं होती! तुम लोग आठ घंटे सोकर टाइम वेस्ट करते हो!",
+            "NO SLEEP CLUB ☕",
+        ),
+        "chacha_twist": (
+            "Main toh us 4 AM call mein mic on karke Hanuman Chalisa chala ke wapas so gaya!",
+            "मैं तो उस चार एएम कॉल में माइक ऑन करके हनुमान चालीसा चलाकर वापस सो गया!",
+            "PEAK PEACE 🙏",
+        ),
+    },
+    {
+        "slug": "reel_in_meeting",
+        "title": "MEETING MEIN REEL SHOOT 🎬",
+        "youtube_title": "Client meeting ke beech Chintu viral reel shoot karte pakda gaya 😂 #Shorts",
+        "hook": (
+            "Badi presentation chal rahi thi... par Chintu desk ke peeche ring light laga ke naach raha hai!",
+            "बड़ी प्रेज़ेंटेशन चल रही थी... पर चिंटू डेस्क के पीछे रिंग लाइट लगाकर नाच रहा है!",
+        ),
+        "malik_rule": (
+            "Chintu! Q4 revenue report kahan hai? Tu camera ke saamne 'Moy Moy' kyun kar raha hai?!",
+            "चिंटू! क्यू-फ़ोर रेवेन्यू रिपोर्ट कहाँ है? तू कैमरा के सामने मोय मोय क्यों कर रहा है?!",
+            "MOY MOY 💀",
+        ),
+        "chintu_reply": (
+            "Sir, hamari company ka reach zero tha... main office ko viral karke marketing cost bacha raha hoon!",
+            "सर, हमारी कंपनी का रीच ज़ीरो था... मैं ऑफ़िस को वायरल करके मार्केटिंग कॉस्ट बचा रहा हूँ!",
+        ),
+        "tanvi_burn": (
+            "Chintu ke dance pe 2 lakh views aa gaye, aur Malik Ji ke LinkedIn post pe sirf 2 likes!",
+            "चिंटू के डांस पर दो लाख व्यूज़ आ गए, और मालिक जी के लिंक्डइन पोस्ट पर सिर्फ़ दो लाइक्स!",
+            "RATIOED 📈",
+        ),
+        "malik_double": (
+            "2 lakh views?! Toh ab se aadhe views ka revenue company account mein transfer hoga!",
+            "दो लाख व्यूज़?! तो अब से आधे व्यूज़ का रेवेन्यू कंपनी अकाउंट में ट्रांसफ़र होगा!",
+            "REVENUE SHARE 💸",
+        ),
+        "chacha_twist": (
+            "Mere samosa khane wale vlog pe 10 lakh views aaye hain... aaj se mujhe influencer bolo!",
+            "मेरे समोसा खाने वाले व्लॉग पर दस लाख व्यूज़ आए हैं... आज से मुझे इन्फ़्लुएंसर बोलो!",
+            "1M VIRAL STAR ⭐",
+        ),
+    },
+    {
+        "slug": "office_dog_promotion",
+        "title": "KUTTA BANA MANAGER 🐶",
+        "youtube_title": "Jab Malik Ji ne Chintu ko chhod ke gali ke Tommy ko Manager bana diya 😂 #Shorts",
+        "hook": (
+            "Badi news! Chintu 3 saal se promotion maang raha tha... par Malik Ji ne Tommy ko cabin de diya!",
+            "बड़ी न्यूज़! चिंटू तीन साल से प्रमोशन माँग रहा था... पर मालिक जी ने टॉमी को केबिन दे दिया!",
+        ),
+        "malik_rule": (
+            "Tommy na salary maangta hai, na leave leta hai, aur late aane walon pe bhaunkta bhi hai!",
+            "टॉमी न सैलरी माँगता है, न लीव लेता है, और लेट आने वालों पर भौंकता भी है!",
+            "DOG MANAGER 🐶",
+        ),
+        "chintu_reply": (
+            "Sir, kya ab mujhe apni chhutti approve karwane ke liye Tommy ko Parle-G khilana padega?!",
+            "सर, क्या अब मुझे अपनी छुट्टी अप्रूव करवाने के लिए टॉमी को पार्ले-जी खिलाना पड़ेगा?!",
+        ),
+        "tanvi_burn": (
+            "Honestly, Tommy ke leadership skills Malik Ji se toh kaafi better lag rahe hain!",
+            "ऑनेस्टली, टॉमी के लीडरशिप स्किल्स मालिक जी से तो काफ़ी बेटर लग रहे हैं!",
+            "GOOD BOY OP 🔥",
+        ),
+        "malik_double": (
+            "Kal se Tommy hi code review karega! Ek baar bhaunka matlab approved, do baar matlab rejected!",
+            "कल से टॉमी ही कोड रिव्यू करेगा! एक बार भौंका मतलब अप्रूव्ड, दो बार मतलब रिजेक्टेड!",
+            "BARK REVIEW 🐾",
+        ),
+        "chacha_twist": (
+            "Maine Tommy ko ek samosa khilaya... usne mujhe Senior Vice President bana diya!",
+            "मैंने टॉमी को एक समोसा खिलाया... उसने मुझे सीनियर वाइस प्रेसिडेंट बना दिया!",
+            "BRIBE SUCCESS 🤝",
+        ),
+    },
+    {
+        "slug": "hr_yoga_torture",
+        "title": "HR KA ZABARDASTI YOGA 🧘",
+        "youtube_title": "Friday Fun Activity ke naam pe Malik Ji ne 2 ghante plank karwaya 😭 #Shorts",
+        "hook": (
+            "Friday 6 PM! Ghar jaane ka time tha... par Malik Ji ne 'Fun Yoga' declare kar diya!",
+            "फ़्राइडे छह पीएम! घर जाने का टाइम था... पर मालिक जी ने फ़न योगा डिक्लेयर कर दिया!",
+        ),
+        "malik_rule": (
+            "Work-life balance ke liye sab 10 minute plank karenge! Jo gira uska Saturday off cancel!",
+            "वर्क-लाइफ़ बैलेंस के लिए सब दस मिनट प्लैंक करेंगे! जो गिरा उसका सैटरडे ऑफ़ कैंसल!",
+            "FUN ACTIVITY 😭",
+        ),
+        "chintu_reply": (
+            "Sir, meri kamar mein 'Q4 deadline' atki hai... main toh zameen se chipak gaya hoon!",
+            "सर, मेरी कमर में क्यू-फ़ोर डेडलाइन अटकी है... मैं तो ज़मीन से चिपक गया हूँ!",
+        ),
+        "tanvi_burn": (
+            "Pizza party maangi thi, inhone shavasana bol ke sabko zameen pe lita diya!",
+            "पिज़्ज़ा पार्टी माँगी थी, इन्होंने शवासन बोलकर सबको ज़मीन पर लिटा दिया!",
+            "SCAMMED 🍕",
+        ),
+        "malik_double": (
+            "Lambi saans lo! Paisa nahi, inner peace hi asli increment hai!",
+            "लंबी साँस लो! पैसा नहीं, इनर पीस ही असली इंक्रीमेंट है!",
+            "INNER PEACE 0% 💸",
+        ),
+        "chacha_twist": (
+            "Main toh shavasana mein sachmuch 3 ghante so gaya... aur overtime bhi claim kar liya!",
+            "मैं तो शवासन में सचमुच तीन घंटे सो गया... और ओवरटाइम भी क्लेम कर लिया!",
+            "SLEEPING KING 😴",
+        ),
+    },
+    {
+        "slug": "shark_tank_pitch",
+        "title": "CHAIWALA SHARK TANK 🦈",
+        "youtube_title": "Malik Ji 500 rupaye ke budget se Shark Tank mein pitch karne gaye 😂 #Shorts",
+        "hook": (
+            "Malik Ji ko lagta hai unki company 1000 crore ki hai... aur aaj Shark Tank ka audition hai!",
+            "मालिक जी को लगता है उनकी कंपनी एक हज़ार करोड़ की है... और आज शार्क टैंक का ऑडिशन है!",
+        ),
+        "malik_rule": (
+            "Sharks! Humara valuation 500 crore hai... 1% equity ke liye 5 crore aur ek iPhone do!",
+            "शार्क्स! हमारा वैल्यूएशन पाँच सौ करोड़ है... एक परसेंट इक्विटी के लिए पाँच करोड़ और एक आईफ़ोन दो!",
+            "500 CRORE DELULU",
+        ),
+        "chintu_reply": (
+            "Sir, pitch deck mein aapne revenue ke aage 'Coming Soon' aur emoji laga rakha hai!",
+            "सर, पिच डेक में आपने रेवेन्यू के आगे कमिंग सून और इमोजी लगा रखा है!",
+        ),
+        "tanvi_burn": (
+            "Sharks ne slide dekhte hi bol diya: 'For that reason, main is room se hi out hoon!'",
+            "शार्क्स ने स्लाइड देखते ही बोल दिया: फ़ॉर दैट रीज़न, मैं इस रूम से ही आउट हूँ!",
+            "ALL SHARKS OUT 🦈",
+        ),
+        "malik_double": (
+            "Unko vision samajh nahi aaya! Chalo wapas office, aaj raat sab pitch deck redesign karenge!",
+            "उनको विज़न समझ नहीं आया! चलो वापस ऑफ़िस, आज रात सब पिच डेक रिडिज़ाइन करेंगे!",
+            "DELUSION MAX 🤡",
+        ),
+        "chacha_twist": (
+            "Sharks ne mera samosa taste kiya aur meri chutney mein 2 crore invest kar diye!",
+            "शार्क्स ने मेरा समोसा टेस्ट किया और मेरी चटनी में दो करोड़ इन्वेस्ट कर दिए!",
+            "CHUTNEY FUNDED 💰",
+        ),
+    },
+    {
+        "slug": "metaverse_cabin",
+        "title": "METAVERSE MEIN CABIN 🥽",
+        "youtube_title": "Rent bachane ke liye Malik Ji ne office Metaverse mein shift kar diya 💀 #Shorts",
+        "hook": (
+            "Malik Ji ne office ka rent bachane ke liye poori company VR Metaverse mein shift kar di!",
+            "मालिक जी ने ऑफ़िस का रेंट बचाने के लिए पूरी कंपनी वीआर मेटावर्स में शिफ़्ट कर दी!",
+        ),
+        "malik_rule": (
+            "Ab koi AC nahi, koi chair nahi! Sab ghar pe cardboard dabba sar pe pehen ke login karo!",
+            "अब कोई एसी नहीं, कोई चेयर नहीं! सब घर पर कार्डबोर्ड डब्बा सर पर पहनकर लॉगिन करो!",
+            "CARDBOARD VR 🥽",
+        ),
+        "chintu_reply": (
+            "Sir, mera avatar Metaverse mein atak gaya hai... aur Chacha Ji ka avatar hawa mein ud raha hai!",
+            "सर, मेरा अवतार मेटावर्स में अटक गया है... और चाचा जी का अवतार हवा में उड़ रहा है!",
+        ),
+        "tanvi_burn": (
+            "Virtual chai peene se pet nahi bharta sir, asli server bhi 2G pe chal raha hai!",
+            "वर्चुअल चाय पीने से पेट नहीं भरता सर, असली सर्वर भी टू-जी पर चल रहा है!",
+            "LAG 999 MS 📶",
+        ),
+        "malik_double": (
+            "Jisko salary chahiye wo virtual ATM se Metaverse coins nikaal le!",
+            "जिसको सैलरी चाहिए वो वर्चुअल एटीएम से मेटावर्स कॉइन्स निकाल ले!",
+            "FAKE MONEY 💸",
+        ),
+        "chacha_twist": (
+            "Maine toh Metaverse mein Malik Ji ka virtual cabin hi delete kar diya!",
+            "मैंने तो मेटावर्स में मालिक जी का वर्चुअल केबिन ही डिलीट कर दिया!",
+            "CTRL+ALT+DEL 💀",
+        ),
+    },
+    {
+        "slug": "blinkit_delivery_boss",
+        "title": "10 MINUTE CODE DELIVERY 🛵",
+        "youtube_title": "Malik Ji ne developers ko Blinkit rider bana diya 😂 | Malik Ji Pro Max #Shorts",
+        "hook": (
+            "Blinkit 10 minute mein samaan laata hai... aur Malik Ji ko wahi speed coding mein chahiye!",
+            "ब्लिंकिट दस मिनट में सामान लाता है... और मालिक जी को वही स्पीड कोडिंग में चाहिए!",
+        ),
+        "malik_rule": (
+            "Aaj se har feature 10 minute mein live hona chahiye! 11wa minute hua toh fine!",
+            "आज से हर फ़ीचर दस मिनट में लाइव होना चाहिए! ग्यारहवाँ मिनट हुआ तो फ़ाइन!",
+            "10 MIN CODING ⏱️",
+        ),
+        "chintu_reply": (
+            "Sir, 10 minute mein toh mera VS Code khul ke update hi mangta rehta hai!",
+            "सर, दस मिनट में तो मेरा वीएस कोड खुलकर अपडेट ही माँगता रहता है!",
+        ),
+        "tanvi_burn": (
+            "10 minute mein app banega toh login dabane pe seedha calculator khul jayega!",
+            "दस मिनट में ऐप बनेगा तो लॉगिन दबाने पर सीधा कैलकुलेटर खुल जाएगा!",
+            "BUGS EVERYWHERE 🐞",
+        ),
+        "malik_double": (
+            "Bug bhi feature hai! Client ko bol dena yeh mystery box edition hai!",
+            "बग भी फ़ीचर है! क्लाइंट को बोल देना यह मिस्ट्री बॉक्स एडिशन है!",
+            "MYSTERY BUG 📦",
+        ),
+        "chacha_twist": (
+            "Maine toh 10 minute mein Blinkit se samosa mangwa liya... tum log coding karte raho!",
+            "मैंने तो दस मिनट में ब्लिंकिट से समोसा मँगवा लिया... तुम लोग कोडिंग करते रहो!",
+            "DELIVERY OP 🛵",
+        ),
+    },
+    {
+        "slug": "notice_period_trap",
+        "title": "RESIGNATION REJECTED ❌",
+        "youtube_title": "Jab Chintu ne resign diya aur Malik Ji ne UNO reverse maar diya 💀 #Shorts",
+        "hook": (
+            "Chintu ne himmat karke resignation email bheja... aur 2 second mein Malik Ji cabin se nikle!",
+            "चिंटू ने हिम्मत करके रेज़िग्नेशन ईमेल भेजा... और दो सेकंड में मालिक जी केबिन से निकले!",
+        ),
+        "malik_rule": (
+            "Resign karne se pehle 90 din ka notice period aur ₹5000 farewell tax bharna padega!",
+            "रिज़ाइन करने से पहले नब्बे दिन का नोटिस पीरियड और पाँच हज़ार रुपये फ़ेयरवेल टैक्स भरना पड़ेगा!",
+            "TRAPPED FOR LIFE 🔒",
+        ),
+        "chintu_reply": (
+            "Sir, meri poori salary hi 8000 hai... jaane ke liye bhi loan lena padega kya?!",
+            "सर, मेरी पूरी सैलरी ही आठ हज़ार है... जाने के लिए भी लोन लेना पड़ेगा क्या?!",
+        ),
+        "tanvi_burn": (
+            "Hotel California suna tha, yeh toh Malik Ji Pro Max office nikla — check out impossible!",
+            "होटल कैलिफ़ोर्निया सुना था, यह तो मालिक जी प्रो मैक्स ऑफ़िस निकला — चेक आउट इम्पॉसिबल!",
+            "NO EXIT 🚪",
+        ),
+        "malik_double": (
+            "Hum family hain Chintu! Aur family se koi resign nahi karta!",
+            "हम फ़ैमिली हैं चिंटू! और फ़ैमिली से कोई रिज़ाइन नहीं करता!",
+            "TOXIC FAMILY 💀",
+        ),
+        "chacha_twist": (
+            "Beta maine 1998 mein resign diya tha... aaj tak notice period hi chal raha hai!",
+            "बेटा मैंने उन्नीस सौ अट्ठानवे में रिज़ाइन दिया था... आज तक नोटिस पीरियड ही चल रहा है!",
+            "28 YEAR NOTICE 👴",
+        ),
+    },
+    {
+        "slug": "printer_samosa_jam",
+        "title": "PRINTER MEIN SAMOSA JAM 🖨️",
+        "youtube_title": "Office ke 1 lakh ke printer mein Chacha Ji ne samosa garam kar diya 💀 #Shorts",
+        "hook": (
+            "Office mein dhuaan uth raha hai! Naya laser printer ajeeb si khushbu de raha hai!",
+            "ऑफ़िस में धुआँ उठ रहा है! नया लेज़र प्रिंटर अजीब सी ख़ुशबू दे रहा है!",
+        ),
+        "malik_rule": (
+            "Kisne ₹1 lakh ke printer ke andar aloo aur dhaniya phansa diya?!",
+            "किसने एक लाख के प्रिंटर के अंदर आलू और धनिया फँसा दिया?!",
+            "PRINTER JAM 🚨",
+        ),
+        "chintu_reply": (
+            "Sir, maine sirf PDF print diya tha... page ke saath hari chutney nikal ke aayi hai!",
+            "सर, मैंने सिर्फ़ पीडीएफ प्रिंट दिया था... पेज के साथ हरी चटनी निकलकर आई है!",
+        ),
+        "tanvi_burn": (
+            "Chacha Ji printer ko tandoor samajh ke samosa reheat kar rahe the!",
+            "चाचा जी प्रिंटर को तंदूर समझकर समोसा रीहीट कर रहे थे!",
+            "TANDOOR PRINTER 🔥",
+        ),
+        "malik_double": (
+            "Sabki salary se ₹500 repair charge katega! Ab se printing bhi haath se likh ke hogi!",
+            "सबकी सैलरी से पाँच सौ रुपये रिपेयर चार्ज कटेगा! अब से प्रिंटिंग भी हाथ से लिखकर होगी!",
+            "NO PRINTER ✍️",
+        ),
+        "chacha_twist": (
+            "Par dekho toh sahi... samosa kitna crispy nikla hai laser heat se!",
+            "पर देखो तो सही... समोसा कितना क्रिस्पी निकला है लेज़र हीट से!",
+            "5 STAR CRISPY 🥟",
+        ),
+    },
+]
+
+DAILY_BRAINROT_ANGLES = [
+    "office Wi-Fi bandwidth auction",
+    "QR code on the office bathroom door",
+    "Monday morning fake motivational speech",
+    "AI chatbot replacing the boss",
+    "Chintu caught shopping on Blinkit during deploy",
+    "boss charging rent for office chair",
+    "appraisal in coupons instead of money",
+    "power cut during live US client demo",
+    "Chacha Ji running a side samosa business from cabin",
+    "fake LinkedIn award ceremony in office",
+    "mandatory 6 AM standup call",
+    "office AC locked in a metal cage",
+    "intern accidentally deleting production database",
+    "Malik Ji launching a useless crypto coin",
+    "biometric scanner rejecting sleepy employees",
+    "chai break timer alarm with siren",
+    "salary credited in exposure and blessings",
+    "WFH employee caught at a wedding buffet",
+    "keyboard typing speed tax",
+    "printer refusing to print without tip",
 ]
 
 REMIX_BLACK_CARDS = [
@@ -625,17 +1143,96 @@ def _http_post_json(url: str, payload: dict, headers: dict, timeout: int = 35) -
         return json.loads(resp.read().decode("utf-8"))
 
 
-def _try_generate_ai_episode(day_string: str, topic: str | None = None) -> dict | None:
+def _get_recent_youtube_titles(root: Path, max_results: int = 30) -> list[str]:
+    token_path = root / "token.json"
+    if not token_path.exists():
+        return []
+    try:
+        import google_auth_httplib2
+        from google.auth.transport.requests import Request
+        from google.oauth2.credentials import Credentials
+        from googleapiclient.discovery import build
+        from googleapiclient.http import build_http
+
+        scopes = ["https://www.googleapis.com/auth/youtube.readonly"]
+        creds = Credentials.from_authorized_user_file(str(token_path), scopes)
+        if not creds or not creds.valid:
+            if creds and creds.expired and creds.refresh_token:
+                creds.refresh(Request())
+            else:
+                return []
+        http_client = build_http()
+        http_client.timeout = 8
+        yt = build("youtube", "v3", http=google_auth_httplib2.AuthorizedHttp(creds, http=http_client))
+        ch = yt.channels().list(part="contentDetails", mine=True).execute()
+        items = ch.get("items", [])
+        if not items:
+            return []
+        uploads_id = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+        pl = yt.playlistItems().list(part="snippet", playlistId=uploads_id, maxResults=max_results).execute()
+        return [
+            str(it["snippet"].get("title", "")).strip()
+            for it in pl.get("items", [])
+            if it.get("snippet", {}).get("title")
+        ]
+    except Exception:
+        return []
+
+
+def _is_already_uploaded(arc: dict, recent_titles: list[str]) -> bool:
+    if not recent_titles:
+        return False
+    arc_yt = arc["youtube_title"].lower()
+    arc_title = arc["title"].lower()
+    for uploaded in recent_titles:
+        up = uploaded.lower()
+        if arc_yt == up or arc_title in up:
+            return True
+    return False
+
+
+def _pick_non_repeating_arc(day_string: str, recent_titles: list[str]) -> dict:
+    day_ord = date.fromisoformat(day_string).toordinal()
+    n = len(BRAINROT_ARCS)
+    pos = day_ord % n
+    indices = list(range(n))
+    random.Random("malik-cycle-v1").shuffle(indices)
+    ordered = indices[pos:] + indices[:pos]
+    for idx in ordered:
+        candidate = BRAINROT_ARCS[idx]
+        if not _is_already_uploaded(candidate, recent_titles):
+            return candidate
+    return BRAINROT_ARCS[ordered[0]]
+
+
+def _try_generate_ai_episode(
+    day_string: str,
+    topic: str | None = None,
+    recent_titles: list[str] | None = None,
+) -> dict | None:
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
     if not (gemini_key or groq_key or openai_key):
         return None
 
+    day_ord = date.fromisoformat(day_string).toordinal()
+    angle = DAILY_BRAINROT_ANGLES[day_ord % len(DAILY_BRAINROT_ANGLES)]
+    recent_block = ""
+    if recent_titles:
+        joined = "\n".join(f"- {t}" for t in recent_titles[:20])
+        recent_block = (
+            "\nAlready uploaded videos (DO NOT repeat or reuse these topics/jokes):\n"
+            f"{joined}\n"
+        )
+
     topic_line = (
         f"User Reference / Topic to remix: {topic}"
         if topic
-        else f"Create a totally fresh, viral, absurd Indian office brainrot topic for date {day_string}."
+        else (
+            f"Create a totally fresh, viral, absurd Indian office brainrot story for {day_string}. "
+            f"Inspiration angle for today: '{angle}' (make it original and hilarious)."
+        )
     )
     prompt = (
         "You write 3D YouTube Shorts scripts for 'MALIK JI PRO MAX'.\n"
@@ -650,6 +1247,7 @@ def _try_generate_ai_episode(day_string: str, topic: str | None = None) -> dict 
         f"Style reference JSON (match structure, fast Hinglish on-screen `text` + Devanagari `voice_text`):\n"
         f"{json.dumps(REFERENCE_EXAMPLE, ensure_ascii=False)}\n\n"
         f"{topic_line}\n"
+        f"{recent_block}"
         "Return ONLY valid JSON with keys: title (max 34 chars), youtube_title (with #Shorts, max 95 chars), "
         "and shots (list of 8-10 shots, each <= 18 words, punchy Hindi/Hinglish brainrot comedy, "
         "ending with a narrator cliffhanger shot)."
@@ -712,6 +1310,7 @@ def _build_procedural_brainrot_episode(
     day_string: str,
     episode_idx: int | None = None,
     topic: str | None = None,
+    recent_titles: list[str] | None = None,
 ) -> dict:
     seed_hex = hashlib.sha256(f"{day_string}:{topic or ''}".encode("utf-8")).hexdigest()
     rng = random.Random(int(seed_hex[:16], 16))
@@ -719,9 +1318,7 @@ def _build_procedural_brainrot_episode(
     if episode_idx is not None:
         arc = BRAINROT_ARCS[episode_idx % len(BRAINROT_ARCS)]
     else:
-        day_num = int(day_string.replace("-", ""))
-        # Combine day_num rotation with deterministic shuffle so daily runs don't repeat immediately
-        arc = BRAINROT_ARCS[(day_num + rng.randrange(len(BRAINROT_ARCS))) % len(BRAINROT_ARCS)]
+        arc = _pick_non_repeating_arc(day_string, recent_titles or [])
 
     hook_text, hook_voice = arc["hook"]
     rule_text, rule_voice, rule_stamp = arc["malik_rule"]
@@ -855,17 +1452,27 @@ def build_3d_episode(
     day_string: str | None = None,
     episode_idx: int | None = None,
     topic: str | None = None,
+    recent_titles: list[str] | None = None,
+    root: Path | None = None,
 ) -> dict:
     day_string = day_string or date.today().isoformat()
+    repo_root = root or Path(__file__).resolve().parent.parent
+    if recent_titles is None and episode_idx is None:
+        recent_titles = _get_recent_youtube_titles(repo_root)
 
     template = None
     if episode_idx is None:
-        template = _try_generate_ai_episode(day_string, topic=topic)
+        template = _try_generate_ai_episode(
+            day_string,
+            topic=topic,
+            recent_titles=recent_titles,
+        )
     if template is None:
         template = _build_procedural_brainrot_episode(
             day_string,
             episode_idx=episode_idx,
             topic=topic,
+            recent_titles=recent_titles,
         )
 
     shots = [_resolve_shot(s, i) for i, s in enumerate(template["shots"], start=1)]
@@ -924,7 +1531,12 @@ def write_episode_for_godot(
     with_voice: bool = True,
     topic: str | None = None,
 ) -> dict:
-    episode = build_3d_episode(day_string=day_string, episode_idx=episode_idx, topic=topic)
+    episode = build_3d_episode(
+        day_string=day_string,
+        episode_idx=episode_idx,
+        topic=topic,
+        root=root,
+    )
     assets_dir = root / "godot_3d" / "assets"
     audio_dir = assets_dir / "audio"
     assets_dir.mkdir(parents=True, exist_ok=True)

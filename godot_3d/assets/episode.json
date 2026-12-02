@@ -24,7 +24,7 @@
         0.98
       ],
       "text": "Garmi 45 degree hai... par Malik Ji ne ceiling fan ke regulator pe lock laga diya!",
-      "voice_text": "गर्मी पैंतालीस डिग्री है... पर मलिक जी ने सीलिंग फ़ैन के रेगुलेटर पर लॉक लगा दिया!",
+      "voice_text": "गर्मी पैंतालीस डिग्री है... पर मालिक जी ने सीलिंग फ़ैन के रेगुलेटर पर लॉक लगा दिया!",
       "duration": 4.8,
       "cam_from": [
         -2.8,
@@ -54,7 +54,7 @@
         "malik": "smug"
       },
       "actions": {},
-      "shake": 0.04,
+      "shake": 0.0,
       "fov_punch": 0.0,
       "tilt": 0.0,
       "flash": true,
@@ -78,23 +78,23 @@
       "voice_text": "पंखा दो से ऊपर गया तो हर एक्स्ट्रा नंबर पर सौ रुपये हवा टैक्स कटेगा!",
       "duration": 4.42,
       "cam_from": [
-        -0.15,
-        1.18,
-        -0.78
+        -0.22,
+        1.36,
+        -0.42
       ],
       "cam_to": [
         -0.3,
-        1.32,
-        -1.16
+        1.44,
+        -0.78
       ],
       "look_from": [
         -0.3,
-        1.5,
+        1.46,
         -2.05
       ],
       "look_to": [
         -0.3,
-        1.54,
+        1.48,
         -2.05
       ],
       "speed_lines": true,
@@ -104,11 +104,11 @@
         "malik": "angry"
       },
       "actions": {
-        "malik": "spin"
+        "malik": "hype"
       },
-      "shake": 0.05,
-      "fov_punch": 35.0,
-      "tilt": -5.0,
+      "shake": 0.03,
+      "fov_punch": 43.0,
+      "tilt": -2.5,
       "flash": false,
       "sfx": "boom",
       "stamp_color": [
@@ -156,10 +156,10 @@
         "chintu": "shocked"
       },
       "actions": {
-        "chintu": "spin"
+        "chintu": "hype"
       },
       "shake": 0.0,
-      "fov_punch": 40.0,
+      "fov_punch": 45.0,
       "tilt": 0.0,
       "flash": false,
       "sfx": "glitch",
@@ -187,7 +187,7 @@
         0.98
       ],
       "text": "Split AC sirf Malik Ji ke ego ko thanda rakhne ke liye wall pe laga hai!",
-      "voice_text": "स्प्लिट एसी सिर्फ़ मलिक जी के ईगो को ठंडा रखने के लिए वॉल पर लगा है!",
+      "voice_text": "स्प्लिट एसी सिर्फ़ मालिक जी के ईगो को ठंडा रखने के लिए वॉल पर लगा है!",
       "duration": 4.8,
       "cam_from": [
         1.25,
@@ -218,7 +218,7 @@
       "actions": {},
       "shake": 0.0,
       "fov_punch": 0.0,
-      "tilt": 4.0,
+      "tilt": 2.5,
       "flash": false,
       "sfx": "ding",
       "stamp_color": [
@@ -283,23 +283,23 @@
       "voice_text": "गर्मी लग रही है तो ठंडे कमेंट्स पढ़ो! बजट पाँच सौ रुपये ही रहेगा!",
       "duration": 3.96,
       "cam_from": [
-        -0.25,
-        1.56,
-        -0.55
+        -0.55,
+        1.52,
+        -0.75
       ],
       "cam_to": [
-        -0.3,
-        1.56,
-        -1.02
+        -0.05,
+        1.52,
+        -0.75
       ],
       "look_from": [
         -0.3,
-        1.43,
+        1.42,
         -2.05
       ],
       "look_to": [
         -0.3,
-        1.44,
+        1.42,
         -2.05
       ],
       "speed_lines": true,
@@ -312,9 +312,9 @@
         "malik": "big_head",
         "chintu": "panic"
       },
-      "shake": 0.09,
-      "fov_punch": 34.0,
-      "tilt": -7.0,
+      "shake": 0.04,
+      "fov_punch": 42.0,
+      "tilt": -3.0,
       "flash": true,
       "sfx": "chaos",
       "stamp_color": [
@@ -363,11 +363,11 @@
         "chintu": "shocked"
       },
       "actions": {
-        "chacha": "spin"
+        "chacha": "hype"
       },
       "shake": 0.0,
-      "fov_punch": 38.0,
-      "tilt": 5.0,
+      "fov_punch": 44.0,
+      "tilt": 2.5,
       "flash": false,
       "sfx": "boom",
       "stamp_color": [
@@ -386,7 +386,7 @@
         0.98
       ],
       "text": "Is video ko apne office group mein bhejo aur Malik Ji ko tag karo! Like & Subscribe!",
-      "voice_text": "इस वीडियो को अपने ऑफ़िस ग्रुप में भेजो और मलिक जी को टैग करो! लाइक एंड सब्सक्राइब!",
+      "voice_text": "इस वीडियो को अपने ऑफ़िस ग्रुप में भेजो और मालिक जी को टैग करो! लाइक एंड सब्सक्राइब!",
       "duration": 4.8,
       "cam_from": [
         0.0,

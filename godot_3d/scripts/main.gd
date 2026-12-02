@@ -372,11 +372,11 @@ func _build_shorts_hud() -> void:
 	top_box.add_child(title_pill)
 	title_lbl = title_pill.get_child(0).get_child(0) as Label
 
-	# Reaction Stamp Badge (center-upper area)
+	# Reaction Stamp Badge (upper-center, clear of character faces)
 	stamp_panel = PanelContainer.new()
 	stamp_panel.set_anchors_preset(Control.PRESET_CENTER)
-	stamp_panel.offset_top = -170
-	stamp_panel.offset_bottom = -115
+	stamp_panel.offset_top = -270
+	stamp_panel.offset_bottom = -218
 	stamp_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	var st_style := StyleBoxFlat.new()
 	st_style.bg_color = Color(1.0, 0.92, 0.65)

@@ -71,10 +71,10 @@ CAMERA_PRESETS = {
         "look_to": [-0.3, 1.44, -2.05],
     },
     "malik_sigma_low": {
-        "cam_from": [-0.15, 1.18, -0.78],
-        "cam_to": [-0.30, 1.32, -1.16],
-        "look_from": [-0.3, 1.50, -2.05],
-        "look_to": [-0.3, 1.54, -2.05],
+        "cam_from": [-0.22, 1.36, -0.42],
+        "cam_to": [-0.30, 1.44, -0.78],
+        "look_from": [-0.3, 1.46, -2.05],
+        "look_to": [-0.3, 1.48, -2.05],
     },
     "malik_pan": {
         "cam_from": [-0.55, 1.52, -0.75],
@@ -133,7 +133,7 @@ CAMERA_PRESETS = {
 }
 
 VALID_EXPRS = {"normal", "angry", "tired", "shocked", "smug"}
-VALID_ACTIONS = {"", "panic", "spin", "big_head", "sigma_lean", "float"}
+VALID_ACTIONS = {"", "panic", "hype", "big_head", "sigma_lean", "float"}
 VALID_SFX = {"", "boom", "glitch", "ding", "chaos"}
 
 # Style reference shown to the optional AI writer so daily scripts match the vibe.
@@ -145,7 +145,7 @@ REFERENCE_EXAMPLE = {
             "speaker": "narrator",
             "camera": "chaos_pan",
             "text": "POV: Malik Ji ne subah subah LinkedIn dekh ke dimaag kharab kar liya!",
-            "voice_text": "पीओवी: मलिक जी ने सुबह सुबह लिंक्डइन देखकर दिमाग़ ख़राब कर लिया!",
+            "voice_text": "पीओवी: मालिक जी ने सुबह सुबह लिंक्डइन देखकर दिमाग़ ख़राब कर लिया!",
             "stamp": "OHIO OFFICE 💀",
             "sfx": "boom",
             "flash": True,
@@ -177,7 +177,7 @@ BRAINROT_ARCS = [
         "youtube_title": "Jab Malik Ji ne salary Aura Points mein di 💀 | Malik Ji Pro Max #Shorts",
         "hook": (
             "POV: Malik Ji ne subah LinkedIn dekh ke office ka system hi hila diya!",
-            "पीओवी: मलिक जी ने सुबह लिंक्डइन देखकर ऑफ़िस का सिस्टम ही हिला दिया!",
+            "पीओवी: मालिक जी ने सुबह लिंक्डइन देखकर ऑफ़िस का सिस्टम ही हिला दिया!",
         ),
         "malik_rule": (
             "Aaj se salary rupaye mein nahi, Aura Points mein milegi! Chintu, tera aura minus 9999 hai!",
@@ -210,7 +210,7 @@ BRAINROT_ARCS = [
         "youtube_title": "Malik Ji ne AI ko boss bana diya aur khud so gaye 🤖 | Malik Ji Pro Max #Shorts",
         "hook": (
             "Emergency! Malik Ji ne khud ko replace karke ek sasta AI boss install kar diya!",
-            "इमरजेंसी! मलिक जी ने ख़ुद को रिप्लेस करके एक सस्ता एआई बॉस इंस्टॉल कर दिया!",
+            "इमरजेंसी! मालिक जी ने ख़ुद को रिप्लेस करके एक सस्ता एआई बॉस इंस्टॉल कर दिया!",
         ),
         "malik_rule": (
             "Main ab AI CEO hoon! No coffee, no sleep, sirf prompt daalo aur double kaam nikaalo!",
@@ -243,7 +243,7 @@ BRAINROT_ARCS = [
         "youtube_title": "Office ki chai pe bhi 18% GST aur subscription laga diya 💀 | Malik Ji Pro Max #Shorts",
         "hook": (
             "Breaking News: Malik Ji ne office ki free chai pe subscription model launch kar diya!",
-            "ब्रेकिंग न्यूज़: मलिक जी ने ऑफ़िस की फ़्री चाय पर सब्सक्रिप्शन मॉडल लॉन्च कर दिया!",
+            "ब्रेकिंग न्यूज़: मालिक जी ने ऑफ़िस की फ़्री चाय पर सब्सक्रिप्शन मॉडल लॉन्च कर दिया!",
         ),
         "malik_rule": (
             "Basic plan mein sirf garam paani milega! Adrak aur cheeni ke liye Chai Pro Max kharido!",
@@ -276,7 +276,7 @@ BRAINROT_ARCS = [
         "youtube_title": "Jab client Zoom call pe Malik Ji ka scam pakad le 💀 | Malik Ji Pro Max #Shorts",
         "hook": (
             "Alert! US client ke saamne Malik Ji ka fake accent glitch hone wala hai!",
-            "अलर्ट! यूएस क्लाइंट के सामने मलिक जी का फ़ेक एक्सेंट ग्लिच होने वाला है!",
+            "अलर्ट! यूएस क्लाइंट के सामने मालिक जी का फ़ेक एक्सेंट ग्लिच होने वाला है!",
         ),
         "malik_rule": (
             "Hello broskie! Our 500-engineer team is coding in Ohio... Chintu, camera pe mask pehen ke baith!",
@@ -309,7 +309,7 @@ BRAINROT_ARCS = [
         "youtube_title": "Malik Ji ne salary ka Samosa Coin bana diya aur market crash ho gaya 💀 #Shorts",
         "hook": (
             "Doston, Malik Ji ne company ki salary crypto mein shift kar di... naam rakha Samosa Coin!",
-            "दोस्तों, मलिक जी ने कंपनी की सैलरी क्रिप्टो में शिफ़्ट कर दी... नाम रखा समोसा कॉइन!",
+            "दोस्तों, मालिक जी ने कंपनी की सैलरी क्रिप्टो में शिफ़्ट कर दी... नाम रखा समोसा कॉइन!",
         ),
         "malik_rule": (
             "To the moon! Aaj se sabko 1000 Samosa Coin milenge... kal subah sab millionaire!",
@@ -384,11 +384,11 @@ BRAINROT_ARCS = [
         ),
         "chintu_reply": (
             "Malik Ji, 9 baj ke 1 minute pe aaye ho... aaj aapka half day aur chai band!",
-            "मलिक जी, नौ बज के एक मिनट पर आए हो... आज आपका हाफ़ डे और चाय बंद!",
+            "मालिक जी, नौ बज के एक मिनट पर आए हो... आज आपका हाफ़ डे और चाय बंद!",
         ),
         "tanvi_burn": (
             "Uno Reverse card itna hard maara ki Malik Ji ka chashma glitch kar gaya!",
-            "उनो रिवर्स कार्ड इतना हार्ड मारा कि मलिक जी का चश्मा ग्लिच कर गया!",
+            "उनो रिवर्स कार्ड इतना हार्ड मारा कि मालिक जी का चश्मा ग्लिच कर गया!",
             "UNO REVERSE 🔁",
         ),
         "malik_double": (
@@ -408,7 +408,7 @@ BRAINROT_ARCS = [
         "youtube_title": "Malik Ji ne office ka Wi-Fi password auction pe rakh diya 💀 | Malik Ji Pro Max #Shorts",
         "hook": (
             "Office mein tabahi! Malik Ji ne Monday subah Wi-Fi password change kar diya!",
-            "ऑफ़िस में तबाही! मलिक जी ने मंडे सुबह वाई-फ़ाई पासवर्ड चेंज कर दिया!",
+            "ऑफ़िस में तबाही! मालिक जी ने मंडे सुबह वाई-फ़ाई पासवर्ड चेंज कर दिया!",
         ),
         "malik_rule": (
             "Jo sabse pehle 100 Excel sheet bharega, sirf usi ko Wi-Fi ka ek digit milega!",
@@ -421,7 +421,7 @@ BRAINROT_ARCS = [
         ),
         "tanvi_burn": (
             "Password crack ho gaya guys: 'MalikJiProMax500' — zero security, 100% brainrot!",
-            "पासवर्ड क्रैक हो गया गाइज़: मलिक जी प्रो मैक्स फाइव हंड्रेड — ज़ीरो सिक्योरिटी, हंड्रेड परसेंट ब्रेनरॉट!",
+            "पासवर्ड क्रैक हो गया गाइज़: मालिक जी प्रो मैक्स फाइव हंड्रेड — ज़ीरो सिक्योरिटी, हंड्रेड परसेंट ब्रेनरॉट!",
             "HACKED 💻",
         ),
         "malik_double": (
@@ -454,7 +454,7 @@ BRAINROT_ARCS = [
         ),
         "tanvi_burn": (
             "Weekend cancel karne ke liye Malik Ji ne universe ka code hi edit kar diya!",
-            "वीकेंड कैंसल करने के लिए मलिक जी ने यूनिवर्स का कोड ही एडिट कर दिया!",
+            "वीकेंड कैंसल करने के लिए मालिक जी ने यूनिवर्स का कोड ही एडिट कर दिया!",
             "SKIBIDI MONDAY",
         ),
         "malik_double": (
@@ -474,7 +474,7 @@ BRAINROT_ARCS = [
         "youtube_title": "Malik Ji ne pankha 5 pe chalane pe fine laga diya 💀 | Malik Ji Pro Max #Shorts",
         "hook": (
             "Garmi 45 degree hai... par Malik Ji ne ceiling fan ke regulator pe lock laga diya!",
-            "गर्मी पैंतालीस डिग्री है... पर मलिक जी ने सीलिंग फ़ैन के रेगुलेटर पर लॉक लगा दिया!",
+            "गर्मी पैंतालीस डिग्री है... पर मालिक जी ने सीलिंग फ़ैन के रेगुलेटर पर लॉक लगा दिया!",
         ),
         "malik_rule": (
             "Pankha 2 se upar gaya toh har extra number pe ₹100 hawa tax katega!",
@@ -487,7 +487,7 @@ BRAINROT_ARCS = [
         ),
         "tanvi_burn": (
             "Split AC sirf Malik Ji ke ego ko thanda rakhne ke liye wall pe laga hai!",
-            "स्प्लिट एसी सिर्फ़ मलिक जी के ईगो को ठंडा रखने के लिए वॉल पर लगा है!",
+            "स्प्लिट एसी सिर्फ़ मालिक जी के ईगो को ठंडा रखने के लिए वॉल पर लगा है!",
             "ROASTED 🔥",
         ),
         "malik_double": (
@@ -524,7 +524,7 @@ REMIX_OUTROS = [
     ),
     (
         "Is video ko apne office group mein bhejo aur Malik Ji ko tag karo! Like & Subscribe!",
-        "इस वीडियो को अपने ऑफ़िस ग्रुप में भेजो और मलिक जी को टैग करो! लाइक एंड सब्सक्राइब!",
+        "इस वीडियो को अपने ऑफ़िस ग्रुप में भेजो और मालिक जी को टैग करो! लाइक एंड सब्सक्राइब!",
         "TAG YOUR BOSS 💀",
     ),
     (
@@ -534,9 +534,9 @@ REMIX_OUTROS = [
     ),
 ]
 
-CHINTU_BRAINROT_ACTIONS = ["panic", "spin", "big_head"]
-MALIK_BRAINROT_ACTIONS = ["sigma_lean", "big_head", "spin"]
-CHACHA_BRAINROT_ACTIONS = ["float", "spin", "sigma_lean"]
+CHINTU_BRAINROT_ACTIONS = ["panic", "hype", "big_head"]
+MALIK_BRAINROT_ACTIONS = ["sigma_lean", "big_head", "hype"]
+CHACHA_BRAINROT_ACTIONS = ["float", "hype", "sigma_lean"]
 
 
 def _resolve_shot(raw_shot: dict, index: int) -> dict:
@@ -644,8 +644,9 @@ def _try_generate_ai_episode(day_string: str, topic: str | None = None) -> dict 
         "chacha (chaotic samosa-loving uncle), narrator (fast meme storyteller).\n"
         f"Allowed cameras: {', '.join(CAMERA_PRESETS.keys())}.\n"
         f"Allowed expressions: {', '.join(sorted(VALID_EXPRS))}.\n"
-        f"Allowed character actions: panic, spin, big_head, sigma_lean, float.\n"
+        "Allowed character actions: panic, hype, big_head, sigma_lean, float (never spin backwards).\n"
         f"Allowed sfx: boom, glitch, ding, chaos.\n"
+        "Always write Malik Ji in Devanagari voice_text as 'मालिक जी'.\n"
         f"Style reference JSON (match structure, fast Hinglish on-screen `text` + Devanagari `voice_text`):\n"
         f"{json.dumps(REFERENCE_EXAMPLE, ensure_ascii=False)}\n\n"
         f"{topic_line}\n"
@@ -749,14 +750,13 @@ def _build_procedural_brainrot_episode(
     shots = [
         {
             "speaker": "narrator",
-            "camera": rng.choice(["chaos_pan", "wide_office"]),
+            "camera": "wide_office",
             "text": hook_text,
             "voice_text": hook_voice,
             "stamp": "BRAINROT ALERT 🚨",
             "stamp_color": [1.0, 0.85, 0.30],
             "sfx": "boom",
             "flash": True,
-            "shake": 0.04,
             "expr": {"tanvi": "tired", "malik": "smug"},
         },
         {
@@ -768,9 +768,9 @@ def _build_procedural_brainrot_episode(
             "stamp_color": [1.0, 0.78, 0.45],
             "speed_lines": True,
             "sfx": "boom",
-            "fov_punch": 35.0,
-            "tilt": -5.0,
-            "shake": 0.05,
+            "fov_punch": 43.0,
+            "tilt": -2.5,
+            "shake": 0.03,
             "expr": {"malik": "angry"},
             "actions": {"malik": malik_act},
         },
@@ -781,7 +781,7 @@ def _build_procedural_brainrot_episode(
             "voice_text": chintu_voice,
             "walk": {"char": "chintu", "from": [-1.55, 0.0, -1.35], "to": [-1.55, 0.0, 0.20]},
             "sfx": "glitch",
-            "fov_punch": 40.0,
+            "fov_punch": 45.0,
             "expr": {"chintu": "shocked"},
             "actions": {"chintu": chintu_act},
         },
@@ -793,7 +793,7 @@ def _build_procedural_brainrot_episode(
             "stamp": tanvi_stamp,
             "stamp_color": [0.88, 0.76, 1.0],
             "sfx": "ding",
-            "tilt": 4.0,
+            "tilt": 2.5,
             "expr": {"tanvi": "smug"},
         },
         {
@@ -815,9 +815,9 @@ def _build_procedural_brainrot_episode(
             "stamp_color": [1.0, 0.68, 0.68],
             "sfx": "chaos",
             "flash": True,
-            "shake": 0.09,
-            "fov_punch": 34.0,
-            "tilt": -7.0,
+            "shake": 0.04,
+            "fov_punch": 42.0,
+            "tilt": -3.0,
             "expr": {"malik": "angry"},
             "actions": {"malik": "big_head", "chintu": "panic"},
         },
@@ -829,8 +829,8 @@ def _build_procedural_brainrot_episode(
             "stamp": chacha_stamp,
             "stamp_color": [0.70, 1.0, 0.78],
             "sfx": "boom",
-            "fov_punch": 38.0,
-            "tilt": 5.0,
+            "fov_punch": 44.0,
+            "tilt": 2.5,
             "expr": {"chacha": "smug", "chintu": "shocked"},
             "actions": {"chacha": chacha_act},
         },

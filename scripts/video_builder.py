@@ -18,7 +18,7 @@ CHARACTER_FILES = {
 }
 
 CHARACTER_NAMES = {
-    "malik": "मलिक जी",
+    "malik": "मालिक जी",
     "chintu": "चिंटू",
     "tanvi": "तन्वी",
     "chacha": "चाचा जी",

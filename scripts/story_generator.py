@@ -1,6 +1,6 @@
 from datetime import date
 
-BOSS = "मलिक जी"
+BOSS = "मालिक जी"
 EMPLOYEE = "चिंटू"
 SMART = "तन्वी"
 UNCLE = "चाचा जी"

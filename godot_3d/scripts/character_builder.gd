@@ -326,8 +326,8 @@ static func animate_character(
 	var target_head_scale := Vector3(1.55, 1.55, 1.55) if action == "big_head" else Vector3.ONE
 	head_pivot.scale = head_pivot.scale.lerp(target_head_scale, clampf(delta * 10.0, 0.0, 1.0))
 
-	if action == "spin":
-		body_pivot.rotation_degrees.y = fmod(elapsed * 540.0 + phase * 40.0, 360.0)
+	if action == "spin" or action == "hype":
+		body_pivot.rotation_degrees.y = sin(elapsed * 11.0 + phase) * 20.0
 	else:
 		body_pivot.rotation_degrees.y = lerpf(body_pivot.rotation_degrees.y, 0.0, clampf(delta * 10.0, 0.0, 1.0))
 

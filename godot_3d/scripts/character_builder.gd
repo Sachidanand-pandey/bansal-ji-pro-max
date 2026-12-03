@@ -77,7 +77,7 @@ static func build_cast(root: Node3D, ui_font: Font) -> Dictionary:
 			"id": "chacha",
 			"label": "CHACHA JI",
 			"pos": Vector3(3.65, 0.0, 0.95),
-			"yaw": -35.0,
+			"yaw": -70.0,
 			"height_scale": 0.99,
 			"accent": Color(0.24, 0.76, 0.45),
 			"skin": Color(0.75, 0.53, 0.39),
@@ -86,6 +86,20 @@ static func build_cast(root: Node3D, ui_font: Font) -> Dictionary:
 			"shoes": Color(0.32, 0.18, 0.10),
 			"hair": Color(0.10, 0.10, 0.11),
 			"style": "chacha",
+		},
+		{
+			"id": "mona",
+			"label": "MONA (PA)",
+			"pos": Vector3(1.15, 0.0, -2.15),
+			"yaw": -12.0,
+			"height_scale": 0.96,
+			"accent": Color(0.92, 0.28, 0.52),
+			"skin": Color(0.91, 0.74, 0.60),
+			"shirt": Color(0.98, 0.96, 0.96),
+			"pants": Color(0.14, 0.14, 0.19),
+			"shoes": Color(0.18, 0.10, 0.12),
+			"hair": Color(0.18, 0.10, 0.08),
+			"style": "mona",
 		},
 	]
 
@@ -126,7 +140,7 @@ static func _build_character(parent: Node3D, spec: Dictionary, ui_font: Font) ->
 		OB.add_cylinder(body_pivot, Vector3(0.0, 1.32, 0.0), 0.075, 0.085, 0.06, shirt_mat)
 		OB.add_box(body_pivot, Vector3(0.0, 1.18, 0.195), Vector3(0.04, 0.16, 0.02), OB.make_mat(Color(0.11, 0.42, 0.24)))
 	else:
-		var torso_r := 0.175 if style == "tanvi" else 0.195
+		var torso_r := 0.175 if (style == "tanvi" or style == "mona") else 0.195
 		_add_capsule(body_pivot, Vector3(0.0, 1.08, 0.0), torso_r, 0.58, shirt_mat)
 		var belt_color := Color(0.36, 0.20, 0.12) if style == "malik" else Color(0.10, 0.10, 0.12)
 		OB.add_cylinder(body_pivot, Vector3(0.0, 0.81, 0.0), torso_r + 0.006, torso_r + 0.006, 0.06, OB.make_mat(belt_color, 0.45))
@@ -139,6 +153,14 @@ static func _build_character(parent: Node3D, spec: Dictionary, ui_font: Font) ->
 		OB.add_box(body_pivot, Vector3(0.0, 1.06, -0.09), Vector3(0.39, 0.50, 0.19), jacket_mat)
 		for by in [0.92, 1.02, 1.12, 1.22]:
 			OB.add_sphere(body_pivot, Vector3(0.0, by, 0.195), 0.013, jacket_mat)
+	elif style == "mona":
+		var blazer_mat := OB.make_mat(Color(0.76, 0.20, 0.42), 0.65)
+		OB.add_box(body_pivot, Vector3(-0.132, 1.06, 0.02), Vector3(0.115, 0.48, 0.31), blazer_mat)
+		OB.add_box(body_pivot, Vector3(0.132, 1.06, 0.02), Vector3(0.115, 0.48, 0.31), blazer_mat)
+		OB.add_box(body_pivot, Vector3(0.0, 1.06, -0.085), Vector3(0.35, 0.48, 0.18), blazer_mat)
+		# Formal secretary scarf/ribbon & ID badge
+		OB.add_box(body_pivot, Vector3(0.0, 1.28, 0.172), Vector3(0.06, 0.12, 0.02), OB.make_mat(Color(0.95, 0.36, 0.58), 0.5))
+		OB.add_box(body_pivot, Vector3(0.10, 1.14, 0.182), Vector3(0.065, 0.085, 0.018), OB.make_mat(Color(0.98, 0.98, 0.99), 0.4))
 	elif style == "chintu":
 		OB.add_cylinder(body_pivot, Vector3(0.0, 1.31, 0.02), 0.09, 0.10, 0.05, shirt_mat)
 		OB.add_box(body_pivot, Vector3(0.09, 1.15, 0.185), Vector3(0.08, 0.09, 0.02), OB.make_mat(Color(0.28, 0.60, 0.86)))
@@ -147,9 +169,13 @@ static func _build_character(parent: Node3D, spec: Dictionary, ui_font: Font) ->
 	OB.add_cylinder(body_pivot, Vector3(0.0, 1.37, 0.0), 0.065, 0.075, 0.12, skin_mat)
 
 	# Articulated Arms
-	var sleeve_mat := OB.make_mat(Color(0.84, 0.34, 0.18), 0.72) if style == "malik" else shirt_mat
-	var left_arm := _build_arm(body_pivot, Vector3(-0.24, 1.28, 0.0), sleeve_mat, skin_mat, style == "chintu", false)
-	var right_arm := _build_arm(body_pivot, Vector3(0.24, 1.28, 0.0), sleeve_mat, skin_mat, false, style == "chacha")
+	var sleeve_mat := shirt_mat
+	if style == "malik":
+		sleeve_mat = OB.make_mat(Color(0.84, 0.34, 0.18), 0.72)
+	elif style == "mona":
+		sleeve_mat = OB.make_mat(Color(0.76, 0.20, 0.42), 0.65)
+	var left_arm := _build_arm(body_pivot, Vector3(-0.24, 1.28, 0.0), sleeve_mat, skin_mat, style == "chintu", false, style == "mona")
+	var right_arm := _build_arm(body_pivot, Vector3(0.24, 1.28, 0.0), sleeve_mat, skin_mat, false, style == "chacha", false)
 
 	# Head & Expressive Face
 	var face := _build_head(body_pivot, spec, skin_mat, hair_mat)
@@ -210,7 +236,8 @@ static func _build_arm(
 		sleeve_mat: Material,
 		skin_mat: Material,
 		with_watch: bool,
-		with_register: bool
+		with_register: bool,
+		with_clipboard: bool = false
 ) -> Node3D:
 	var pivot := Node3D.new()
 	pivot.position = shoulder_pos
@@ -225,6 +252,11 @@ static func _build_arm(
 	if with_register:
 		var reg_mat := OB.make_mat(Color(0.76, 0.14, 0.14), 0.65)
 		OB.add_box(pivot, Vector3(0.0, -0.44, 0.12), Vector3(0.06, 0.24, 0.18), reg_mat)
+	if with_clipboard:
+		var board_mat := OB.make_mat(Color(0.14, 0.16, 0.22), 0.45)
+		var paper_mat := OB.make_mat(Color(0.98, 0.98, 0.96), 0.75)
+		OB.add_box(pivot, Vector3(0.0, -0.42, 0.13), Vector3(0.03, 0.24, 0.18), board_mat)
+		OB.add_box(pivot, Vector3(0.018, -0.42, 0.13), Vector3(0.008, 0.20, 0.14), paper_mat)
 	return pivot
 
 
@@ -289,6 +321,18 @@ static func _build_head(
 		OB.add_sphere(head_pivot, Vector3(0.14, 0.21, -0.03), 0.068, hair_mat, Vector3(0.65, 1.1, 1.0))
 		OB.add_sphere(head_pivot, Vector3(0.0, 0.19, -0.13), 0.135, hair_mat, Vector3(1.05, 0.75, 0.6))
 		OB.add_box(head_pivot, Vector3(0.0, 0.125, 0.172), Vector3(0.088, 0.024, 0.024), hair_mat)
+	elif style == "mona":
+		# Sleek office hair + top secretary bun + rectangular glasses + headset mic
+		OB.add_sphere(head_pivot, Vector3(0.0, 0.295, -0.015), 0.184, hair_mat, Vector3(1.06, 0.68, 1.05))
+		OB.add_sphere(head_pivot, Vector3(0.0, 0.355, -0.115), 0.092, hair_mat)
+		OB.add_sphere(head_pivot, Vector3(0.0, 0.16, -0.135), 0.145, hair_mat, Vector3(1.05, 0.95, 0.65))
+		var glass_mat := OB.make_mat(Color(0.22, 0.12, 0.18), 0.3, 0.4)
+		for ex in [left_eye_x, right_eye_x]:
+			OB.add_box(head_pivot, Vector3(ex, 0.195, 0.176), Vector3(0.072, 0.044, 0.010), glass_mat)
+			OB.add_box(head_pivot, Vector3(ex, 0.195, 0.177), Vector3(0.056, 0.030, 0.012), OB.make_mat(Color(0.92, 0.96, 1.0), 0.1, 0.1, 0.28))
+		OB.add_box(head_pivot, Vector3(0.0, 0.20, 0.178), Vector3(0.032, 0.008, 0.010), glass_mat)
+		# Bluetooth secretary earpiece
+		OB.add_box(head_pivot, Vector3(0.185, 0.155, 0.035), Vector3(0.022, 0.030, 0.065), OB.make_mat(Color(0.10, 0.10, 0.12), 0.3, 0.6))
 
 	return {
 		"head_pivot": head_pivot,
@@ -322,11 +366,13 @@ static func animate_character(
 	var right_brow: MeshInstance3D = c["right_brow"]
 	var mouth: MeshInstance3D = c["mouth"]
 
-	# Brainrot pose overrides
-	var target_head_scale := Vector3(1.55, 1.55, 1.55) if action == "big_head" else Vector3.ONE
-	head_pivot.scale = head_pivot.scale.lerp(target_head_scale, clampf(delta * 10.0, 0.0, 1.0))
+	var cid: String = c.get("id", "")
+	var is_malik := (cid == "malik")
 
-	if action == "spin" or action == "hype":
+	# Keep head size consistent across all characters for uniform focus
+	head_pivot.scale = head_pivot.scale.lerp(Vector3.ONE, clampf(delta * 10.0, 0.0, 1.0))
+
+	if (action == "spin" or action == "hype") and not is_malik:
 		body_pivot.rotation_degrees.y = sin(elapsed * 11.0 + phase) * 20.0
 	else:
 		body_pivot.rotation_degrees.y = lerpf(body_pivot.rotation_degrees.y, 0.0, clampf(delta * 10.0, 0.0, 1.0))
@@ -342,7 +388,7 @@ static func animate_character(
 		left_arm.rotation_degrees.x = -walk_swing * 0.85
 		right_arm.rotation_degrees.x = walk_swing * 0.85
 		body_pivot.position.y = absf(sin(elapsed * 9.0)) * 0.045
-	elif action == "panic":
+	elif action == "panic" and not is_malik:
 		var panic_wave := sin(elapsed * 22.0 + phase)
 		left_leg.rotation_degrees.x = panic_wave * 18.0
 		right_leg.rotation_degrees.x = -panic_wave * 18.0
@@ -353,7 +399,7 @@ static func animate_character(
 		head_pivot.rotation_degrees.y = sin(elapsed * 28.0) * 16.0
 		head_pivot.rotation_degrees.x = cos(elapsed * 20.0) * 9.0
 		body_pivot.position.y = absf(panic_wave) * 0.075
-	elif action == "float":
+	elif action == "float" and not is_malik:
 		left_leg.rotation_degrees.x = lerpf(left_leg.rotation_degrees.x, 8.0, delta * 6.0)
 		right_leg.rotation_degrees.x = lerpf(right_leg.rotation_degrees.x, -8.0, delta * 6.0)
 		body_pivot.position.y = 0.26 + sin(elapsed * 4.2 + phase) * 0.07
@@ -365,15 +411,25 @@ static func animate_character(
 	else:
 		left_leg.rotation_degrees.x = lerpf(left_leg.rotation_degrees.x, 0.0, delta * 8.0)
 		right_leg.rotation_degrees.x = lerpf(right_leg.rotation_degrees.x, 0.0, delta * 8.0)
-		body_pivot.position.y = absf(sin(elapsed * (6.0 if is_speaking else 2.2) + phase)) * (0.026 if is_speaking else 0.006)
-		if is_speaking:
-			head_pivot.rotation_degrees.x = sin(elapsed * 5.8) * 5.5
-			head_pivot.rotation_degrees.y = sin(elapsed * 3.1) * 4.5
-			left_arm.rotation_degrees.x = sin(elapsed * 7.2) * 18.0 - 22.0
-			right_arm.rotation_degrees.x = -sin(elapsed * 7.2) * 18.0 - 22.0
+		if is_speaking and is_malik:
+			# Extra calm/low-shake speaking animation for Malik Ji
+			body_pivot.position.y = absf(sin(elapsed * 3.0 + phase)) * 0.004
+			head_pivot.rotation_degrees.x = sin(elapsed * 2.5) * 1.4
+			head_pivot.rotation_degrees.y = sin(elapsed * 1.7) * 1.2
+			left_arm.rotation_degrees.x = sin(elapsed * 3.2) * 5.0 - 14.0
+			right_arm.rotation_degrees.x = -sin(elapsed * 3.2) * 5.0 - 14.0
+			left_arm.rotation_degrees.z = -10.0
+			right_arm.rotation_degrees.z = 10.0
+		elif is_speaking:
+			body_pivot.position.y = absf(sin(elapsed * 6.0 + phase)) * 0.020
+			head_pivot.rotation_degrees.x = sin(elapsed * 5.8) * 4.2
+			head_pivot.rotation_degrees.y = sin(elapsed * 3.1) * 3.5
+			left_arm.rotation_degrees.x = sin(elapsed * 7.2) * 15.0 - 20.0
+			right_arm.rotation_degrees.x = -sin(elapsed * 7.2) * 15.0 - 20.0
 			left_arm.rotation_degrees.z = -14.0
 			right_arm.rotation_degrees.z = 14.0
 		else:
+			body_pivot.position.y = absf(sin(elapsed * 2.2 + phase)) * 0.005
 			head_pivot.rotation_degrees.x = lerpf(head_pivot.rotation_degrees.x, 0.0, delta * 6.0)
 			head_pivot.rotation_degrees.y = lerpf(head_pivot.rotation_degrees.y, 0.0, delta * 6.0)
 			left_arm.rotation_degrees.x = lerpf(left_arm.rotation_degrees.x, 0.0, delta * 6.0)

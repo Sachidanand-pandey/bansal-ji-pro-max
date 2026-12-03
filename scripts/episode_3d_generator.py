@@ -1,6 +1,7 @@
 import asyncio
 import hashlib
 import json
+import math
 import os
 import random
 import re
@@ -49,7 +50,53 @@ SPEAKER_STYLE = {
         "rate": "+2%",
         "pitch": "-12Hz",
     },
+    "mona": {
+        "name": "MONA (PA)",
+        "color": [0.96, 0.40, 0.62],
+        "voice": "hi-IN-SwaraNeural",
+        "rate": "+14%",
+        "pitch": "+10Hz",
+    },
 }
+
+def _char_focus_preset(
+    pos: tuple[float, float, float],
+    yaw_deg: float,
+    height_scale: float,
+    dist_from: float = 1.90,
+    dist_to: float = 1.78,
+    walk_from: tuple[float, float, float] | None = None,
+) -> dict:
+    """Compute uniform medium-closeup framing along a character's facing direction."""
+    rad = math.radians(yaw_deg)
+    fx, fz = math.sin(rad), math.cos(rad)
+    start_pos = walk_from if walk_from is not None else pos
+    cam_y = round(1.48 * height_scale, 2)
+    look_y = round(1.42 * height_scale, 2)
+    return {
+        "cam_from": [
+            round(start_pos[0] + fx * dist_from, 2),
+            cam_y,
+            round(start_pos[2] + fz * dist_from, 2),
+        ],
+        "cam_to": [
+            round(pos[0] + fx * dist_to, 2),
+            cam_y,
+            round(pos[2] + fz * dist_to, 2),
+        ],
+        "look_from": [round(start_pos[0], 2), look_y, round(start_pos[2], 2)],
+        "look_to": [round(pos[0], 2), look_y, round(pos[2], 2)],
+    }
+
+
+_MALIK_FOCUS = _char_focus_preset((-0.3, 0.0, -2.05), 6.0, 1.03)
+_CHINTU_FOCUS = _char_focus_preset((-1.55, 0.0, 0.20), 18.0, 0.97)
+_CHINTU_WALK_FOCUS = _char_focus_preset(
+    (-1.55, 0.0, 0.20), 18.0, 0.97, walk_from=(-1.55, 0.0, -1.35)
+)
+_TANVI_FOCUS = _char_focus_preset((1.65, 0.0, 0.15), -20.0, 0.95)
+_CHACHA_FOCUS = _char_focus_preset((3.65, 0.0, 0.95), -70.0, 0.99)
+_MONA_FOCUS = _char_focus_preset((1.15, 0.0, -2.15), -12.0, 0.96)
 
 CAMERA_PRESETS = {
     "wide_office": {
@@ -64,66 +111,18 @@ CAMERA_PRESETS = {
         "look_from": [0.4, 1.20, -1.2],
         "look_to": [-0.5, 1.20, -1.4],
     },
-    "malik_closeup": {
-        "cam_from": [-0.25, 1.56, -0.55],
-        "cam_to": [-0.30, 1.56, -1.02],
-        "look_from": [-0.3, 1.43, -2.05],
-        "look_to": [-0.3, 1.44, -2.05],
-    },
-    "malik_sigma_low": {
-        "cam_from": [-0.22, 1.36, -0.42],
-        "cam_to": [-0.30, 1.44, -0.78],
-        "look_from": [-0.3, 1.46, -2.05],
-        "look_to": [-0.3, 1.48, -2.05],
-    },
-    "malik_pan": {
-        "cam_from": [-0.55, 1.52, -0.75],
-        "cam_to": [-0.05, 1.52, -0.75],
-        "look_from": [-0.3, 1.42, -2.05],
-        "look_to": [-0.3, 1.42, -2.05],
-    },
-    "chintu_walk": {
-        "cam_from": [-1.15, 1.50, 2.45],
-        "cam_to": [-1.35, 1.48, 1.75],
-        "look_from": [-1.55, 1.35, -0.95],
-        "look_to": [-1.55, 1.35, 0.25],
-    },
-    "chintu_closeup": {
-        "cam_from": [-1.20, 1.48, 1.55],
-        "cam_to": [-1.36, 1.48, 1.25],
-        "look_from": [-1.55, 1.38, 0.20],
-        "look_to": [-1.55, 1.38, 0.20],
-    },
-    "chintu_zoom": {
-        "cam_from": [-1.10, 1.52, 1.85],
-        "cam_to": [-1.42, 1.44, 0.92],
-        "look_from": [-1.55, 1.40, 0.20],
-        "look_to": [-1.55, 1.44, 0.20],
-    },
-    "tanvi_closeup": {
-        "cam_from": [1.25, 1.48, 1.45],
-        "cam_to": [1.42, 1.48, 1.22],
-        "look_from": [1.65, 1.38, 0.15],
-        "look_to": [1.65, 1.38, 0.15],
-    },
-    "tanvi_zoom": {
-        "cam_from": [1.15, 1.50, 1.75],
-        "cam_to": [1.50, 1.42, 0.88],
-        "look_from": [1.65, 1.40, 0.15],
-        "look_to": [1.65, 1.42, 0.15],
-    },
-    "chacha_closeup": {
-        "cam_from": [2.25, 1.50, 1.65],
-        "cam_to": [2.55, 1.50, 1.45],
-        "look_from": [3.65, 1.38, 0.95],
-        "look_to": [3.65, 1.38, 0.95],
-    },
-    "chacha_zoom": {
-        "cam_from": [2.15, 1.46, 1.95],
-        "cam_to": [2.95, 1.44, 1.35],
-        "look_from": [3.65, 1.42, 0.95],
-        "look_to": [3.65, 1.45, 0.95],
-    },
+    "malik_closeup": _MALIK_FOCUS,
+    "malik_sigma_low": _MALIK_FOCUS,
+    "malik_pan": _MALIK_FOCUS,
+    "chintu_walk": _CHINTU_WALK_FOCUS,
+    "chintu_closeup": _CHINTU_FOCUS,
+    "chintu_zoom": _CHINTU_FOCUS,
+    "tanvi_closeup": _TANVI_FOCUS,
+    "tanvi_zoom": _TANVI_FOCUS,
+    "chacha_closeup": _CHACHA_FOCUS,
+    "chacha_zoom": _CHACHA_FOCUS,
+    "mona_closeup": _MONA_FOCUS,
+    "mona_zoom": _MONA_FOCUS,
     "outro_wide": {
         "cam_from": [0.0, 2.45, 4.4],
         "cam_to": [0.4, 2.65, 5.2],
@@ -149,18 +148,14 @@ REFERENCE_EXAMPLE = {
             "stamp": "OHIO OFFICE 💀",
             "sfx": "boom",
             "flash": True,
-            "shake": 0.04,
         },
         {
             "speaker": "malik",
-            "camera": "malik_sigma_low",
+            "camera": "malik_closeup",
             "text": "Is mahine salary nahi... sirf Aura Points milenge! Chintu, tera aura minus nine thousand hai!",
             "voice_text": "इस महीने सैलरी नहीं... सिर्फ़ ऑरा पॉइंट्स मिलेंगे! चिंटू, तेरा ऑरा माइनस नौ हज़ार है!",
             "stamp": "AURA -9000",
-            "speed_lines": True,
             "sfx": "boom",
-            "fov_punch": 36.0,
-            "tilt": -6.0,
             "expr": {"malik": "smug"},
             "actions": {"malik": "sigma_lean"},
         },
@@ -996,6 +991,386 @@ BRAINROT_ARCS = [
             "5 STAR CRISPY 🥟",
         ),
     },
+    {
+        "slug": "mona_fake_calendar",
+        "title": "FAKE BILLIONAIRE SCHEDULE 📅",
+        "youtube_title": "Malik Ji ne PA Mona se fake Dubai meetings book karwayi par pakde gaye 😂 #Shorts",
+        "hook": (
+            "Malik Ji ne apni personal secretary Mona ko bulake ek top-secret billionaire calendar banwaya!",
+            "मालिक जी ने अपनी पर्सनल सेक्रेटरी मोना को बुलाकर एक टॉप सीक्रेट बिलियनेयर कैलेंडर बनवाया!",
+        ),
+        "malik_rule": (
+            "Mona! Mere calendar pe 10 AM 'Dubai Sheikhs' aur 2 PM 'Elon Call' daal do! Main busy dikhna chahiye!",
+            "मोना! मेरे कैलेंडर पर दस एएम दुबई शेख और दो पीएम एलन कॉल डाल दो! मैं बिज़ी दिखना चाहिए!",
+            "FAKE BUSY CEO 📅",
+        ),
+        "mona_note": (
+            "Noted Sir! Par 12 baje wala 'Doodh-Biscuit Nap' aur 'OLX Sofa Negotiation' delete kar doon kya?",
+            "नोटेड सर! पर बारह बजे वाला दूध-बिस्कुट नैप और ओएलएक्स सोफ़ा नेगोशिएशन डिलीट कर दूँ क्या?",
+            "SECRET LEAKED 🤭",
+        ),
+        "chintu_reply": (
+            "Sir, maine cabin ke bahar se dekha... aap Dubai Sheikh ke saath Ludo khel rahe the!",
+            "सर, मैंने केबिन के बाहर से देखा... आप दुबई शेख के साथ लूडो खेल रहे थे!",
+        ),
+        "tanvi_burn": (
+            "Mona ne galti se poora fake schedule 'Reply All' karke client ko bhej diya, GG!",
+            "मोना ने ग़लती से पूरा फ़ेक शेड्यूल रिप्लाई ऑल करके क्लाइंट को भेज दिया, जीजी!",
+            "EXPOSED IN 4K 📸",
+        ),
+        "malik_double": (
+            "Mona! Ab mere calendar pe 'Firing Chintu' add karo — woh bhi high priority mein!",
+            "मोना! अब मेरे कैलेंडर पर फ़ायरिंग चिंटू ऐड करो — वो भी हाई प्रायोरिटी में!",
+            "RAGE MODE 🔥",
+        ),
+        "chacha_twist": (
+            "Mere calendar pe roz 11 se 5 sirf 'Samosa Tasting' book rehta hai — woh bhi paid!",
+            "मेरे कैलेंडर पर रोज़ ग्यारह से पाँच सिर्फ़ समोसा टेस्टिंग बुक रहता है — वो भी पेड!",
+            "TRUE VIP 🥟",
+        ),
+    },
+    {
+        "slug": "mona_vip_coffee",
+        "title": "BOSS KI ₹500 COFFEE ☕",
+        "youtube_title": "Malik Ji ne PA Mona se ₹500 ki coffee mangwayi, par bill dekh ke sab shock 😂 #Shorts",
+        "hook": (
+            "Subah 10 baje office mein halchal! Malik Ji ki PA Mona ek chamakti hui luxury coffee laayi!",
+            "सुबह दस बजे ऑफ़िस में हलचल! मालिक जी की पीए मोना एक चमकती हुई लक्ज़री कॉफ़ी लाई!",
+        ),
+        "malik_rule": (
+            "Mona, meri imported caramel latte sirf mere cabin mein aayegi... staff ke liye ₹5 wala paani kaafi hai!",
+            "मोना, मेरी इम्पोर्टेड कैरामेल लाटे सिर्फ़ मेरे केबिन में आएगी... स्टाफ़ के लिए पाँच रुपये वाला पानी काफ़ी है!",
+            "VIP BOSS ONLY ☕",
+        ),
+        "mona_note": (
+            "Yes Sir! Waise tapri wale bhaiya bol rahe the aapka ₹1500 ka udhaar aaj clear kar doon?",
+            "यस सर! वैसे टपरी वाले भैया बोल रहे थे आपका पंद्रह सौ रुपये का उधार आज क्लियर कर दूँ?",
+            "UDHAAR ALERT 💸",
+        ),
+        "chintu_reply": (
+            "Sir, Starbucks ke cup mein Nescafe ka ₹2 wala pouch daal ke flex kar rahe ho aap!",
+            "सर, स्टारबक्स के कप में नेस्कैफ़े का दो रुपये वाला पाउच डालकर फ़्लेक्स कर रहे हो आप!",
+        ),
+        "tanvi_burn": (
+            "Cup pe naam bhi 'Malik' ki jagah 'Chai-Patti' likha hai... budget check kar lo Sir!",
+            "कप पर नाम भी मालिक की जगह चाय-पत्ती लिखा है... बजट चेक कर लो सर!",
+            "FAKE STARBUCKS 💀",
+        ),
+        "malik_double": (
+            "Brand cup ka hota hai, andar kya hai farq nahi padta! Mona, sabko cup dekhne ka ₹20 tax lagao!",
+            "ब्रांड कप का होता है, अंदर क्या है फ़र्क़ नहीं पड़ता! मोना, सबको कप देखने का बीस रुपये टैक्स लगाओ!",
+            "CUP TAX ₹20",
+        ),
+        "chacha_twist": (
+            "Maine woh luxury cup dho ke usmein apni adrak wali chai aur parle-g bhigo diya!",
+            "मैंने वो लक्ज़री कप धोकर उसमें अपनी अदरक वाली चाय और पार्ले-जी भिगो दिया!",
+            "DESI UPGRADE 😎",
+        ),
+    },
+    {
+        "slug": "ac_remote_custody",
+        "title": "AC REMOTE KI SECURITY 🔒",
+        "youtube_title": "Malik Ji ne office AC remote ki guard PA Mona ko bana diya 😭 #Shorts",
+        "hook": (
+            "Office mein 44 degree garmi hai... aur Malik Ji ne AC remote ko Z-Plus security mein rakh diya!",
+            "ऑफ़िस में चौवालीस डिग्री गर्मी है... और मालिक जी ने एसी रिमोट को ज़ेड-प्लस सिक्योरिटी में रख दिया!",
+        ),
+        "malik_rule": (
+            "Mona! Aaj se AC remote tumhari custody mein rahega! 28 degree se neeche gaya toh firing!",
+            "मोना! आज से एसी रिमोट तुम्हारी कस्टडी में रहेगा! अट्ठाईस डिग्री से नीचे गया तो फ़ायरिंग!",
+            "28°C ONLY 🥵",
+        ),
+        "mona_note": (
+            "Ji Sir! Remote pe 3-digit PIN aur biometric lock laga diya hai... sirf aapke cabin mein 18 degree chalega!",
+            "जी सर! रिमोट पर तीन डिजिट पिन और बायोमेट्रिक लॉक लगा दिया है... सिर्फ़ आपके केबिन में अठारह डिग्री चलेगा!",
+            "LOCKED BY MONA 🔐",
+        ),
+        "chintu_reply": (
+            "Sir, 28 degree pe AC hawa nahi, garam hair dryer chala raha hai! Mera laptop pighal gaya!",
+            "सर, अट्ठाईस डिग्री पर एसी हवा नहीं, गरम हेयर ड्रायर चला रहा है! मेरा लैपटॉप पिघल गया!",
+        ),
+        "tanvi_burn": (
+            "Mona ne AC remote aise pakda hai jaise nuclear launch button ho... aur bill phir bhi ₹500 hai!",
+            "मोना ने एसी रिमोट ऐसे पकड़ा है जैसे न्यूक्लियर लॉन्च बटन हो... और बिल फिर भी पाँच सौ रुपये है!",
+            "NUCLEAR AC ☢️",
+        ),
+        "malik_double": (
+            "Garmi lag rahi hai toh Antarctica ka wallpaper dekh lo! Bijli bachana hi desh seva hai!",
+            "गर्मी लग रही है तो अंटार्कटिका का वॉलपेपर देख लो! बिजली बचाना ही देश सेवा है!",
+            "BIJLI BACHAO ⚡",
+        ),
+        "chacha_twist": (
+            "Mere paas mobile mein universal IR blaster hai... maine chhup ke AC 16 degree turbo pe kar diya!",
+            "मेरे पास मोबाइल में यूनिवर्सल आईआर ब्लास्टर है... मैंने छुपकर एसी सोलह डिग्री टर्बो पर कर दिया!",
+            "16°C HACKED ❄️",
+        ),
+    },
+    {
+        "slug": "mona_salary_excuse",
+        "title": "SALARY DAY KA NATAK 💸",
+        "youtube_title": "1 tarikh ko salary maangne aaye toh PA Mona ne kya bahana maara 😂 #Shorts",
+        "hook": (
+            "1 tarikh subah 10 baje! Poori team salary maangne aayi... aur gate pe PA Mona khadi thi!",
+            "एक तारीख़ सुबह दस बजे! पूरी टीम सैलरी माँगने आई... और गेट पर पीए मोना खड़ी थी!",
+        ),
+        "malik_rule": (
+            "Mona! Sabko bol do main Switzerland mein investors se funding le raha hoon... koi andar na aaye!",
+            "मोना! सबको बोल दो मैं स्विट्ज़रलैंड में इन्वेस्टर्स से फ़ंडिंग ले रहा हूँ... कोई अंदर न आए!",
+            "DO NOT DISTURB 🚫",
+        ),
+        "mona_note": (
+            "Sorry guys! Sir abhi urgent board meeting mein hain... aur haan, Maggi ki khushbu cabin se nahi aa rahi!",
+            "सॉरी गाइज़! सर अभी अर्जेंट बोर्ड मीटिंग में हैं... और हाँ, मैगी की ख़ुशबू केबिन से नहीं आ रही!",
+            "MAGGI CABIN 🍜",
+        ),
+        "chintu_reply": (
+            "Mona ji, Malik Ji ke joote table ke neeche dikh rahe hain! Aur bank server 4 mahine se down nahi hota!",
+            "मोना जी, मालिक जी के जूते टेबल के नीचे दिख रहे हैं! और बैंक सर्वर चार महीने से डाउन नहीं होता!",
+        ),
+        "tanvi_burn": (
+            "Har mahine ki 1 tarikh ko Malik Ji ka Wi-Fi, bank app aur honesty teeno crash ho jaate hain!",
+            "हर महीने की एक तारीख़ को मालिक जी का वाई-फ़ाई, बैंक ऐप और ऑनेस्टी तीनों क्रैश हो जाते हैं!",
+            "SALARY 404 💀",
+        ),
+        "malik_double": (
+            "Chup! Mona, sabko bol do salary next Monday credit hogi — aur calendar mein Monday delete kar do!",
+            "चुप! मोना, सबको बोल दो सैलरी नेक्स्ट मंडे क्रेडिट होगी — और कैलेंडर में मंडे डिलीट कर दो!",
+            "NEXT MONDAY ♾️",
+        ),
+        "chacha_twist": (
+            "Maine toh Malik Ji ke cabin ka table palat diya... neeche Maggi aur ₹500 ke chhote note nikle!",
+            "मैंने तो मालिक जी के केबिन का टेबल पलट दिया... नीचे मैगी और पाँच सौ रुपये के छोटे नोट निकले!",
+            "BUSTED 😂",
+        ),
+    },
+    {
+        "slug": "office_dresscode_police",
+        "title": "DRESS CODE FINE ₹200 👔",
+        "youtube_title": "Malik Ji aur PA Mona ne chappal pehen ke aane pe ₹200 fine laga diya 💀 #Shorts",
+        "hook": (
+            "Subah gate pe fashion police! Malik Ji aur Mona checklist leke sabke kapde check kar rahe hain!",
+            "सुबह गेट पर फ़ैशन पुलिस! मालिक जी और मोना चेकलिस्ट लेकर सबके कपड़े चेक कर रहे हैं!",
+        ),
+        "malik_rule": (
+            "Aaj se Billionaire Formal Dress Code! Shirt bahar nikli ya chappal pehni toh seedha ₹200 fine!",
+            "आज से बिलियनेयर फ़ॉर्मल ड्रेस कोड! शर्ट बाहर निकली या चप्पल पहनी तो सीधा दो सौ रुपये फ़ाइन!",
+            "FASHION POLICE 🚨",
+        ),
+        "mona_note": (
+            "Note kar liya Sir! Chintu ke socks alag-alag color ke hain... ₹400 mismatch penalty add kar rahi hoon!",
+            "नोट कर लिया सर! चिंटू के सॉक्स अलग-अलग कलर के हैं... चार सौ रुपये मिसमैच पेनाल्टी ऐड कर रही हूँ!",
+            "FINE ₹400 📝",
+        ),
+        "chintu_reply": (
+            "Sir, neend mein left-right galat pehen liya! Aur aap khud blazer ke neeche track pant pehne ho!",
+            "सर, नींद में लेफ़्ट-राइट ग़लत पहन लिया! और आप ख़ुद ब्लेज़र के नीचे ट्रैक पैंट पहने हो!",
+        ),
+        "tanvi_burn": (
+            "Camera thoda neeche karo guys, Malik Ji khud hawai chappal mein Zoom call attend karte hain!",
+            "कैमरा थोड़ा नीचे करो गाइज़, मालिक जी ख़ुद हवाई चप्पल में ज़ूम कॉल अटेंड करते हैं!",
+            "EXPOSED 🩴",
+        ),
+        "malik_double": (
+            "Woh ergonomic founder footwear hai! Mona, in dono pe rule question karne ka ₹300 fine aur lagao!",
+            "वो एर्गोनॉमिक फ़ाउंडर फ़ुटवियर है! मोना, इन दोनों पर रूल क्वेश्चन करने का तीन सौ रुपये फ़ाइन और लगाओ!",
+            "BOSS PRIVILEGE 👑",
+        ),
+        "chacha_twist": (
+            "Main toh aaj kurta-pajama aur gamchha daal ke aaya hoon — mujhe dekh ke Mona ne salute maara!",
+            "मैं तो आज कुर्ता-पाजामा और गमछा डालकर आया हूँ — मुझे देखकर मोना ने सैल्यूट मारा!",
+            "DESI SWAG 😎",
+        ),
+    },
+    {
+        "slug": "linkedin_award_scam",
+        "title": "FAKE CEO AWARD TROPHY 🏆",
+        "youtube_title": "Malik Ji ne khud ke paise se 'Best CEO Trophy' khareedi LinkedIn ke liye 😂 #Shorts",
+        "hook": (
+            "Breaking! Malik Ji ko 'Best Visionary CEO of Galaxy' award mila hai... par parcel office mein aaya!",
+            "ब्रेकिंग! मालिक जी को बेस्ट विज़नरी सीईओ ऑफ़ गैलेक्सी अवॉर्ड मिला है... पर पार्सल ऑफ़िस में आया!",
+        ),
+        "malik_rule": (
+            "Mona! Red carpet aur ring light set karo! LinkedIn pe post daalna hai: 'Humbled to win this!'",
+            "मोना! रेड कार्पेट और रिंग लाइट सेट करो! लिंक्डइन पर पोस्ट डालना है: हंबल्ड टू विन दिस!",
+            "HUMBLED CEO 🏆",
+        ),
+        "mona_note": (
+            "Sir, trophy ready hai! Par gift shop wale ne receipt pe '₹150 plastic cup + engraving' likh diya hai!",
+            "सर, ट्रॉफ़ी रेडी है! पर गिफ़्ट शॉप वाले ने रिसीप्ट पर एक सौ पचास रुपये प्लास्टिक कप लिख दिया है!",
+            "₹150 TROPHY 💀",
+        ),
+        "chintu_reply": (
+            "Sir, trophy pe 'Malik' ki spelling bhi 'Malika' print ho gayi hai... aur neeche Made in Sadar Bazar likha hai!",
+            "सर, ट्रॉफ़ी पर मालिक की स्पेलिंग भी मालिका प्रिंट हो गई है... और नीचे मेड इन सदर बाज़ार लिखा है!",
+        ),
+        "tanvi_burn": (
+            "Caption mein likhenge 'Hard work pays off' — jabki prize khud ke UPI se ₹150 mein khareeda hai!",
+            "कैप्शन में लिखेंगे हार्ड वर्क पेज़ ऑफ़ — जबकि प्राइज़ ख़ुद के यूपीआई से डेढ़ सौ रुपये में ख़रीदा है!",
+            "LINKEDIN SCAM 📉",
+        ),
+        "malik_double": (
+            "Photoshop se spelling theek kar do Mona! Aur sab log comment mein 'Congrats Sir' likho warna leave cancel!",
+            "फ़ोटोशॉप से स्पेलिंग ठीक कर दो मोना! और सब लोग कमेंट में कांग्रेट्स सर लिखो वरना लीव कैंसल!",
+            "FORCED CLAPS 👏",
+        ),
+        "chacha_twist": (
+            "Maine usi plastic trophy mein garam chai daal ke pi li... neeche ka sticker pighal gaya!",
+            "मैंने उसी प्लास्टिक ट्रॉफ़ी में गरम चाय डालकर पी ली... नीचे का स्टिकर पिघल गया!",
+            "CHAI CUP 🏆",
+        ),
+    },
+    {
+        "slug": "birthday_contribution_tax",
+        "title": "BIRTHDAY ₹500 COLLECTION 🎂",
+        "youtube_title": "Birthday cake ke liye ₹500 collect kiye aur Malik Ji Marie biscuit le aaye 😭 #Shorts",
+        "hook": (
+            "Aaj Chintu ka birthday hai! Subah se Mona sabke desk pe jaake 'Cake Fund' collect kar rahi hai!",
+            "आज चिंटू का बर्थडे है! सुबह से मोना सबके डेस्क पर जाकर केक फ़ंड कलेक्ट कर रही है!",
+        ),
+        "malik_rule": (
+            "Grand celebration hoga! Mona, har employee se ₹500 collect karo — aaj office mein party hogi!",
+            "ग्रैंड सेलिब्रेशन होगा! मोना, हर एम्प्लॉयी से पाँच सौ रुपये कलेक्ट करो — आज ऑफ़िस में पार्टी होगी!",
+            "CAKE FUND ₹500",
+        ),
+        "mona_note": (
+            "Total ₹2500 jama ho gaye Sir! Chocolate truffle cake order karoon ya aapki list wala ₹10 ka Marie packet?",
+            "टोटल ढाई हज़ार रुपये जमा हो गए सर! चॉकलेट ट्रफ़ल केक ऑर्डर करूँ या आपकी लिस्ट वाला दस रुपये का मैरी पैकेट?",
+            "MARIE BISCUIT 💀",
+        ),
+        "chintu_reply": (
+            "Sir, mera birthday hai aur mujhse bhi ₹500 le liye! Aur cake ke naam pe ek mombatti aur biscuit?!",
+            "सर, मेरा बर्थडे है और मुझसे भी पाँच सौ रुपये ले लिए! और केक के नाम पर एक मोमबत्ती और बिस्कुट?!",
+        ),
+        "tanvi_burn": (
+            "Baaki ke ₹2490 kahan gaye? Malik Ji ke 'Future Unicorn Investment Fund' mein chale gaye!",
+            "बाकी के दो हज़ार चार सौ नब्बे रुपये कहाँ गए? मालिक जी के फ़्यूचर यूनिकॉर्न इन्वेस्टमेंट फ़ंड में चले गए!",
+            "CAKE SCAM 🎂",
+        ),
+        "malik_double": (
+            "Sugar sehat ke liye kharab hai! Humne ₹2490 tumhare health insurance ke liye save kar liye!",
+            "शुगर सेहत के लिए ख़राब है! हमने दो हज़ार चार सौ नब्बे तुम्हारे हेल्थ इन्शोरेंस के लिए सेव कर लिए!",
+            "HEALTH FIRST 🤡",
+        ),
+        "chacha_twist": (
+            "Happy Birthday Chintu! Yeh le mere tiffin se garma-garam samosa... aur upar ek mombatti laga di!",
+            "हैप्पी बर्थडे चिंटू! यह ले मेरे टिफ़िन से गरमा-गरम समोसा... और ऊपर एक मोमबत्ती लगा दी!",
+            "SAMOSA CAKE 🥟",
+        ),
+    },
+    {
+        "slug": "silent_typing_rule",
+        "title": "SILENT TYPING DECIBEL TEST 🤫",
+        "youtube_title": "Tez typing karne pe Malik Ji aur Mona ne Chintu ka keyboard chheen liya 😂 #Shorts",
+        "hook": (
+            "Pin-drop silence! Malik Ji ne office mein library rule laga diya... aur Mona decibel meter leke ghoom rahi hai!",
+            "पिन-ड्रॉप साइलेंस! मालिक जी ने ऑफ़िस में लाइब्रेरी रूल लगा दिया... और मोना डेसिबल मीटर लेकर घूम रही है!",
+        ),
+        "malik_rule": (
+            "Keyboard se 'tak-tak' awaaz aayi toh focus toot-ta hai! Mona, 30 decibel se upar gaya toh fine!",
+            "कीबोर्ड से टक-टक आवाज़ आई तो फ़ोकस टूटता है! मोना, तीस डेसिबल से ऊपर गया तो फ़ाइन!",
+            "SILENT MODE 🤫",
+        ),
+        "mona_note": (
+            "Alert Sir! Chintu ne abhi zor se 'Enter' dabaya — meter 48 decibel pe red ho gaya! ₹100 noise fine!",
+            "अलर्ट सर! चिंटू ने अभी ज़ोर से एंटर दबाया — मीटर अड़तालीस डेसिबल पर रेड हो गया! सौ रुपये नॉइज़ फ़ाइन!",
+            "48 DB VIOLATION 🚨",
+        ),
+        "chintu_reply": (
+            "Sir, coding kar raha hoon ya bomb defuse?! Spacebar dabane mein bhi saans rokni pad rahi hai!",
+            "सर, कोडिंग कर रहा हूँ या बॉम्ब डिफ़्यूज़?! स्पेसबार दबाने में भी साँस रोकनी पड़ रही है!",
+        ),
+        "tanvi_burn": (
+            "Ab kya sab log cotton ke gloves pehen ke aur whisper karke Python code likhenge?!",
+            "अब क्या सब लोग कॉटन के ग्लव्ज़ पहनकर और व्हिस्पर करके पाइथन कोड लिखेंगे?!",
+            "BRAINROT RULE 💀",
+        ),
+        "malik_double": (
+            "Haan! Silent typing se productivity 10x hoti hai! Jo khansega uska bhi ₹50 sound tax katega!",
+            "हाँ! साइलेंट टाइपिंग से प्रोडक्टिविटी टेन-एक्स होती है! जो खाँसेगा उसका भी पचास रुपये साउंड टैक्स कटेगा!",
+            "COUGH TAX 💸",
+        ),
+        "chacha_twist": (
+            "Mona beti, mera samosa crunch abhi 75 decibel pe gaya... jaldi se Malik Ji ke bill mein likh do!",
+            "मोना बेटी, मेरा समोसा क्रंच अभी पचहत्तर डेसिबल पर गया... जल्दी से मालिक जी के बिल में लिख दो!",
+            "75 DB CRUNCH 🥟",
+        ),
+    },
+    {
+        "slug": "mona_ai_clone",
+        "title": "MONA KA AI CLONE 🤖",
+        "youtube_title": "Malik Ji ne PA Mona ka AI clone banaya aur AI ne Malik Ji ko hi fire kar diya 💀 #Shorts",
+        "hook": (
+            "Malik Ji ne socha PA Mona chai break leti hai... toh unhone 'AI Mona 2.0' launch kar diya!",
+            "मालिक जी ने सोचा पीए मोना चाय ब्रेक लेती है... तो उन्होंने एआई मोना टू पॉइंट ज़ीरो लॉन्च कर दिया!",
+        ),
+        "malik_rule": (
+            "AI Mona 24 ghante kaam karegi, zero salary legi, aur har second meri tareef karegi!",
+            "एआई मोना चौबीस घंटे काम करेगी, ज़ीरो सैलरी लेगी, और हर सेकंड मेरी तारीफ़ करेगी!",
+            "AI SECRETARY 🤖",
+        ),
+        "mona_note": (
+            "All the best Sir! Waise maine AI ko aapki asli balance sheet aur ₹500 budget feed kar diya hai!",
+            "ऑल द बेस्ट सर! वैसे मैंने एआई को आपकी असली बैलेंस शीट और पाँच सौ रुपये बजट फ़ीड कर दिया है!",
+            "SYSTEM UPDATED 💻",
+        ),
+        "chintu_reply": (
+            "Sir, AI Mona ne abhi office ke loudspeaker pe announce kiya: 'Company is officially broke!'",
+            "सर, एआई मोना ने अभी ऑफ़िस के लाउडस्पीकर पर अनाउंस किया: कंपनी इज़ ऑफ़िशियली ब्रोक!",
+        ),
+        "tanvi_burn": (
+            "AI Mona ne Malik Ji ki salary ₹0 karke Chacha Ji ko 'Supreme Samosa Chairman' bana diya!",
+            "एआई मोना ने मालिक जी की सैलरी ज़ीरो करके चाचा जी को सुप्रीम समोसा चेयरमैन बना दिया!",
+            "AI TAKEOVER 🔥",
+        ),
+        "malik_double": (
+            "Mona!! Yeh AI baghawat kar raha hai! Jaldi plug nikaalo warna yeh mera cabin bhi bech dega!",
+            "मोना!! यह एआई बग़ावत कर रहा है! जल्दी प्लग निकालो वरना यह मेरा केबिन भी बेच देगा!",
+            "PLUG NIKALO ⚡",
+        ),
+        "chacha_twist": (
+            "Plug mat nikaalna! AI Mona ne abhi mere liye 50 plate samosa auto-order kar diya hai!",
+            "प्लग मत निकालना! एआई मोना ने अभी मेरे लिए पचास प्लेट समोसा ऑटो-ऑर्डर कर दिया है!",
+            "AI SAMOSA OP 🥟",
+        ),
+    },
+    {
+        "slug": "weekend_team_outing",
+        "title": "5-STAR RESORT SCAM 🏖️",
+        "youtube_title": "Malik Ji aur Mona ne '5-Star Outing' bolke terrace saaf karwaya 😭 #Shorts",
+        "hook": (
+            "Sunday morning surprise! Mona ne sabko email bheja: 'Luxury Outdoor Team Retreat at 9 AM!'",
+            "संडे मॉर्निंग सरप्राइज़! मोना ने सबको ईमेल भेजा: लक्ज़री आउटडोर टीम रिट्रीट एट नाइन एएम!",
+        ),
+        "malik_rule": (
+            "Welcome to Resort Pro Max! Sab log jhaadu aur balti uthao — aaj office ki chhat chamkaani hai!",
+            "वेलकम टू रिज़ॉर्ट प्रो मैक्स! सब लोग झाड़ू और बाल्टी उठाओ — आज ऑफ़िस की छत चमकानी है!",
+            "TERRACE RESORT 🧹",
+        ),
+        "mona_note": (
+            "Sir, aapke bolne pe 'Pool Party' mein maine chhat pe do plastic ki balti aur mug rakhwa diye hain!",
+            "सर, आपके बोलने पर पूल पार्टी में मैंने छत पर दो प्लास्टिक की बाल्टी और मग रखवा दिए हैं!",
+            "BALTI POOL 🪣",
+        ),
+        "chintu_reply": (
+            "Sir, maine sunglasses aur Goa wali shirt pehni thi... aur aapne haath mein wiper pakda diya!",
+            "सर, मैंने सनग्लासेस और गोवा वाली शर्ट पहनी थी... और आपने हाथ में वाइपर पकड़ा दिया!",
+        ),
+        "tanvi_burn": (
+            "45 degree dhoop mein free mazdoori karwa ke email pe 'Team Bonding Activity' likh diya!",
+            "पैंतालीस डिग्री धूप में फ़्री मज़दूरी करवाकर ईमेल पर टीम बॉन्डिंग एक्टिविटी लिख दिया!",
+            "SCAM RETREAT 💀",
+        ),
+        "malik_double": (
+            "Sunlight se Vitamin D free mil raha hai! Aur pani ki balti se luxury spa feel lo!",
+            "सनलाइट से विटामिन डी फ़्री मिल रहा है! और पानी की बाल्टी से लक्ज़री स्पा फ़ील लो!",
+            "FREE VITAMIN D ☀️",
+        ),
+        "chacha_twist": (
+            "Main toh balti mein baraf daal ke thanda sharbat bana ke chhaaon mein baith gaya!",
+            "मैं तो बाल्टी में बर्फ़ डालकर ठंडा शरबत बनाकर छाँव में बैठ गया!",
+            "CHILL KING 🧊",
+        ),
+    },
 ]
 
 DAILY_BRAINROT_ANGLES = [
@@ -1019,6 +1394,57 @@ DAILY_BRAINROT_ANGLES = [
     "WFH employee caught at a wedding buffet",
     "keyboard typing speed tax",
     "printer refusing to print without tip",
+    "PA Mona filling Malik Ji's calendar with fake billionaire meetings",
+    "Mona managing AC remote like nuclear codes",
+    "boss ordering ₹500 luxury coffee through Mona while giving tapri water to staff",
+    "Mona enforcing ₹200 fine for untucked shirts while boss wears slippers",
+    "Malik Ji hiding under his desk on salary day while Mona handles excuses",
+    "Mona collecting ₹500 per head for birthday cake and serving Marie biscuit",
+    "AI clone of Mona taking over the office and firing Malik Ji",
+    "5-star weekend retreat email from Mona turning into office terrace cleaning",
+]
+
+MONA_SECRETARY_NOTES = [
+    (
+        "Yes Sir! Memo bhej diya hai... aur haan, aapka ₹500 ka chaiwala bill bhi pending hai!",
+        "यस सर! मेमो भेज दिया है... और हाँ, आपका पाँच सौ रुपये का चायवाला बिल भी पेंडिंग है!",
+        "PA MONA ON DUTY 📋",
+    ),
+    (
+        "Note kar liya Sir! Sabke salary slip mein yeh naya rule fine automatically add ho raha hai!",
+        "नोट कर लिया सर! सबके सैलरी स्लिप में यह नया रूल फ़ाइन ऑटोमैटिकली ऐड हो रहा है!",
+        "MEMO SENT 📩",
+    ),
+    (
+        "Ji Malik Ji! Maine HR aur canteen dono ko high alert email forward kar diya hai!",
+        "जी मालिक जी! मैंने एचआर और कैंटीन दोनों को हाई अलर्ट ईमेल फ़ॉरवर्ड कर दिया है!",
+        "HIGH ALERT 🚨",
+    ),
+    (
+        "Noted Sir! Par aapka 2 PM 'Billionaire Nap' thoda delay ho jayega agar meetings badhi toh!",
+        "नोटेड सर! पर आपका दो पीएम बिलियनेयर नैप थोड़ा डिले हो जाएगा अगर मीटिंग्स बढ़ीं तो!",
+        "SCHEDULE FULL 📅",
+    ),
+    (
+        "Sir, tablet pe sabka penalty record save ho gaya hai... Chintu ka balance minus mein ja raha hai!",
+        "सर, टैबलेट पर सबका पेनाल्टी रिकॉर्ड सेव हो गया है... चिंटू का बैलेंस माइनस में जा रहा है!",
+        "PENALTY LOGGED ✍️",
+    ),
+    (
+        "Right away Sir! Waise landlord ne phir se rent reminder WhatsApp kiya hai, reply kar doon?",
+        "राइट अवे सर! वैसे लैंडलॉर्ड ने फिर से रेंट रिमाइंडर व्हाट्सऐप किया है, रिप्लाई कर दूँ?",
+        "RENT REMINDER 📱",
+    ),
+    (
+        "Done Sir! Office WhatsApp group pe 'Strict Action' wala PDF pin kar diya hai!",
+        "डन सर! ऑफ़िस व्हाट्सऐप ग्रुप पर स्ट्रिक्ट एक्शन वाला पीडीएफ पिन कर दिया है!",
+        "PINNED ON GROUP 📌",
+    ),
+    (
+        "Sir, clipboard full ho gaya hai aapke naye rules se... ek aur register mangwa loon kya?",
+        "सर, क्लिपबोर्ड फ़ुल हो गया है आपके नए रूल्स से... एक और रजिस्टर मँगवा लूँ क्या?",
+        "NEW RULES LOADED 📝",
+    ),
 ]
 
 REMIX_BLACK_CARDS = [
@@ -1027,6 +1453,8 @@ REMIX_BLACK_CARDS = [
     "2 MINUTE LATER...\nCHACHA JI ENTERED THE CHAT ⚡",
     "PLOT TWIST...\nHR BHI BHAAG GAYA 🏃",
     "URGENT UPDATE...\nAURA LEVEL CRITICAL 🚨",
+    "BREAKING MEMO...\nMONA NE GROUP PE BHEJ DIYA 📩",
+    "2 MINUTES LATER...\nMALIK JI KA PLAN LEAK HO GAYA 💀",
 ]
 
 REMIX_OUTROS = [
@@ -1050,11 +1478,17 @@ REMIX_OUTROS = [
         "ब्रेनरॉट लेवल एक हज़ार! कल और ख़तरनाक कांड होगा — सब्सक्राइब अभी करो!",
         "SUBSCRIBE NOW 🚀",
     ),
+    (
+        "Mona ke next memo mein kiski band bajegi? Subscribe karke kal dekho!",
+        "मोना के नेक्स्ट मेमो में किसकी बैंड बजेगी? सब्सक्राइब करके कल देखो!",
+        "MONA MEMO TOMORROW 📋",
+    ),
 ]
 
-CHINTU_BRAINROT_ACTIONS = ["panic", "hype", "big_head"]
-MALIK_BRAINROT_ACTIONS = ["sigma_lean", "big_head", "hype"]
-CHACHA_BRAINROT_ACTIONS = ["float", "hype", "sigma_lean"]
+CHINTU_BRAINROT_ACTIONS = ["hype", ""]
+MALIK_BRAINROT_ACTIONS = ["sigma_lean", ""]
+CHACHA_BRAINROT_ACTIONS = ["sigma_lean", ""]
+MONA_BRAINROT_ACTIONS = ["sigma_lean", ""]
 
 
 def _resolve_shot(raw_shot: dict, index: int) -> dict:
@@ -1082,12 +1516,27 @@ def _resolve_shot(raw_shot: dict, index: int) -> dict:
     clean_actions = {}
     if isinstance(raw_actions, dict):
         for k, v in raw_actions.items():
-            if k in SPEAKER_STYLE and str(v) in VALID_ACTIONS and str(v):
-                clean_actions[k] = str(v)
+            act = str(v)
+            if k not in SPEAKER_STYLE or act not in VALID_ACTIONS or not act:
+                continue
+            if act == "big_head" or (k == speaker and act == "float"):
+                continue
+            if k == "malik" and act in {"hype", "panic", "float"}:
+                continue
+            clean_actions[k] = act
 
     sfx = str(raw_shot.get("sfx", "")).strip().lower()
     if sfx not in VALID_SFX:
         sfx = ""
+
+    is_char_shot = speaker != "narrator"
+    shake = 0.0 if speaker == "malik" else float(raw_shot.get("shake", 0.0))
+    if is_char_shot:
+        fov_punch = 0.0
+        tilt = 0.0
+    else:
+        fov_punch = float(raw_shot.get("fov_punch", 0.0))
+        tilt = float(raw_shot.get("tilt", 0.0))
 
     resolved = {
         "index": index,
@@ -1101,14 +1550,14 @@ def _resolve_shot(raw_shot: dict, index: int) -> dict:
         "cam_to": cam["cam_to"],
         "look_from": cam["look_from"],
         "look_to": cam["look_to"],
-        "speed_lines": bool(raw_shot.get("speed_lines", False)),
+        "speed_lines": False,
         "stamp": str(raw_shot.get("stamp", "")),
         "black_card": str(raw_shot.get("black_card", "")),
         "expr": clean_expr,
         "actions": clean_actions,
-        "shake": float(raw_shot.get("shake", 0.0)),
-        "fov_punch": float(raw_shot.get("fov_punch", 0.0)),
-        "tilt": float(raw_shot.get("tilt", 0.0)),
+        "shake": shake,
+        "fov_punch": fov_punch,
+        "tilt": tilt,
         "flash": bool(raw_shot.get("flash", False)),
         "sfx": sfx,
     }
@@ -1237,19 +1686,20 @@ def _try_generate_ai_episode(
     prompt = (
         "You write 3D YouTube Shorts scripts for 'MALIK JI PRO MAX'.\n"
         "Cast (ONLY use these speaker IDs): malik (toxic sigma cheapskate boss Malik Ji), "
+        "mona (Malik Ji's overly dramatic personal secretary / PA who takes notes and accidentally leaks his secrets), "
         "chintu (panicking Gen-Z employee), tanvi (savage witty colleague), "
         "chacha (chaotic samosa-loving uncle), narrator (fast meme storyteller).\n"
         f"Allowed cameras: {', '.join(CAMERA_PRESETS.keys())}.\n"
         f"Allowed expressions: {', '.join(sorted(VALID_EXPRS))}.\n"
-        "Allowed character actions: panic, hype, big_head, sigma_lean, float (never spin backwards).\n"
+        "Allowed character actions: panic, hype, sigma_lean (never spin backwards; keep Malik Ji calm with sigma_lean only, no speed_lines, no camera shake on Malik Ji).\n"
         f"Allowed sfx: boom, glitch, ding, chaos.\n"
-        "Always write Malik Ji in Devanagari voice_text as 'मालिक जी'.\n"
+        "Always write Malik Ji in Devanagari voice_text as 'मालिक जी' and Mona as 'मोना'.\n"
         f"Style reference JSON (match structure, fast Hinglish on-screen `text` + Devanagari `voice_text`):\n"
         f"{json.dumps(REFERENCE_EXAMPLE, ensure_ascii=False)}\n\n"
         f"{topic_line}\n"
         f"{recent_block}"
         "Return ONLY valid JSON with keys: title (max 34 chars), youtube_title (with #Shorts, max 95 chars), "
-        "and shots (list of 8-10 shots, each <= 18 words, punchy Hindi/Hinglish brainrot comedy, "
+        "and shots (list of 8-10 shots including Mona as Boss's PA, each <= 18 words, punchy Hindi/Hinglish brainrot comedy, "
         "ending with a narrator cliffhanger shot)."
     )
 
@@ -1322,6 +1772,7 @@ def _build_procedural_brainrot_episode(
 
     hook_text, hook_voice = arc["hook"]
     rule_text, rule_voice, rule_stamp = arc["malik_rule"]
+    mona_text, mona_voice, mona_stamp = arc.get("mona_note") or rng.choice(MONA_SECRETARY_NOTES)
     chintu_text, chintu_voice = arc["chintu_reply"]
     tanvi_text, tanvi_voice, tanvi_stamp = arc["tanvi_burn"]
     double_text, double_voice, double_stamp = arc["malik_double"]
@@ -1330,6 +1781,7 @@ def _build_procedural_brainrot_episode(
     black_card = rng.choice(REMIX_BLACK_CARDS)
     outro_text, outro_voice, outro_stamp = rng.choice(REMIX_OUTROS)
     malik_act = rng.choice(MALIK_BRAINROT_ACTIONS)
+    mona_act = rng.choice(MONA_BRAINROT_ACTIONS)
     chintu_act = rng.choice(CHINTU_BRAINROT_ACTIONS)
     chacha_act = rng.choice(CHACHA_BRAINROT_ACTIONS)
 
@@ -1354,22 +1806,29 @@ def _build_procedural_brainrot_episode(
             "stamp_color": [1.0, 0.85, 0.30],
             "sfx": "boom",
             "flash": True,
-            "expr": {"tanvi": "tired", "malik": "smug"},
+            "expr": {"tanvi": "tired", "malik": "smug", "mona": "smug"},
         },
         {
             "speaker": "malik",
-            "camera": "malik_sigma_low",
+            "camera": "malik_closeup",
             "text": rule_text,
             "voice_text": rule_voice,
             "stamp": rule_stamp,
             "stamp_color": [1.0, 0.78, 0.45],
-            "speed_lines": True,
             "sfx": "boom",
-            "fov_punch": 43.0,
-            "tilt": -2.5,
-            "shake": 0.03,
             "expr": {"malik": "angry"},
-            "actions": {"malik": malik_act},
+            "actions": {"malik": malik_act} if malik_act else {},
+        },
+        {
+            "speaker": "mona",
+            "camera": rng.choice(["mona_closeup", "mona_zoom"]),
+            "text": mona_text,
+            "voice_text": mona_voice,
+            "stamp": mona_stamp,
+            "stamp_color": [1.0, 0.80, 0.90],
+            "sfx": "ding",
+            "expr": {"mona": "smug"},
+            "actions": {"mona": mona_act} if mona_act else {},
         },
         {
             "speaker": "chintu",
@@ -1378,9 +1837,8 @@ def _build_procedural_brainrot_episode(
             "voice_text": chintu_voice,
             "walk": {"char": "chintu", "from": [-1.55, 0.0, -1.35], "to": [-1.55, 0.0, 0.20]},
             "sfx": "glitch",
-            "fov_punch": 45.0,
             "expr": {"chintu": "shocked"},
-            "actions": {"chintu": chintu_act},
+            "actions": {"chintu": chintu_act} if chintu_act else {},
         },
         {
             "speaker": "tanvi",
@@ -1390,7 +1848,6 @@ def _build_procedural_brainrot_episode(
             "stamp": tanvi_stamp,
             "stamp_color": [0.88, 0.76, 1.0],
             "sfx": "ding",
-            "tilt": 2.5,
             "expr": {"tanvi": "smug"},
         },
         {
@@ -1407,16 +1864,12 @@ def _build_procedural_brainrot_episode(
             "camera": rng.choice(["malik_closeup", "malik_pan"]),
             "text": double_text,
             "voice_text": double_voice,
-            "speed_lines": True,
             "stamp": double_stamp,
             "stamp_color": [1.0, 0.68, 0.68],
             "sfx": "chaos",
             "flash": True,
-            "shake": 0.04,
-            "fov_punch": 42.0,
-            "tilt": -3.0,
             "expr": {"malik": "angry"},
-            "actions": {"malik": "big_head", "chintu": "panic"},
+            "actions": {"chintu": "panic"},
         },
         {
             "speaker": "chacha",
@@ -1426,10 +1879,8 @@ def _build_procedural_brainrot_episode(
             "stamp": chacha_stamp,
             "stamp_color": [0.70, 1.0, 0.78],
             "sfx": "boom",
-            "fov_punch": 44.0,
-            "tilt": 2.5,
             "expr": {"chacha": "smug", "chintu": "shocked"},
-            "actions": {"chacha": chacha_act},
+            "actions": {"chacha": chacha_act} if chacha_act else {},
         },
         {
             "speaker": "narrator",
@@ -1486,12 +1937,13 @@ def build_3d_episode(
         "youtube_title": yt_title,
         "youtube_description": (
             f"{yt_title}\n\n"
-            "Daily Hindi Office Brainrot 3D Shorts — Malik Ji, Chintu, Tanvi aur Chacha Ji!\n"
+            "Daily Hindi Office Brainrot 3D Shorts — Malik Ji, Mona (PA), Chintu, Tanvi aur Chacha Ji!\n"
             "#MalikJiProMax #Brainrot #OfficeComedy #HindiShorts #CorporateMemes #Shorts"
         ),
         "youtube_tags": [
             "Malik Ji Pro Max",
             "Malik Ji",
+            "Mona PA",
             "Hindi Brainrot",
             "Office Comedy",
             "Hindi Shorts",

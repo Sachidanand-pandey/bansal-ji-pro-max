@@ -4,31 +4,6 @@ const OfficeBuilder = preload("res://scripts/office_builder.gd")
 const CharacterBuilder = preload("res://scripts/character_builder.gd")
 
 
-class SpeedLinesOverlay:
-	extends Control
-	var active: bool = false
-	var t: float = 0.0
-
-	func _process(delta: float) -> void:
-		if active:
-			t += delta
-			queue_redraw()
-
-	func _draw() -> void:
-		if not active:
-			return
-		var center := size * 0.5
-		var count := 32
-		for i in range(count):
-			var angle := (TAU / float(count)) * float(i) + sin(t * 24.0 + float(i)) * 0.03
-			var inner_r := 185.0 + fmod(float(i * 37) + t * 280.0, 95.0)
-			var outer_r := 580.0
-			var p1 := center + Vector2(cos(angle), sin(angle)) * inner_r
-			var p2 := center + Vector2(cos(angle), sin(angle)) * outer_r
-			var width := 2.0 + float(i % 3) * 1.4
-			draw_line(p1, p2, Color(1.0, 1.0, 1.0, 0.72), width)
-
-
 var ui_font: Font
 var camera: Camera3D
 var audio_player: AudioStreamPlayer
@@ -37,7 +12,6 @@ var fans: Array[Node3D] = []
 var cast: Dictionary = {}
 
 # UI elements
-var speed_overlay: SpeedLinesOverlay
 var flash_rect: ColorRect
 var black_card: ColorRect
 var black_card_lbl: Label
@@ -194,12 +168,25 @@ func _init_episode_shots() -> void:
 			"color": Color(0.96, 0.56, 0.24),
 			"text": "9 baj ke 1 minute! Half day!",
 			"duration": 2.8,
-			"cam_from": Vector3(-0.25, 1.55, -0.55),
-			"cam_to": Vector3(-0.28, 1.52, -0.85),
-			"look_from": Vector3(-0.3, 1.42, -2.05),
-			"look_to": Vector3(-0.3, 1.42, -2.05),
+			"cam_from": Vector3(-0.10, 1.52, -0.16),
+			"cam_to": Vector3(-0.11, 1.52, -0.28),
+			"look_from": Vector3(-0.3, 1.46, -2.05),
+			"look_to": Vector3(-0.3, 1.46, -2.05),
 			"stamp": "HALF DAY!",
 			"expr": {"malik": "angry"},
+		},
+		{
+			"speaker": "mona",
+			"speaker_name": "MONA (PA)",
+			"color": Color(0.96, 0.40, 0.62),
+			"text": "Yes Sir! Chintu ka half day register mein note ho gaya!",
+			"duration": 3.0,
+			"cam_from": Vector3(0.75, 1.42, -0.29),
+			"cam_to": Vector3(0.78, 1.42, -0.41),
+			"look_from": Vector3(1.15, 1.36, -2.15),
+			"look_to": Vector3(1.15, 1.36, -2.15),
+			"stamp": "NOTED SIR! 📋",
+			"expr": {"mona": "smug"},
 		},
 		{
 			"speaker": "chintu",
@@ -207,10 +194,10 @@ func _init_episode_shots() -> void:
 			"color": Color(0.36, 0.76, 1.0),
 			"text": "Sir, lift band thi! 8 floor seedhi chadh ke aaya hoon!",
 			"duration": 3.6,
-			"cam_from": Vector3(-1.15, 1.50, 2.45),
-			"cam_to": Vector3(-1.35, 1.48, 1.75),
-			"look_from": Vector3(-1.55, 1.35, -0.95),
-			"look_to": Vector3(-1.55, 1.35, 0.25),
+			"cam_from": Vector3(-0.96, 1.44, 0.46),
+			"cam_to": Vector3(-1.00, 1.44, 1.89),
+			"look_from": Vector3(-1.55, 1.38, -1.35),
+			"look_to": Vector3(-1.55, 1.38, 0.20),
 			"walk": {"char": "chintu", "from": Vector3(-1.55, 0.0, -1.35), "to": Vector3(-1.55, 0.0, 0.20)},
 			"expr": {"chintu": "shocked"},
 		},
@@ -220,11 +207,10 @@ func _init_episode_shots() -> void:
 			"color": Color(0.96, 0.56, 0.24),
 			"text": "Achha? Toh exercise bhi ho gayi! Gym ka paisa bacha. Quarter day!",
 			"duration": 3.8,
-			"cam_from": Vector3(-0.28, 1.56, -0.65),
-			"cam_to": Vector3(-0.30, 1.58, -1.02),
-			"look_from": Vector3(-0.3, 1.44, -2.05),
+			"cam_from": Vector3(-0.10, 1.52, -0.16),
+			"cam_to": Vector3(-0.11, 1.52, -0.28),
+			"look_from": Vector3(-0.3, 1.46, -2.05),
 			"look_to": Vector3(-0.3, 1.46, -2.05),
-			"speed_lines": true,
 			"stamp": "QUARTER DAY",
 			"expr": {"malik": "angry"},
 		},
@@ -234,10 +220,10 @@ func _init_episode_shots() -> void:
 			"color": Color(0.76, 0.58, 0.98),
 			"text": "Chacha Ji, chai mein ek chammach cheeni...",
 			"duration": 3.0,
-			"cam_from": Vector3(1.45, 1.48, 1.45),
-			"cam_to": Vector3(1.58, 1.48, 1.22),
-			"look_from": Vector3(1.65, 1.38, 0.15),
-			"look_to": Vector3(1.65, 1.38, 0.15),
+			"cam_from": Vector3(1.00, 1.41, 1.94),
+			"cam_to": Vector3(1.04, 1.41, 1.82),
+			"look_from": Vector3(1.65, 1.35, 0.15),
+			"look_to": Vector3(1.65, 1.35, 0.15),
 			"expr": {"tanvi": "tired"},
 		},
 		{
@@ -246,10 +232,10 @@ func _init_episode_shots() -> void:
 			"color": Color(0.32, 0.86, 0.52),
 			"text": "Naam, Employee ID aur reason likho! Zindagi kadwi hai, chai bhi kadwi piyo!",
 			"duration": 4.2,
-			"cam_from": Vector3(2.25, 1.50, 1.65),
-			"cam_to": Vector3(2.55, 1.50, 1.45),
-			"look_from": Vector3(3.65, 1.38, 0.95),
-			"look_to": Vector3(3.65, 1.38, 0.95),
+			"cam_from": Vector3(1.86, 1.47, 1.60),
+			"cam_to": Vector3(1.98, 1.47, 1.56),
+			"look_from": Vector3(3.65, 1.41, 0.95),
+			"look_to": Vector3(3.65, 1.41, 0.95),
 			"stamp": "REJECTED!",
 			"expr": {"chacha": "angry"},
 		},
@@ -271,11 +257,10 @@ func _init_episode_shots() -> void:
 			"color": Color(0.96, 0.56, 0.24),
 			"text": "Kal subah 10 baje... is office mein se EK aadmi ki naukri jaayegi!",
 			"duration": 4.2,
-			"cam_from": Vector3(-0.30, 1.56, -0.55),
-			"cam_to": Vector3(-0.30, 1.56, -1.08),
-			"look_from": Vector3(-0.3, 1.44, -2.05),
-			"look_to": Vector3(-0.3, 1.44, -2.05),
-			"speed_lines": true,
+			"cam_from": Vector3(-0.10, 1.52, -0.16),
+			"cam_to": Vector3(-0.11, 1.52, -0.28),
+			"look_from": Vector3(-0.3, 1.46, -2.05),
+			"look_to": Vector3(-0.3, 1.46, -2.05),
 			"stamp": "DUN DUN DUN.",
 			"expr": {"malik": "shocked"},
 		},
@@ -285,10 +270,10 @@ func _init_episode_shots() -> void:
 			"color": Color(0.96, 0.56, 0.24),
 			"text": "Wo aadmi jo sabse kam kaam karta hai, aur din bhar sirf garam hawa phenkta hai!",
 			"duration": 4.4,
-			"cam_from": Vector3(-0.55, 1.52, -0.75),
-			"cam_to": Vector3(-0.05, 1.52, -0.75),
-			"look_from": Vector3(-0.3, 1.42, -2.05),
-			"look_to": Vector3(-0.3, 1.42, -2.05),
+			"cam_from": Vector3(-0.10, 1.52, -0.16),
+			"cam_to": Vector3(-0.11, 1.52, -0.28),
+			"look_from": Vector3(-0.3, 1.46, -2.05),
+			"look_to": Vector3(-0.3, 1.46, -2.05),
 			"expr": {"malik": "angry"},
 		},
 		{
@@ -297,10 +282,10 @@ func _init_episode_shots() -> void:
 			"color": Color(0.32, 0.86, 0.52),
 			"text": "Mujhe kyun dekh rahe ho? Main toh sirf samosa khata hoon!",
 			"duration": 3.6,
-			"cam_from": Vector3(2.45, 1.50, 2.05),
-			"cam_to": Vector3(2.70, 1.52, 1.85),
-			"look_from": Vector3(3.65, 1.40, 0.95),
-			"look_to": Vector3(3.65, 1.40, 0.95),
+			"cam_from": Vector3(1.86, 1.47, 1.60),
+			"cam_to": Vector3(1.98, 1.47, 1.56),
+			"look_from": Vector3(3.65, 1.41, 0.95),
+			"look_to": Vector3(3.65, 1.41, 0.95),
 			"expr": {"chacha": "shocked", "chintu": "shocked"},
 		},
 		{
@@ -321,12 +306,6 @@ func _init_episode_shots() -> void:
 func _build_shorts_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-
-	# Speed Lines overlay behind HUD text
-	speed_overlay = SpeedLinesOverlay.new()
-	speed_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	speed_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(speed_overlay)
 
 	# Quick white/impact flash overlay for brainrot cuts
 	flash_rect = ColorRect.new()
@@ -375,8 +354,8 @@ func _build_shorts_hud() -> void:
 	# Reaction Stamp Badge (upper-center, clear of character faces)
 	stamp_panel = PanelContainer.new()
 	stamp_panel.set_anchors_preset(Control.PRESET_CENTER)
-	stamp_panel.offset_top = -270
-	stamp_panel.offset_bottom = -218
+	stamp_panel.offset_top = -310
+	stamp_panel.offset_bottom = -258
 	stamp_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	var st_style := StyleBoxFlat.new()
 	st_style.bg_color = Color(1.0, 0.92, 0.65)
@@ -522,8 +501,6 @@ func _start_shot(idx: int) -> void:
 	var style := speaker_badge.get_theme_stylebox("panel") as StyleBoxFlat
 	style.bg_color = s.get("color", Color.WHITE)
 
-	speed_overlay.active = bool(s.get("speed_lines", false))
-
 	if bool(s.get("flash", false)):
 		flash_rect.visible = true
 		flash_rect.color = Color(1.0, 0.98, 0.92, 0.72)
@@ -633,7 +610,8 @@ func _process(delta: float) -> void:
 	# Update karaoke yellow-highlighted subtitles
 	_update_karaoke_subtitle(s["text"], progress)
 
-	# Camera update (Auto-Director + Brainrot Shake/FOV/Tilt OR Free Cam)
+	# Camera update (Auto-Director with consistent character focus OR Free Cam)
+	var active_speaker: String = s["speaker"]
 	if free_cam:
 		camera.fov = 50.0
 		_process_free_camera(delta)
@@ -641,6 +619,8 @@ func _process(delta: float) -> void:
 		var cam_p := (s["cam_from"] as Vector3).lerp(s["cam_to"] as Vector3, progress)
 		var look_p := (s["look_from"] as Vector3).lerp(s["look_to"] as Vector3, progress)
 		var shake_amp := float(s.get("shake", 0.0))
+		if active_speaker == "malik":
+			shake_amp = 0.0
 		if shake_amp > 0.0:
 			var decay := lerpf(1.0, 0.35, progress)
 			var sx := sin(total_time * 47.0) * shake_amp * decay
@@ -650,17 +630,11 @@ func _process(delta: float) -> void:
 		camera.position = cam_p
 		camera.look_at(look_p, Vector3.UP)
 		var tilt_deg := float(s.get("tilt", 0.0))
-		if absf(tilt_deg) > 0.01:
+		if absf(tilt_deg) > 0.01 and active_speaker == "narrator":
 			camera.rotate_z(deg_to_rad(tilt_deg))
-		var fov_punch := float(s.get("fov_punch", 0.0))
-		if fov_punch > 1.0:
-			var punch_t := clampf(shot_time * 4.5, 0.0, 1.0)
-			camera.fov = lerpf(fov_punch, 50.0, ease(punch_t, 0.4))
-		else:
-			camera.fov = 50.0
+		camera.fov = 50.0
 
 	# Character walking & facial animation
-	var active_speaker: String = s["speaker"]
 	var walk_info: Dictionary = s.get("walk", {})
 	var walk_char: String = walk_info.get("char", "")
 	var expr_map: Dictionary = s.get("expr", {})
@@ -671,7 +645,7 @@ func _process(delta: float) -> void:
 		var c: Dictionary = cast[cid]
 		var is_walking := false
 		if cid == walk_char:
-			var walk_t := clampf(progress * 1.35, 0.0, 1.0)
+			var walk_t := progress
 			var c_root: Node3D = c["root"]
 			c_root.position = (walk_info["from"] as Vector3).lerp(walk_info["to"] as Vector3, walk_t)
 			is_walking = walk_t < 0.98

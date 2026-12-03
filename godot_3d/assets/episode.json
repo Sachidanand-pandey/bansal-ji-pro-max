@@ -78,14 +78,14 @@
       "voice_text": "रिज़ाइन करने से पहले नब्बे दिन का नोटिस पीरियड और पाँच हज़ार रुपये फ़ेयरवेल टैक्स भरना पड़ेगा!",
       "duration": 4.65,
       "cam_from": [
-        -0.22,
-        1.36,
-        -0.42
+        -0.1,
+        1.52,
+        -0.16
       ],
       "cam_to": [
-        -0.3,
-        1.44,
-        -0.78
+        -0.11,
+        1.52,
+        -0.28
       ],
       "look_from": [
         -0.3,
@@ -94,21 +94,19 @@
       ],
       "look_to": [
         -0.3,
-        1.48,
+        1.46,
         -2.05
       ],
-      "speed_lines": true,
+      "speed_lines": false,
       "stamp": "TRAPPED FOR LIFE 🔒",
       "black_card": "",
       "expr": {
         "malik": "angry"
       },
-      "actions": {
-        "malik": "big_head"
-      },
-      "shake": 0.03,
-      "fov_punch": 43.0,
-      "tilt": -2.5,
+      "actions": {},
+      "shake": 0.0,
+      "fov_punch": 0.0,
+      "tilt": 0.0,
       "flash": false,
       "sfx": "boom",
       "stamp_color": [
@@ -130,24 +128,24 @@
       "voice_text": "सर, मेरी पूरी सैलरी ही आठ हज़ार है... जाने के लिए भी लोन लेना पड़ेगा क्या?!",
       "duration": 4.65,
       "cam_from": [
-        -1.15,
-        1.5,
-        2.45
+        -0.96,
+        1.44,
+        0.46
       ],
       "cam_to": [
-        -1.35,
-        1.48,
-        1.75
+        -1.0,
+        1.44,
+        1.89
       ],
       "look_from": [
         -1.55,
-        1.35,
-        -0.95
+        1.38,
+        -1.35
       ],
       "look_to": [
         -1.55,
-        1.35,
-        0.25
+        1.38,
+        0.2
       ],
       "speed_lines": false,
       "stamp": "",
@@ -155,11 +153,9 @@
       "expr": {
         "chintu": "shocked"
       },
-      "actions": {
-        "chintu": "big_head"
-      },
+      "actions": {},
       "shake": 0.0,
-      "fov_punch": 45.0,
+      "fov_punch": 0.0,
       "tilt": 0.0,
       "flash": false,
       "sfx": "glitch",
@@ -190,23 +186,23 @@
       "voice_text": "होटल कैलिफ़ोर्निया सुना था, यह तो मालिक जी प्रो मैक्स ऑफ़िस निकला — चेक आउट इम्पॉसिबल!",
       "duration": 4.8,
       "cam_from": [
-        1.25,
-        1.48,
-        1.45
+        1.0,
+        1.41,
+        1.94
       ],
       "cam_to": [
-        1.42,
-        1.48,
-        1.22
+        1.04,
+        1.41,
+        1.82
       ],
       "look_from": [
         1.65,
-        1.38,
+        1.35,
         0.15
       ],
       "look_to": [
         1.65,
-        1.38,
+        1.35,
         0.15
       ],
       "speed_lines": false,
@@ -218,7 +214,7 @@
       "actions": {},
       "shake": 0.0,
       "fov_punch": 0.0,
-      "tilt": 2.5,
+      "tilt": 0.0,
       "flash": false,
       "sfx": "ding",
       "stamp_color": [
@@ -283,38 +279,37 @@
       "voice_text": "हम फ़ैमिली हैं चिंटू! और फ़ैमिली से कोई रिज़ाइन नहीं करता!",
       "duration": 3.7300000000000004,
       "cam_from": [
-        -0.55,
+        -0.1,
         1.52,
-        -0.75
+        -0.16
       ],
       "cam_to": [
-        -0.05,
+        -0.11,
         1.52,
-        -0.75
+        -0.28
       ],
       "look_from": [
         -0.3,
-        1.42,
+        1.46,
         -2.05
       ],
       "look_to": [
         -0.3,
-        1.42,
+        1.46,
         -2.05
       ],
-      "speed_lines": true,
+      "speed_lines": false,
       "stamp": "TOXIC FAMILY 💀",
       "black_card": "",
       "expr": {
         "malik": "angry"
       },
       "actions": {
-        "malik": "big_head",
         "chintu": "panic"
       },
-      "shake": 0.04,
-      "fov_punch": 42.0,
-      "tilt": -3.0,
+      "shake": 0.0,
+      "fov_punch": 0.0,
+      "tilt": 0.0,
       "flash": true,
       "sfx": "chaos",
       "stamp_color": [
@@ -336,23 +331,23 @@
       "voice_text": "बेटा मैंने उन्नीस सौ अट्ठानवे में रिज़ाइन दिया था... आज तक नोटिस पीरियड ही चल रहा है!",
       "duration": 4.65,
       "cam_from": [
-        2.25,
-        1.5,
-        1.65
+        1.86,
+        1.47,
+        1.6
       ],
       "cam_to": [
-        2.55,
-        1.5,
-        1.45
+        1.98,
+        1.47,
+        1.56
       ],
       "look_from": [
         3.65,
-        1.38,
+        1.41,
         0.95
       ],
       "look_to": [
         3.65,
-        1.38,
+        1.41,
         0.95
       ],
       "speed_lines": false,
@@ -362,12 +357,10 @@
         "chacha": "smug",
         "chintu": "shocked"
       },
-      "actions": {
-        "chacha": "hype"
-      },
+      "actions": {},
       "shake": 0.0,
-      "fov_punch": 44.0,
-      "tilt": 2.5,
+      "fov_punch": 0.0,
+      "tilt": 0.0,
       "flash": false,
       "sfx": "boom",
       "stamp_color": [

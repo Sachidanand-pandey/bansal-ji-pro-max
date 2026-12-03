@@ -1954,25 +1954,81 @@ def build_3d_episode(
     }
 
 
+async def _synthesize_shot_voice(
+    voice_text: str,
+    voice: str,
+    rate: str,
+    pitch: str,
+    out_path: Path,
+    retry_delays: tuple[float, ...] = (1.5, 3.0, 5.0, 8.0),
+) -> str:
+    """Generate MP3 speech with retries/backoff for transient Edge-TTS drops and gTTS fallback."""
+    last_exc: Exception | None = None
+
+    for attempt in range(1, 6):
+        try:
+            if out_path.exists():
+                out_path.unlink()
+            if attempt < 5:
+                communicate = edge_tts.Communicate(
+                    voice_text,
+                    voice,
+                    rate=rate,
+                    pitch=pitch,
+                )
+            else:
+                # Final Edge-TTS attempt without custom rate/pitch prosody
+                communicate = edge_tts.Communicate(voice_text, voice)
+            await communicate.save(str(out_path))
+            if out_path.exists() and out_path.stat().st_size > 0:
+                return voice
+            raise RuntimeError("Edge-TTS produced an empty audio file.")
+        except Exception as exc:
+            last_exc = exc
+            if out_path.exists():
+                out_path.unlink()
+            if attempt <= len(retry_delays):
+                wait_s = retry_delays[attempt - 1]
+                print(
+                    f"  [Audio] Retry {attempt}/4 for {out_path.name} after Edge-TTS error: {exc} (waiting {wait_s}s)"
+                )
+                await asyncio.sleep(wait_s)
+
+    try:
+        from gtts import gTTS
+
+        await asyncio.to_thread(lambda: gTTS(text=voice_text, lang="hi").save(str(out_path)))
+        if out_path.exists() and out_path.stat().st_size > 0:
+            print(f"  [Audio] Fallback gTTS used for {out_path.name}")
+            return "gTTS (hi)"
+    except Exception as gtts_exc:
+        print(f"  [Audio] gTTS fallback failed: {gtts_exc}")
+
+    assert last_exc is not None
+    raise last_exc
+
+
 async def generate_3d_voices(episode: dict, audio_dir: Path) -> list[Path]:
     audio_dir.mkdir(parents=True, exist_ok=True)
     for old_file in audio_dir.glob("shot_*.mp3"):
         old_file.unlink()
 
     generated: list[Path] = []
-    for shot in episode["shots"]:
+    for i, shot in enumerate(episode["shots"]):
+        if i > 0:
+            await asyncio.sleep(0.45)
         idx = int(shot["index"])
         out_path = audio_dir / f"shot_{idx:02d}.mp3"
         style = SPEAKER_STYLE[shot["speaker"]]
-        communicate = edge_tts.Communicate(
+        used_voice = await _synthesize_shot_voice(
             shot["voice_text"],
             style["voice"],
-            rate=style["rate"],
-            pitch=style["pitch"],
+            style["rate"],
+            style["pitch"],
+            out_path,
         )
-        await communicate.save(str(out_path))
         generated.append(out_path)
-        print(f"  [Audio] {out_path.name} -> {shot['speaker_name']} ({style['voice']})")
+        print(f"  [Audio] {out_path.name} -> {shot['speaker_name']} ({used_voice})")
     return generated
 
 

@@ -1899,6 +1899,183 @@ def _build_procedural_brainrot_episode(
     }
 
 
+_SPEAKER_ALIAS_MAP = {
+    "malik": "malik",
+    "malik ji": "malik",
+    "malikji": "malik",
+    "boss": "malik",
+    "bansal": "malik",
+    "bansal ji": "malik",
+    "मालिक": "malik",
+    "मालिक जी": "malik",
+    "mona": "mona",
+    "mona pa": "mona",
+    "mona (pa)": "mona",
+    "pa": "mona",
+    "secretary": "mona",
+    "मोना": "mona",
+    "chintu": "chintu",
+    "चिंटू": "chintu",
+    "tanvi": "tanvi",
+    "तन्वी": "tanvi",
+    "chacha": "chacha",
+    "chacha ji": "chacha",
+    "chachaji": "chacha",
+    "uncle": "chacha",
+    "चाचा": "chacha",
+    "चाचा जी": "chacha",
+    "narrator": "narrator",
+    "सूत्रधार": "narrator",
+}
+
+_SPEAKER_SPLIT_RE = re.compile(
+    r"(?<!\S)("
+    + "|".join(re.escape(k) for k in sorted(_SPEAKER_ALIAS_MAP.keys(), key=len, reverse=True))
+    + r")\s*:",
+    flags=re.IGNORECASE,
+)
+_SCENE_SPLIT_RE = re.compile(r"(?<!\S)(Scene\s+\d+\b)", flags=re.IGNORECASE)
+_SCENE_LINE_RE = re.compile(r"^Scene\s+\d+\s*(?:[–—\-:]\s*(.*))?$", flags=re.IGNORECASE)
+_TRAILING_STAGE_RE = re.compile(
+    r"\s*(?:\(?\s*(?:everyone laughs|all laugh|laughing|end scene|the end)\s*\.?!?\)?)\s*$",
+    flags=re.IGNORECASE,
+)
+
+
+def _split_custom_script_lines(raw_text: str) -> list[str]:
+    normalized = raw_text.replace("\r\n", "\n").replace("\r", "\n").strip()
+    normalized = _SCENE_SPLIT_RE.sub(r"\n\1", normalized)
+    normalized = _SPEAKER_SPLIT_RE.sub(lambda m: f"\n{m.group(1)}:", normalized)
+    return [line.strip() for line in normalized.splitlines() if line.strip()]
+
+
+def _infer_line_expr(speaker: str, line_text: str) -> dict[str, str]:
+    lowered = line_text.lower()
+    if speaker == "malik":
+        if "!" in line_text or "?" in line_text or any(w in lowered for w in ("दोगुना", "अरे", "क्या बोला", "कॉमेडी", "खत्म")):
+            return {"malik": "angry"}
+        return {"malik": "smug"}
+    if speaker == "chintu":
+        if "?" in line_text or any(w in lowered for w in ("भाई", "फैमिली", "सैलरी", "दोगुनी")):
+            return {"chintu": "shocked"}
+        return {"chintu": "tired"}
+    if speaker == "tanvi":
+        return {"tanvi": "smug"}
+    if speaker == "mona":
+        return {"mona": "smug"}
+    if speaker == "chacha":
+        return {"chacha": "smug"}
+    return {}
+
+
+def _parse_custom_script_episode(script_text: str, day_string: str) -> dict | None:
+    """Parse a user-supplied multi-line or flattened Scene/Speaker script into 3D shots."""
+    lines = _split_custom_script_lines(script_text)
+    if not lines:
+        return None
+
+    camera_by_speaker = {
+        "malik": "malik_closeup",
+        "mona": "mona_closeup",
+        "chintu": "chintu_closeup",
+        "tanvi": "tanvi_closeup",
+        "chacha": "chacha_closeup",
+        "narrator": "wide_office",
+    }
+
+    parsed_shots: list[dict] = []
+    pending_scene_stamp = ""
+    first_scene_title = ""
+    saw_laugh = False
+
+    for line in lines:
+        scene_match = _SCENE_LINE_RE.match(line)
+        if scene_match:
+            scene_label = (scene_match.group(1) or "").strip(" –—-:")
+            if scene_label:
+                if not first_scene_title:
+                    first_scene_title = scene_label
+                pending_scene_stamp = scene_label.upper()[:24]
+            continue
+
+        if _TRAILING_STAGE_RE.fullmatch(line):
+            saw_laugh = True
+            continue
+
+        sp_match = re.match(
+            r"^("
+            + "|".join(re.escape(k) for k in sorted(_SPEAKER_ALIAS_MAP.keys(), key=len, reverse=True))
+            + r")\s*:\s*(.+)$",
+            line,
+            flags=re.IGNORECASE,
+        )
+        if not sp_match:
+            if parsed_shots:
+                parsed_shots[-1]["text"] = f"{parsed_shots[-1]['text']} {line}".strip()
+                parsed_shots[-1]["voice_text"] = parsed_shots[-1]["text"]
+            continue
+
+        alias = sp_match.group(1).strip().lower()
+        speaker = _SPEAKER_ALIAS_MAP.get(alias, "narrator")
+        dialogue = sp_match.group(2).strip()
+        if _TRAILING_STAGE_RE.search(dialogue):
+            saw_laugh = True
+            dialogue = _TRAILING_STAGE_RE.sub("", dialogue).strip()
+        if not dialogue:
+            continue
+
+        words = len(dialogue.split())
+        est_duration = max(1.9, min(4.8, 0.9 + words * 0.28))
+        shot: dict = {
+            "speaker": speaker,
+            "camera": camera_by_speaker.get(speaker, "wide_office"),
+            "text": dialogue,
+            "voice_text": dialogue,
+            "duration": round(est_duration, 2),
+            "expr": _infer_line_expr(speaker, dialogue),
+            "sfx": "boom" if ("!" in dialogue and speaker == "malik") else ("ding" if speaker in ("tanvi", "mona", "chacha") and "?" in dialogue else ""),
+        }
+        if pending_scene_stamp:
+            shot["stamp"] = pending_scene_stamp
+            pending_scene_stamp = ""
+        parsed_shots.append(shot)
+
+    if len(parsed_shots) < 2:
+        return None
+
+    if saw_laugh and parsed_shots:
+        if not parsed_shots[-1].get("stamp"):
+            parsed_shots[-1]["stamp"] = "HAHAHA 😂"
+        parsed_shots[-1]["sfx"] = parsed_shots[-1].get("sfx") or "ding"
+
+    title_base = first_scene_title or "MALIK JI OFFICE DRAMA"
+    title = f"{title_base[:28].upper()} 😂"
+    yt_title = f"{title_base[:55]} 😂 | Malik Ji Pro Max #Shorts"
+    return {
+        "title": title,
+        "youtube_title": yt_title,
+        "shots": parsed_shots,
+    }
+
+
+def resolve_episode_or_topic(
+    raw_episode: str | int | None,
+    raw_topic: str | None = None,
+) -> tuple[int | None, str | None]:
+    """Allow --episode to be either an integer template index or a pasted script/topic."""
+    clean_topic = (raw_topic or "").strip() or None
+    if raw_episode is None:
+        return None, clean_topic
+    if isinstance(raw_episode, int):
+        return raw_episode, clean_topic
+    text = str(raw_episode).strip()
+    if not text:
+        return None, clean_topic
+    if re.fullmatch(r"[+-]?\d+", text):
+        return int(text), clean_topic
+    return None, (clean_topic or text)
+
+
 def build_3d_episode(
     day_string: str | None = None,
     episode_idx: int | None = None,
@@ -1912,7 +2089,9 @@ def build_3d_episode(
         recent_titles = _get_recent_youtube_titles(repo_root)
 
     template = None
-    if episode_idx is None:
+    if topic and episode_idx is None:
+        template = _parse_custom_script_episode(topic, day_string)
+    if template is None and episode_idx is None:
         template = _try_generate_ai_episode(
             day_string,
             topic=topic,

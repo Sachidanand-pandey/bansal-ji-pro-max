@@ -16,12 +16,17 @@ on:
           - unlisted
           - public
       episode:
-        description: "Optional episode template index (leave blank for daily brainrot)"
+        description: "Optional episode index OR custom script (leave blank for auto daily)"
         required: false
         default: ""
         type: string
       topic:
         description: "Optional brainrot topic / reference idea"
+        required: false
+        default: ""
+        type: string
+      script:
+        description: "Optional custom Scene/Speaker script (leave blank for auto daily)"
         required: false
         default: ""
         type: string
@@ -66,6 +71,7 @@ jobs:
             libxkbcommon0 \
             libasound2t64 \
             fonts-noto-core \
+            fonts-lohit-deva \
             fonts-noto-color-emoji \
             fonts-dejavu-core \
             curl \
@@ -119,6 +125,7 @@ jobs:
           INPUT_PRIVACY: ${{ inputs.privacy || 'public' }}
           INPUT_EPISODE: ${{ inputs.episode || '' }}
           INPUT_TOPIC: ${{ inputs.topic || '' }}
+          INPUT_SCRIPT: ${{ inputs.script || '' }}
           INPUT_SKIP_UPLOAD: ${{ inputs.skip_upload || false }}
           HAS_CREDS: ${{ steps.yt-creds.outputs.has_creds }}
         run: |
@@ -126,7 +133,9 @@ jobs:
           if [ -n "$INPUT_EPISODE" ]; then
             ARGS+=(--episode "$INPUT_EPISODE")
           fi
-          if [ -n "$INPUT_TOPIC" ]; then
+          if [ -n "$INPUT_SCRIPT" ]; then
+            ARGS+=(--topic "$INPUT_SCRIPT")
+          elif [ -n "$INPUT_TOPIC" ]; then
             ARGS+=(--topic "$INPUT_TOPIC")
           fi
           if [ "$INPUT_SKIP_UPLOAD" = "true" ] || [ "$HAS_CREDS" != "true" ]; then

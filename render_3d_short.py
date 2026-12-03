@@ -7,7 +7,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from scripts.episode_3d_generator import write_episode_for_godot
+from scripts.episode_3d_generator import resolve_episode_or_topic, write_episode_for_godot
 
 ROOT = Path(__file__).resolve().parent
 
@@ -154,21 +154,22 @@ def render_short(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Render Malik Ji Pro Max 3D YouTube Short MP4")
     parser.add_argument("--date", default=date.today().isoformat(), help="Episode date YYYY-MM-DD")
-    parser.add_argument("--episode", type=int, default=None, help="Force episode template index")
-    parser.add_argument("--topic", default=None, help="Optional reference/topic for brainrot story generation")
+    parser.add_argument("--episode", default=None, help="Optional episode template index or custom script")
+    parser.add_argument("--topic", default=None, help="Optional topic or custom script")
     parser.add_argument("--skip-story", action="store_true", help="Reuse existing episode.json & audio")
     parser.add_argument("--no-voice", action="store_true", help="Skip Edge-TTS generation")
     parser.add_argument("--fps", type=int, default=30, help="Output video FPS")
     args = parser.parse_args()
 
+    episode_idx, topic = resolve_episode_or_topic(args.episode, args.topic)
     try:
         render_short(
             day_string=args.date,
-            episode_idx=args.episode,
+            episode_idx=episode_idx,
             skip_story=args.skip_story,
             no_voice=args.no_voice,
             fps=args.fps,
-            topic=args.topic,
+            topic=topic,
         )
     except Exception as exc:
         print(f"\nERROR: {exc}", file=sys.stderr)

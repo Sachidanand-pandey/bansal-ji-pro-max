@@ -140,6 +140,8 @@ func _create_font() -> Font:
 	f.font_names = PackedStringArray([
 		"Segoe UI",
 		"Nirmala UI",
+		"Noto Sans Devanagari",
+		"Lohit Devanagari",
 		"Arial",
 		"Noto Sans",
 		"Noto Color Emoji",

@@ -373,73 +373,74 @@ static func animate_character(
 	head_pivot.scale = head_pivot.scale.lerp(Vector3.ONE, clampf(delta * 10.0, 0.0, 1.0))
 
 	if (action == "spin" or action == "hype") and not is_malik:
-		body_pivot.rotation_degrees.y = sin(elapsed * 11.0 + phase) * 20.0
+		body_pivot.rotation_degrees.y = sin(elapsed * 2.5 + phase) * 8.0
 	else:
-		body_pivot.rotation_degrees.y = lerpf(body_pivot.rotation_degrees.y, 0.0, clampf(delta * 10.0, 0.0, 1.0))
+		body_pivot.rotation_degrees.y = lerpf(body_pivot.rotation_degrees.y, 0.0, clampf(delta * 6.0, 0.0, 1.0))
 
 	var target_lean_x := -10.0 if action == "sigma_lean" else 0.0
-	body_pivot.rotation_degrees.x = lerpf(body_pivot.rotation_degrees.x, target_lean_x, clampf(delta * 8.0, 0.0, 1.0))
+	body_pivot.rotation_degrees.x = lerpf(body_pivot.rotation_degrees.x, target_lean_x, clampf(delta * 6.0, 0.0, 1.0))
 
 	# Body bob & limbs
+	var blend := clampf(delta * 5.0, 0.0, 1.0)
 	if is_walking:
-		var walk_swing := sin(elapsed * 9.0) * 28.0
+		var walk_swing := sin(elapsed * 7.0) * 24.0
 		left_leg.rotation_degrees.x = walk_swing
 		right_leg.rotation_degrees.x = -walk_swing
-		left_arm.rotation_degrees.x = -walk_swing * 0.85
-		right_arm.rotation_degrees.x = walk_swing * 0.85
-		body_pivot.position.y = absf(sin(elapsed * 9.0)) * 0.045
+		left_arm.rotation_degrees.x = -walk_swing * 0.75
+		right_arm.rotation_degrees.x = walk_swing * 0.75
+		body_pivot.position.y = (0.5 + 0.5 * sin(elapsed * 7.0)) * 0.03
 	elif action == "panic" and not is_malik:
-		var panic_wave := sin(elapsed * 22.0 + phase)
-		left_leg.rotation_degrees.x = panic_wave * 18.0
-		right_leg.rotation_degrees.x = -panic_wave * 18.0
-		left_arm.rotation_degrees.x = panic_wave * 55.0 - 50.0
-		right_arm.rotation_degrees.x = -panic_wave * 55.0 - 50.0
-		left_arm.rotation_degrees.z = -38.0
-		right_arm.rotation_degrees.z = 38.0
-		head_pivot.rotation_degrees.y = sin(elapsed * 28.0) * 16.0
-		head_pivot.rotation_degrees.x = cos(elapsed * 20.0) * 9.0
-		body_pivot.position.y = absf(panic_wave) * 0.075
+		var panic_wave := sin(elapsed * 7.5 + phase)
+		left_leg.rotation_degrees.x = panic_wave * 10.0
+		right_leg.rotation_degrees.x = -panic_wave * 10.0
+		left_arm.rotation_degrees.x = panic_wave * 24.0 - 35.0
+		right_arm.rotation_degrees.x = -panic_wave * 24.0 - 35.0
+		left_arm.rotation_degrees.z = -24.0
+		right_arm.rotation_degrees.z = 24.0
+		head_pivot.rotation_degrees.y = sin(elapsed * 8.0) * 8.0
+		head_pivot.rotation_degrees.x = cos(elapsed * 6.0) * 4.5
+		body_pivot.position.y = (0.5 + 0.5 * sin(elapsed * 6.0 + phase)) * 0.025
 	elif action == "float" and not is_malik:
-		left_leg.rotation_degrees.x = lerpf(left_leg.rotation_degrees.x, 8.0, delta * 6.0)
-		right_leg.rotation_degrees.x = lerpf(right_leg.rotation_degrees.x, -8.0, delta * 6.0)
-		body_pivot.position.y = 0.26 + sin(elapsed * 4.2 + phase) * 0.07
+		left_leg.rotation_degrees.x = lerpf(left_leg.rotation_degrees.x, 8.0, blend)
+		right_leg.rotation_degrees.x = lerpf(right_leg.rotation_degrees.x, -8.0, blend)
+		body_pivot.position.y = 0.26 + sin(elapsed * 3.0 + phase) * 0.05
 		left_arm.rotation_degrees.z = -46.0
 		right_arm.rotation_degrees.z = 46.0
 		left_arm.rotation_degrees.x = -12.0
 		right_arm.rotation_degrees.x = -12.0
-		head_pivot.rotation_degrees.y = sin(elapsed * 2.4) * 8.0
+		head_pivot.rotation_degrees.y = sin(elapsed * 1.8) * 6.0
 	else:
-		left_leg.rotation_degrees.x = lerpf(left_leg.rotation_degrees.x, 0.0, delta * 8.0)
-		right_leg.rotation_degrees.x = lerpf(right_leg.rotation_degrees.x, 0.0, delta * 8.0)
+		left_leg.rotation_degrees.x = lerpf(left_leg.rotation_degrees.x, 0.0, blend)
+		right_leg.rotation_degrees.x = lerpf(right_leg.rotation_degrees.x, 0.0, blend)
 		if is_speaking and is_malik:
 			# Extra calm/low-shake speaking animation for Malik Ji
-			body_pivot.position.y = absf(sin(elapsed * 3.0 + phase)) * 0.004
-			head_pivot.rotation_degrees.x = sin(elapsed * 2.5) * 1.4
-			head_pivot.rotation_degrees.y = sin(elapsed * 1.7) * 1.2
-			left_arm.rotation_degrees.x = sin(elapsed * 3.2) * 5.0 - 14.0
-			right_arm.rotation_degrees.x = -sin(elapsed * 3.2) * 5.0 - 14.0
-			left_arm.rotation_degrees.z = -10.0
-			right_arm.rotation_degrees.z = 10.0
+			body_pivot.position.y = (0.5 + 0.5 * sin(elapsed * 1.5 + phase)) * 0.002
+			head_pivot.rotation_degrees.x = lerpf(head_pivot.rotation_degrees.x, sin(elapsed * 1.6 + phase) * 1.0, blend)
+			head_pivot.rotation_degrees.y = lerpf(head_pivot.rotation_degrees.y, sin(elapsed * 1.0 + phase) * 1.0, blend)
+			left_arm.rotation_degrees.x = lerpf(left_arm.rotation_degrees.x, sin(elapsed * 1.8 + phase) * 3.0 - 10.0, blend)
+			right_arm.rotation_degrees.x = lerpf(right_arm.rotation_degrees.x, -sin(elapsed * 1.8 + phase) * 3.0 - 10.0, blend)
+			left_arm.rotation_degrees.z = lerpf(left_arm.rotation_degrees.z, -9.0, blend)
+			right_arm.rotation_degrees.z = lerpf(right_arm.rotation_degrees.z, 9.0, blend)
 		elif is_speaking:
-			body_pivot.position.y = absf(sin(elapsed * 6.0 + phase)) * 0.020
-			head_pivot.rotation_degrees.x = sin(elapsed * 5.8) * 4.2
-			head_pivot.rotation_degrees.y = sin(elapsed * 3.1) * 3.5
-			left_arm.rotation_degrees.x = sin(elapsed * 7.2) * 15.0 - 20.0
-			right_arm.rotation_degrees.x = -sin(elapsed * 7.2) * 15.0 - 20.0
-			left_arm.rotation_degrees.z = -14.0
-			right_arm.rotation_degrees.z = 14.0
+			body_pivot.position.y = (0.5 + 0.5 * sin(elapsed * 1.8 + phase)) * 0.008
+			head_pivot.rotation_degrees.x = lerpf(head_pivot.rotation_degrees.x, sin(elapsed * 2.0 + phase) * 3.0, blend)
+			head_pivot.rotation_degrees.y = lerpf(head_pivot.rotation_degrees.y, sin(elapsed * 1.2 + phase) * 4.0, blend)
+			left_arm.rotation_degrees.x = lerpf(left_arm.rotation_degrees.x, sin(elapsed * 2.2 + phase) * 6.0 - 12.0, blend)
+			right_arm.rotation_degrees.x = lerpf(right_arm.rotation_degrees.x, -sin(elapsed * 2.2 + phase) * 6.0 - 12.0, blend)
+			left_arm.rotation_degrees.z = lerpf(left_arm.rotation_degrees.z, -10.0, blend)
+			right_arm.rotation_degrees.z = lerpf(right_arm.rotation_degrees.z, 10.0, blend)
 		else:
-			body_pivot.position.y = absf(sin(elapsed * 2.2 + phase)) * 0.005
-			head_pivot.rotation_degrees.x = lerpf(head_pivot.rotation_degrees.x, 0.0, delta * 6.0)
-			head_pivot.rotation_degrees.y = lerpf(head_pivot.rotation_degrees.y, 0.0, delta * 6.0)
-			left_arm.rotation_degrees.x = lerpf(left_arm.rotation_degrees.x, 0.0, delta * 6.0)
-			right_arm.rotation_degrees.x = lerpf(right_arm.rotation_degrees.x, 0.0, delta * 6.0)
-			left_arm.rotation_degrees.z = -8.0
-			right_arm.rotation_degrees.z = 8.0
+			body_pivot.position.y = (0.5 + 0.5 * sin(elapsed * 1.8 + phase)) * 0.004
+			head_pivot.rotation_degrees.x = lerpf(head_pivot.rotation_degrees.x, 0.0, blend)
+			head_pivot.rotation_degrees.y = lerpf(head_pivot.rotation_degrees.y, 0.0, blend)
+			left_arm.rotation_degrees.x = lerpf(left_arm.rotation_degrees.x, 0.0, blend)
+			right_arm.rotation_degrees.x = lerpf(right_arm.rotation_degrees.x, 0.0, blend)
+			left_arm.rotation_degrees.z = lerpf(left_arm.rotation_degrees.z, -8.0, blend)
+			right_arm.rotation_degrees.z = lerpf(right_arm.rotation_degrees.z, 8.0, blend)
 
 	# Talking mouth animation
 	if is_speaking:
-		var open_amt := 0.45 + absf(sin(elapsed * 16.0 + phase)) * 1.65
+		var open_amt := 0.40 + (0.5 + 0.5 * sin(elapsed * 10.0 + phase)) * 1.25
 		mouth.scale = Vector3(1.35, open_amt, 0.45)
 	else:
 		mouth.scale = Vector3(1.35, 0.25 if expression != "shocked" else 1.25, 0.45)

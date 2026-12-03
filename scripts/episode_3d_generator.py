@@ -2116,17 +2116,25 @@ def build_3d_episode(
         "youtube_title": yt_title,
         "youtube_description": (
             f"{yt_title}\n\n"
-            "Daily Hindi Office Brainrot 3D Shorts — Malik Ji, Mona (PA), Chintu, Tanvi aur Chacha Ji!\n"
-            "#MalikJiProMax #Brainrot #OfficeComedy #HindiShorts #CorporateMemes #Shorts"
+            "🏢 Malik Ji Pro Max Pvt. Ltd. mein har roz naya office drama!\n"
+            "Cast: Malik Ji (Boss) | Mona (PA) | Chintu | Tanvi | Chacha Ji\n"
+            "🔔 Roz subah 8 baje naya 3D Hindi Comedy Short — Subscribe zaroor karein!\n"
+            "💬 Comment mein batayein aapko kaunsa character sabse funny laga!\n\n"
+            "#MalikJiProMax #OfficeComedy #HindiShorts #CorporateMemes #DesiComedy #3DAnimation #Shorts"
         ),
         "youtube_tags": [
             "Malik Ji Pro Max",
             "Malik Ji",
             "Mona PA",
+            "Chintu",
+            "Chacha Ji",
+            "Hindi Office Comedy",
+            "Indian Corporate Memes",
+            "Hindi 3D Animation",
             "Hindi Brainrot",
-            "Office Comedy",
+            "Desi Office Jokes",
             "Hindi Shorts",
-            "Corporate Memes",
+            "Funny Shorts",
             "Shorts",
         ],
         "shots": shots,

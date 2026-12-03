@@ -127,6 +127,8 @@ def upload_video(
             "description": final_desc,
             "tags": final_tags,
             "categoryId": "23",  # Comedy
+            "defaultLanguage": "hi",
+            "defaultAudioLanguage": "hi",
         },
         "status": {
             "privacyStatus": privacy,

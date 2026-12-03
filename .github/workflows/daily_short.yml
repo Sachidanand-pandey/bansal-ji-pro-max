@@ -2,8 +2,8 @@ name: Daily 3D Short
 
 on:
   schedule:
-    # 08:00 AM IST (UTC+05:30) every day
-    - cron: "30 2 * * *"
+    # 07:43 AM IST (off-peak minute to avoid :00/:30 GitHub queue delays)
+    - cron: "13 2 * * *"
   workflow_dispatch:
     inputs:
       privacy:

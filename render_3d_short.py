@@ -140,6 +140,8 @@ def render_short(
         str(fps),
         "-c:a",
         "aac",
+        "-ar",
+        "48000",
         "-b:a",
         "192k",
         "-af",

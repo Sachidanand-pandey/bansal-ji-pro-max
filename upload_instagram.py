@@ -7,7 +7,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from contextlib import contextmanager
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -144,6 +144,31 @@ def check_graph_credentials() -> dict:
     return _http_json(f"{base}/{user_id}?{query}", method="GET", timeout=30)
 
 
+def has_reel_uploaded_today(tz_offset_hours: float = 5.5) -> bool:
+    """Return True if the Graph API Instagram account already published a post today (IST)."""
+    if not has_graph_api_credentials():
+        return False
+    try:
+        base, _version, user_id, token = _graph_config()
+        query = urllib.parse.urlencode({"fields": "id,timestamp", "limit": "5", "access_token": token})
+        res = _http_json(f"{base}/{user_id}/media?{query}", method="GET", timeout=30)
+        tz = timezone(timedelta(hours=tz_offset_hours))
+        today_local = datetime.now(tz).date()
+        for item in res.get("data", []) or []:
+            ts_raw = str(item.get("timestamp", "")).strip()
+            if not ts_raw:
+                continue
+            normalized = ts_raw.replace("Z", "+00:00")
+            if len(normalized) > 5 and normalized[-5] in ("+", "-") and ":" not in normalized[-5:]:
+                normalized = f"{normalized[:-2]}:{normalized[-2:]}"
+            dt_utc = datetime.fromisoformat(normalized)
+            if dt_utc.astimezone(tz).date() == today_local:
+                return True
+    except Exception as exc:
+        print(f"  [Schedule Check] Could not check today's Instagram Reels ({exc}); continuing.")
+    return False
+
+
 def refresh_graph_token() -> dict:
     """Refresh a long-lived Instagram Graph API token (valid 60 days)."""
     token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
@@ -270,6 +295,7 @@ def _upload_via_graph_api(
                 "upload_type": "resumable",
                 "caption": caption,
                 "share_to_feed": "true",
+                "thumb_offset": "2500",
                 "access_token": token,
             },
         )
@@ -322,6 +348,7 @@ def _publish_graph_container_from_url(
             "video_url": public_url,
             "caption": caption,
             "share_to_feed": "true",
+            "thumb_offset": "2500",
             "access_token": token,
         },
     )

@@ -489,7 +489,7 @@ func _start_shot(idx: int) -> void:
 		audio_player.play()
 		var len_sec := mp3.get_length()
 		if len_sec > 0.4:
-			shot_duration = maxf(len_sec + 0.12, 1.5)
+			shot_duration = maxf(len_sec + 0.06, 1.35)
 
 	# Optional synthesized meme SFX in res://assets/audio/sfx_01.wav ...
 	sfx_player.stop()

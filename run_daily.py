@@ -5,7 +5,7 @@ from pathlib import Path
 
 from render_3d_short import render_short
 from scripts.episode_3d_generator import resolve_episode_or_topic
-from upload_instagram import upload_reel_if_configured
+from upload_instagram import has_instagram_credentials, has_reel_uploaded_today, upload_reel_if_configured
 from upload_youtube import has_video_uploaded_today, upload_video
 
 ROOT = Path(__file__).resolve().parent
@@ -45,15 +45,21 @@ def main() -> None:
 
     episode_idx, topic = resolve_episode_or_topic(args.episode, args.topic)
     mp4_path = ROOT / "output" / f"episode_3d_{args.date}.mp4"
+    skip_youtube = args.skip_youtube
+    skip_instagram = args.skip_instagram
     try:
-        if (
-            args.skip_if_uploaded_today
-            and not args.skip_upload
-            and not args.skip_youtube
-            and has_video_uploaded_today()
-        ):
-            print("Today's Short is already uploaded on YouTube; skipping duplicate scheduled run.")
-            return
+        if args.skip_if_uploaded_today and not args.skip_upload:
+            yt_done = skip_youtube or has_video_uploaded_today()
+            ig_done = skip_instagram or not has_instagram_credentials() or has_reel_uploaded_today()
+            if yt_done and ig_done:
+                print("Today's Short & Reel are already uploaded; skipping duplicate scheduled run.")
+                return
+            if yt_done and not skip_youtube:
+                print("Today's YouTube Short is already uploaded; skipping YouTube and retrying Instagram.")
+                skip_youtube = True
+            if ig_done and not skip_instagram and has_instagram_credentials():
+                print("Today's Instagram Reel is already uploaded; skipping Instagram.")
+                skip_instagram = True
         if mp4_path.exists() and not args.force:
             print(f"Today's 3D MP4 already exists: {mp4_path}")
         else:
@@ -63,12 +69,12 @@ def main() -> None:
             print("Skipping YouTube & Instagram uploads (--skip-upload).")
             return
 
-        if not args.skip_youtube:
+        if not skip_youtube:
             upload_video(video_path=mp4_path, privacy=args.privacy)
         else:
             print("Skipping YouTube upload (--skip-youtube).")
 
-        if not args.skip_instagram:
+        if not skip_instagram:
             try:
                 upload_reel_if_configured(video_path=mp4_path)
             except Exception as ig_exc:

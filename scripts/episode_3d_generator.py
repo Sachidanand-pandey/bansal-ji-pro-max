@@ -19,42 +19,42 @@ SPEAKER_STYLE = {
         "name": "NARRATOR",
         "color": [0.95, 0.95, 0.98],
         "voice": "hi-IN-MadhurNeural",
-        "rate": "+12%",
+        "rate": "+16%",
         "pitch": "-6Hz",
     },
     "malik": {
         "name": "MALIK JI",
         "color": [0.96, 0.56, 0.24],
         "voice": "hi-IN-MadhurNeural",
-        "rate": "+6%",
+        "rate": "+10%",
         "pitch": "-2Hz",
     },
     "chintu": {
         "name": "CHINTU",
         "color": [0.36, 0.76, 1.0],
         "voice": "hi-IN-MadhurNeural",
-        "rate": "+14%",
+        "rate": "+18%",
         "pitch": "+12Hz",
     },
     "tanvi": {
         "name": "TANVI",
         "color": [0.76, 0.58, 0.98],
         "voice": "hi-IN-SwaraNeural",
-        "rate": "+8%",
+        "rate": "+12%",
         "pitch": "+4Hz",
     },
     "chacha": {
         "name": "CHACHA JI",
         "color": [0.32, 0.86, 0.52],
         "voice": "hi-IN-MadhurNeural",
-        "rate": "+2%",
+        "rate": "+6%",
         "pitch": "-12Hz",
     },
     "mona": {
         "name": "MONA (PA)",
         "color": [0.96, 0.40, 0.62],
         "voice": "hi-IN-SwaraNeural",
-        "rate": "+14%",
+        "rate": "+16%",
         "pitch": "+10Hz",
     },
 }
@@ -1459,29 +1459,29 @@ REMIX_BLACK_CARDS = [
 
 REMIX_OUTROS = [
     (
-        "Aapka boss bhi aisa hi hai kya? Comment mein tag karo, Part 2 kal 8 baje!",
-        "आपका बॉस भी ऐसा ही है क्या? कमेंट में टैग करो, पार्ट टू कल आठ बजे!",
-        "PART 2 KAL 8 BAJE!",
+        "Aapka boss bhi aisa hi hai kya? Like karo aur comment mein batao, Part 2 kal 8 baje!",
+        "आपका बॉस भी ऐसा ही है क्या? लाइक करो और कमेंट में बताओ, पार्ट टू कल आठ बजे!",
+        "COMMENT & LIKE ❤️",
     ),
     (
-        "Chintu bachega ya Chacha Ji CEO banenge? Subscribe for Part 2!",
-        "चिंटू बचेगा या चाचा जी सीईओ बनेंगे? सब्सक्राइब फ़ॉर पार्ट टू!",
-        "SUBSCRIBE FOR PART 2 🔥",
+        "Team Chintu ya Team Malik Ji? Comment mein vote karo, kal subah Part 2!",
+        "टीम चिंटू या टीम मालिक जी? कमेंट में वोट करो, कल सुबह पार्ट टू!",
+        "CHINTU vs MALIK JI 🔥",
     ),
     (
-        "Is video ko apne office group mein bhejo aur Malik Ji ko tag karo! Like & Subscribe!",
-        "इस वीडियो को अपने ऑफ़िस ग्रुप में भेजो और मालिक जी को टैग करो! लाइक एंड सब्सक्राइब!",
-        "TAG YOUR BOSS 💀",
+        "Is video ko apne office bestie ko bhejo! Like & Follow karo Part 2 ke liye!",
+        "इस वीडियो को अपने ऑफ़िस बेस्टी को भेजो! लाइक और फ़ॉलो करो पार्ट टू के लिए!",
+        "SHARE WITH BESTIE 💀",
     ),
     (
-        "Brainrot level 1000! Kal aur khatarnak kaand hoga — Subscribe abhi karo!",
-        "ब्रेनरॉट लेवल एक हज़ार! कल और ख़तरनाक कांड होगा — सब्सक्राइब अभी करो!",
-        "SUBSCRIBE NOW 🚀",
+        "Sach bolo, aapke office mein aisa kaun karta hai? Comment mein tag karo!",
+        "सच बोलो, आपके ऑफ़िस में ऐसा कौन करता है? कमेंट में टैग करो!",
+        "TAG IN COMMENTS 👇",
     ),
     (
-        "Mona ke next memo mein kiski band bajegi? Subscribe karke kal dekho!",
-        "मोना के नेक्स्ट मेमो में किसकी बैंड बजेगी? सब्सक्राइब करके कल देखो!",
-        "MONA MEMO TOMORROW 📋",
+        "Mona ke next memo mein kiski band bajegi? Like karo aur kal 8 baje dekho!",
+        "मोना के नेक्स्ट मेमो में किसकी बैंड बजेगी? लाइक करो और कल आठ बजे देखो!",
+        "PART 2 TOMORROW 📋",
     ),
 ]
 
@@ -2213,16 +2213,24 @@ def _build_discovery_metadata(
         f"{' '.join(yt_hashtags)}"
     )
 
-    ig_hashtags = ["#MalikJiProMax", "#HindiReels", "#OfficeComedy", "#CorporateMemes", "#DesiComedy", "#ReelsIndia"]
+    ig_hashtags = [
+        "#MalikJiProMax",
+        "#HindiReels",
+        "#OfficeComedy",
+        "#CorporateMemes",
+        "#DesiComedy",
+        "#RelatableReels",
+        "#ReelsIndia",
+    ]
     for h in extra_hashtags:
-        if h not in ig_hashtags and len(ig_hashtags) < 8:
+        if h not in ig_hashtags and len(ig_hashtags) < 9:
             ig_hashtags.append(h)
 
     instagram_caption = (
-        f"{clean_reel_title}\n\n"
-        f"{cta_line}\n"
-        "Save & Share karo apne office group mein! 🔥\n\n"
-        "🏢 Malik Ji Pro Max Pvt. Ltd. — Roz subah 8 baje naya 3D Hindi office drama!\n"
+        f"{clean_reel_title} 😂\n"
+        f"{cta_line}\n\n"
+        "Like ❤️ karo aur apne office group mein Share karo! 🔥\n"
+        "🏢 Follow @malik_jipromax — Roz subah 8 baje naya 3D Hindi office drama!\n"
         "Cast: Malik Ji (Boss) | Mona (PA) | Chintu | Tanvi | Chacha Ji\n\n"
         f"{' '.join(ig_hashtags)}"
     )[:2200]

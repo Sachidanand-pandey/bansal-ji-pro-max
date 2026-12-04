@@ -5,6 +5,7 @@ from pathlib import Path
 
 from render_3d_short import render_short
 from scripts.episode_3d_generator import resolve_episode_or_topic
+from upload_instagram import upload_reel_if_configured
 from upload_youtube import has_video_uploaded_today, upload_video
 
 ROOT = Path(__file__).resolve().parent
@@ -22,6 +23,12 @@ def main() -> None:
         help="YouTube privacy status (default: private)",
     )
     parser.add_argument("--skip-upload", action="store_true", help="Only generate & render MP4")
+    parser.add_argument("--skip-instagram", action="store_true", help="Skip Instagram Reels upload")
+    parser.add_argument(
+        "--strict-instagram",
+        action="store_true",
+        help="Fail the run if Instagram upload errors after YouTube succeeds",
+    )
     parser.add_argument(
         "--skip-if-uploaded-today",
         action="store_true",
@@ -42,10 +49,18 @@ def main() -> None:
             mp4_path = render_short(day_string=args.date, episode_idx=episode_idx, topic=topic)
 
         if args.skip_upload:
-            print("Skipping YouTube upload (--skip-upload).")
+            print("Skipping YouTube & Instagram uploads (--skip-upload).")
             return
 
         upload_video(video_path=mp4_path, privacy=args.privacy)
+
+        if not args.skip_instagram:
+            try:
+                upload_reel_if_configured(video_path=mp4_path)
+            except Exception as ig_exc:
+                if args.strict_instagram:
+                    raise
+                print(f"[Instagram] Warning: {ig_exc}", file=sys.stderr)
     except Exception as exc:
         print(f"\nDAILY PIPELINE ERROR: {exc}", file=sys.stderr)
         sys.exit(1)

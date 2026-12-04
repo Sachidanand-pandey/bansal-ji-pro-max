@@ -124,6 +124,12 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_HOST: ${{ secrets.IG_GRAPH_HOST }}
+          IG_USERNAME: ${{ secrets.IG_USERNAME }}
+          IG_PASSWORD: ${{ secrets.IG_PASSWORD }}
+          IG_SESSION_JSON: ${{ secrets.IG_SESSION_JSON }}
           INPUT_PRIVACY: ${{ inputs.privacy || 'public' }}
           INPUT_EPISODE: ${{ inputs.episode || '' }}
           INPUT_TOPIC: ${{ inputs.topic || '' }}
@@ -159,4 +165,4 @@ jobs:
 
       - name: Clean up OAuth credential files
         if: always()
-        run: rm -f client_secret.json token.json
+        run: rm -f client_secret.json token.json ig_session.json

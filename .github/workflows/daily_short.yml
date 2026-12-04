@@ -84,6 +84,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Install Playwright Chromium for Instagram (when configured)
+        env:
+          IG_USERNAME: ${{ secrets.IG_USERNAME }}
+          IG_WEB_SESSION_JSON: ${{ secrets.IG_WEB_SESSION_JSON }}
+        run: |
+          if [ -n "$IG_USERNAME" ] || [ -n "$IG_WEB_SESSION_JSON" ]; then
+            python -m playwright install chromium --with-deps
+          fi
+
       - name: Cache Godot 4.7.2 Linux binary
         id: godot-cache
         uses: actions/cache@v4
@@ -129,8 +138,7 @@ jobs:
           IG_GRAPH_HOST: ${{ secrets.IG_GRAPH_HOST }}
           IG_USERNAME: ${{ secrets.IG_USERNAME }}
           IG_PASSWORD: ${{ secrets.IG_PASSWORD }}
-          IG_SESSION_ID: ${{ secrets.IG_SESSION_ID }}
-          IG_SESSION_JSON: ${{ secrets.IG_SESSION_JSON }}
+          IG_WEB_SESSION_JSON: ${{ secrets.IG_WEB_SESSION_JSON }}
           INPUT_PRIVACY: ${{ inputs.privacy || 'public' }}
           INPUT_EPISODE: ${{ inputs.episode || '' }}
           INPUT_TOPIC: ${{ inputs.topic || '' }}
@@ -166,4 +174,4 @@ jobs:
 
       - name: Clean up OAuth credential files
         if: always()
-        run: rm -f client_secret.json token.json ig_session.json
+        run: rm -f client_secret.json token.json ig_session.json ig_web_session.json

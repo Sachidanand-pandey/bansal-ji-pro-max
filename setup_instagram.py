@@ -1,8 +1,9 @@
 import argparse
 import sys
+import time
 from pathlib import Path
 
-from upload_instagram import _get_instagrapi_client
+from upload_instagram import _click_if_visible, open_instagram_web_page
 
 ROOT = Path(__file__).resolve().parent
 
@@ -18,30 +19,70 @@ IG_EXTERNAL_URL = "https://youtube.com/@malikjipromax"
 def update_instagram_profile(
     logo_path: Path = ROOT / "branding" / "channel_logo.png",
     update_picture: bool = True,
-    session_id: str | None = None,
+    headless: bool | None = None,
 ) -> None:
-    cl = _get_instagrapi_client(session_id=session_id)
+    with open_instagram_web_page(headless=headless) as (page, _ctx):
+        print("Opening Instagram Edit Profile...", flush=True)
+        page.goto("https://www.instagram.com/accounts/edit/", wait_until="domcontentloaded", timeout=60000)
+        time.sleep(3)
 
-    if update_picture and logo_path.exists():
-        print(f"Uploading profile picture: {logo_path.name}...", flush=True)
-        cl.account_change_picture(logo_path)
-        print("  Profile picture updated!")
-    elif update_picture:
-        print(f"  Logo not found at {logo_path}; skipping profile picture.")
+        if update_picture and logo_path.exists():
+            try:
+                file_input = page.locator("input[type='file']").first
+                if file_input.count() > 0:
+                    print(f"Uploading profile picture: {logo_path.name}...", flush=True)
+                    file_input.set_input_files(str(logo_path.resolve()))
+                    time.sleep(3)
+                else:
+                    with page.expect_file_chooser(timeout=6000) as fc_info:
+                        _click_if_visible(
+                            page,
+                            [
+                                "button:has-text('Change photo')",
+                                "div[role='button']:has-text('Change photo')",
+                            ],
+                            timeout_ms=4000,
+                        )
+                    fc_info.value.set_files(str(logo_path.resolve()))
+                    time.sleep(3)
+                _click_if_visible(page, ["button:has-text('Upload Photo')"], timeout_ms=2000)
+                print("  Profile picture updated!")
+            except Exception as pic_exc:
+                print(f"  Could not update profile picture automatically ({pic_exc}); continuing with bio.")
 
-    print("Updating full name, bio, and YouTube link...", flush=True)
-    cl.account_edit(
-        full_name=IG_FULL_NAME,
-        biography=IG_BIO,
-        external_url=IG_EXTERNAL_URL,
-    )
-    print("Instagram profile updated successfully!")
+        bio_box = page.locator("textarea#pepBio, textarea[name='biography'], textarea").first
+        if bio_box.is_visible(timeout=8000):
+            bio_box.click()
+            bio_box.fill(IG_BIO)
+            print("  Filled Instagram bio.")
+
+        web_box = page.locator("input#pepWebsite, input[name='external_url']").first
+        try:
+            if web_box.is_visible(timeout=1500) and web_box.is_enabled(timeout=1500):
+                web_box.fill(IG_EXTERNAL_URL)
+                print("  Filled website link.")
+        except Exception:
+            pass
+
+        if _click_if_visible(
+            page,
+            [
+                "div[role='button']:has-text('Submit')",
+                "button:has-text('Submit')",
+                "button[type='submit']",
+            ],
+            timeout_ms=6000,
+        ):
+            time.sleep(3)
+            print("Instagram profile saved!")
+        else:
+            print("Profile changes filled; click Submit if not auto-saved.")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Update @malikjipromax Instagram profile picture, bio, and YouTube link")
+    parser = argparse.ArgumentParser(description="Update @malikjipromax Instagram profile picture and bio via Web")
     parser.add_argument("--no-picture", action="store_true", help="Skip updating profile picture")
-    parser.add_argument("--session-id", default=None, help="Instagram sessionid cookie from browser")
+    parser.add_argument("--headless", action="store_true", help="Run Chromium headless")
     parser.add_argument(
         "--logo",
         default=str(ROOT / "branding" / "channel_logo.png"),
@@ -53,7 +94,7 @@ def main() -> None:
         update_instagram_profile(
             logo_path=Path(args.logo),
             update_picture=not args.no_picture,
-            session_id=args.session_id,
+            headless=True if args.headless else None,
         )
     except Exception as exc:
         print(f"\nINSTAGRAM SETUP ERROR: {exc}", file=sys.stderr)

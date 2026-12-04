@@ -1,19 +1,17 @@
 import argparse
 import json
 import os
-import shutil
-import subprocess
 import sys
-import tempfile
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_SESSION_PATH = ROOT / "ig_session.json"
+DEFAULT_WEB_SESSION_PATH = ROOT / "ig_web_session.json"
 GRAPH_API_VERSION = "v21.0"
 
 
@@ -23,7 +21,10 @@ def load_episode_metadata(episode_json: Path) -> dict:
     return {}
 
 
-def build_reel_caption(title: str | None = None, episode_json: Path = ROOT / "godot_3d" / "assets" / "episode.json") -> str:
+def build_reel_caption(
+    title: str | None = None,
+    episode_json: Path = ROOT / "godot_3d" / "assets" / "episode.json",
+) -> str:
     meta = load_episode_metadata(episode_json)
     raw_title = (title or meta.get("youtube_title") or f"Malik Ji Pro Max {date.today()} 😂").strip()
     clean_title = raw_title.replace("#Shorts", "").replace("#shorts", "").strip()
@@ -42,21 +43,23 @@ def has_graph_credentials() -> bool:
     return bool(os.environ.get("IG_USER_ID", "").strip() and os.environ.get("IG_ACCESS_TOKEN", "").strip())
 
 
-def has_instagrapi_credentials(session_path: Path = DEFAULT_SESSION_PATH) -> bool:
-    if (
-        os.environ.get("IG_SESSION_ID", "").strip()
-        or os.environ.get("IG_SESSION_JSON", "").strip()
-        or session_path.exists()
-    ):
+def has_web_credentials(session_path: Path = DEFAULT_WEB_SESSION_PATH) -> bool:
+    if os.environ.get("IG_WEB_SESSION_JSON", "").strip() or session_path.exists():
         return True
     return bool(os.environ.get("IG_USERNAME", "").strip() and os.environ.get("IG_PASSWORD", "").strip())
 
 
-def has_instagram_credentials(session_path: Path = DEFAULT_SESSION_PATH) -> bool:
-    return has_graph_credentials() or has_instagrapi_credentials(session_path)
+def has_instagram_credentials(session_path: Path = DEFAULT_WEB_SESSION_PATH) -> bool:
+    return has_graph_credentials() or has_web_credentials(session_path)
 
 
-def _http_json(url: str, method: str = "GET", data: bytes | None = None, headers: dict | None = None, timeout: int = 120) -> dict:
+def _http_json(
+    url: str,
+    method: str = "GET",
+    data: bytes | None = None,
+    headers: dict | None = None,
+    timeout: int = 120,
+) -> dict:
     req = urllib.request.Request(url, data=data, headers=headers or {}, method=method)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -94,9 +97,7 @@ def _upload_via_graph_api(
     else:
         if graph_host == "graph.instagram.com":
             raise RuntimeError(
-                "Instagram Login tokens (graph.instagram.com) require a public HTTPS --video-url. "
-                "For direct local MP4 uploads without Facebook, use IG_USERNAME + IG_PASSWORD (instagrapi) "
-                "with `pip install instagrapi`."
+                "Instagram Login tokens (graph.instagram.com) require a public HTTPS --video-url."
             )
         init_params = urllib.parse.urlencode(
             {
@@ -150,111 +151,239 @@ def _upload_via_graph_api(
     return media_id
 
 
-def _get_instagrapi_client(
-    session_path: Path = DEFAULT_SESSION_PATH,
-    session_id: str | None = None,
+def _click_if_visible(page, selectors: list[str], timeout_ms: int = 1800) -> bool:
+    for sel in selectors:
+        loc = page.locator(sel).first
+        try:
+            if loc.is_visible(timeout=timeout_ms):
+                loc.click()
+                return True
+        except Exception:
+            continue
+    return False
+
+
+def _dismiss_ig_popups(page) -> None:
+    _click_if_visible(
+        page,
+        [
+            "button:has-text('Allow all cookies')",
+            "button:has-text('Only allow essential cookies')",
+            "button:has-text('Accept all')",
+        ],
+        timeout_ms=1500,
+    )
+    for _ in range(3):
+        clicked = _click_if_visible(
+            page,
+            [
+                "button:has-text('Not now')",
+                "button:has-text('Not Now')",
+                "div[role='button']:has-text('Not now')",
+                "div[role='button']:has-text('Not Now')",
+            ],
+            timeout_ms=1500,
+        )
+        if not clicked:
+            break
+        time.sleep(0.8)
+
+
+def _is_ig_logged_in(page) -> bool:
+    logged_in_selectors = [
+        "svg[aria-label='New post']",
+        "svg[aria-label='Create']",
+        "svg[aria-label='Home']",
+        "a[href*='/accounts/edit/']",
+    ]
+    for sel in logged_in_selectors:
+        try:
+            if page.locator(sel).first.is_visible(timeout=1200):
+                return True
+        except Exception:
+            continue
+    return False
+
+
+@contextmanager
+def open_instagram_web_page(
+    session_path: Path = DEFAULT_WEB_SESSION_PATH,
+    headless: bool | None = None,
 ):
     try:
-        from instagrapi import Client
+        from playwright.sync_api import sync_playwright
     except ImportError as exc:
         raise RuntimeError(
-            "instagrapi is not installed. Run `pip install instagrapi` to upload directly with your Instagram ID/password."
+            "playwright is not installed. Run `pip install playwright && playwright install chromium`."
         ) from exc
 
-    cl = Client()
-    raw_session_id = (session_id or os.environ.get("IG_SESSION_ID", "")).strip()
-    if raw_session_id:
-        clean_sid = urllib.parse.unquote(raw_session_id)
-        cl.login_by_sessionid(clean_sid)
-        cl.dump_settings(str(session_path))
-        print(f"Logged in via sessionid and saved session to {session_path.name}")
-        return cl
+    if headless is None:
+        headless = bool(os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS"))
 
-    session_env = os.environ.get("IG_SESSION_JSON", "").strip()
-    if session_env:
-        settings = json.loads(session_env)
-        cl.set_settings(settings)
-        saved_sid = (
-            settings.get("authorization_data", {}).get("sessionid")
-            or settings.get("cookies", {}).get("sessionid")
+    session_env = os.environ.get("IG_WEB_SESSION_JSON", "").strip()
+    if session_env and not session_path.exists():
+        session_path.write_text(session_env, encoding="utf-8")
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(
+            headless=headless,
+            args=["--disable-blink-features=AutomationControlled", "--disable-notifications"],
         )
-        if saved_sid:
-            cl.init()
-            return cl
-        username = os.environ.get("IG_USERNAME", "").strip()
-        password = os.environ.get("IG_PASSWORD", "").strip()
-        if username and password:
-            cl.login(username, password)
-        return cl
+        ctx_kwargs: dict = {
+            "user_agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            ),
+            "viewport": {"width": 1280, "height": 900},
+        }
+        if session_path.exists():
+            ctx_kwargs["storage_state"] = str(session_path)
 
-    if session_path.exists():
-        settings = json.loads(session_path.read_text(encoding="utf-8"))
-        cl.set_settings(settings)
-        saved_sid = (
-            settings.get("authorization_data", {}).get("sessionid")
-            or settings.get("cookies", {}).get("sessionid")
+        context = browser.new_context(**ctx_kwargs)
+        page = context.new_page()
+        try:
+            page.goto("https://www.instagram.com/", wait_until="domcontentloaded", timeout=60000)
+            time.sleep(3)
+            _dismiss_ig_popups(page)
+
+            if not _is_ig_logged_in(page):
+                username = os.environ.get("IG_USERNAME", "").strip()
+                password = os.environ.get("IG_PASSWORD", "").strip()
+                if not (username and password):
+                    raise RuntimeError(
+                        "Instagram session expired or missing. Set IG_USERNAME and IG_PASSWORD."
+                    )
+
+                user_input = page.locator("input[name='username'], input[name='email']").first
+                pass_input = page.locator("input[name='password'], input[name='pass']").first
+                user_input.wait_for(state="visible", timeout=20000)
+                user_input.fill(username)
+                pass_input.fill(password)
+
+                submitted = _click_if_visible(
+                    page,
+                    [
+                        "button[type='submit']",
+                        "div[role='button']:has-text('Log in')",
+                        "button:has-text('Log in')",
+                    ],
+                    timeout_ms=5000,
+                )
+                if not submitted:
+                    pass_input.press("Enter")
+
+                print("Logging in to Instagram Web...", flush=True)
+                deadline = time.time() + (90 if not headless else 35)
+                while time.time() < deadline:
+                    _dismiss_ig_popups(page)
+                    if _is_ig_logged_in(page):
+                        break
+                    time.sleep(1.5)
+                else:
+                    raise RuntimeError(
+                        "Instagram login did not complete in time. If Instagram asked for OTP/challenge, "
+                        "complete it in the browser window or run locally without CI."
+                    )
+
+            _dismiss_ig_popups(page)
+            context.storage_state(path=str(session_path))
+            yield page, context
+            context.storage_state(path=str(session_path))
+        finally:
+            browser.close()
+
+
+def _upload_via_playwright(
+    video_path: Path,
+    caption: str,
+    session_path: Path = DEFAULT_WEB_SESSION_PATH,
+    headless: bool | None = None,
+) -> str:
+    with open_instagram_web_page(session_path=session_path, headless=headless) as (page, _ctx):
+        print(f"Uploading {video_path.name} to Instagram Reels via Web...", flush=True)
+        create_clicked = _click_if_visible(
+            page,
+            [
+                "svg[aria-label='New post']",
+                "svg[aria-label='Create']",
+                "a:has-text('Create')",
+                "span:text-is('Create')",
+            ],
+            timeout_ms=8000,
         )
-        if saved_sid:
-            cl.init()
-            return cl
-        username = os.environ.get("IG_USERNAME", "").strip()
-        password = os.environ.get("IG_PASSWORD", "").strip()
-        if username and password:
-            cl.login(username, password)
-        return cl
+        if not create_clicked:
+            raise RuntimeError("Could not find Instagram 'Create' button.")
+        time.sleep(1.5)
 
-    username = os.environ.get("IG_USERNAME", "").strip()
-    password = os.environ.get("IG_PASSWORD", "").strip()
-    if not (username and password):
-        raise RuntimeError(
-            "Set IG_SESSION_ID (recommended) or IG_USERNAME and IG_PASSWORD (or ig_session.json / IG_SESSION_JSON)."
-        )
+        # Newer Instagram sidebar opens a submenu ('Post', 'Live video', ...)
+        file_input = page.locator("input[type='file']")
+        if file_input.count() == 0:
+            _click_if_visible(
+                page,
+                [
+                    "a:has-text('Post')",
+                    "span:text-is('Post')",
+                    "div[role='menuitem']:has-text('Post')",
+                ],
+                timeout_ms=4000,
+            )
+            time.sleep(1.2)
 
-    verification_code = os.environ.get("IG_VERIFICATION_CODE", "").strip()
-    if verification_code:
-        cl.login(username, password, verification_code=verification_code)
-    else:
-        cl.login(username, password)
-    cl.dump_settings(str(session_path))
-    print(f"Saved Instagram session to {session_path.name}")
-    return cl
+        file_input = page.locator("input[type='file']").first
+        file_input.wait_for(state="attached", timeout=15000)
+        file_input.set_input_files(str(video_path.resolve()))
+        time.sleep(4)
 
+        # Dismiss "Video posts are now shared as reels" popup if shown
+        _click_if_visible(page, ["button:has-text('OK')", "div[role='button']:has-text('OK')"], timeout_ms=2500)
 
-def _extract_reel_thumbnail(video_path: Path, out_jpg: Path) -> Path | None:
-    ffmpeg_bin = shutil.which("ffmpeg")
-    if not ffmpeg_bin:
-        winget_dir = Path.home() / "AppData/Local/Microsoft/WinGet/Packages"
-        for base in [Path("C:/ffmpeg"), winget_dir, Path.home() / "Downloads"]:
-            if not base.exists():
-                continue
-            for exe in base.rglob("ffmpeg.exe"):
-                ffmpeg_bin = str(exe)
-                break
-            if ffmpeg_bin:
-                break
-    if not ffmpeg_bin:
-        return None
-    subprocess.run(
-        [ffmpeg_bin, "-y", "-ss", "0.5", "-i", str(video_path), "-frames:v", "1", "-q:v", "2", str(out_jpg)],
-        check=True,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    return out_jpg if out_jpg.exists() else None
+        # Keep 9:16 vertical aspect ratio ("Original") so Reels aren't cropped to 1:1 square
+        if _click_if_visible(page, ["svg[aria-label='Select crop']", "button[aria-label='Select crop']"], timeout_ms=2500):
+            time.sleep(0.8)
+            _click_if_visible(page, ["span:text-is('Original')", "button:has-text('Original')"], timeout_ms=2500)
+            time.sleep(0.8)
 
+        # Step 1: Crop -> Trim/Cover
+        next_selectors = [
+            "div[role='button']:has-text('Next')",
+            "button:has-text('Next')",
+        ]
+        if not _click_if_visible(page, next_selectors, timeout_ms=15000):
+            raise RuntimeError("Could not advance past Instagram crop step ('Next').")
+        time.sleep(2.5)
 
-def _upload_via_instagrapi(video_path: Path, caption: str, session_path: Path = DEFAULT_SESSION_PATH) -> str:
-    cl = _get_instagrapi_client(session_path)
-    print(f"Uploading {video_path.name} to Instagram Reels via instagrapi...", flush=True)
-    with tempfile.TemporaryDirectory() as tmp:
-        thumb = _extract_reel_thumbnail(video_path, Path(tmp) / "cover.jpg")
-        kwargs = {"thumbnail": thumb} if thumb else {}
-        media = cl.clip_upload(video_path, caption=caption, **kwargs)
-    cl.dump_settings(str(session_path))
-    code = getattr(media, "code", None) or getattr(media, "pk", "")
-    url = f"https://www.instagram.com/reel/{code}/" if getattr(media, "code", None) else str(code)
-    print(f"INSTAGRAM REEL PUBLISHED! {url}")
-    return str(getattr(media, "pk", code))
+        # Step 2: Trim/Cover -> Caption
+        _click_if_visible(page, next_selectors, timeout_ms=6000)
+        time.sleep(2.0)
+
+        # Step 3: Caption + Share
+        caption_box = page.locator(
+            "div[aria-label='Write a caption...'][contenteditable='true'], "
+            "textarea[aria-label='Write a caption...']"
+        ).first
+        caption_box.wait_for(state="visible", timeout=15000)
+        caption_box.click()
+        caption_box.fill(caption)
+        time.sleep(1.5)
+
+        if not _click_if_visible(
+            page,
+            [
+                "div[role='button']:has-text('Share')",
+                "button:has-text('Share')",
+            ],
+            timeout_ms=10000,
+        ):
+            raise RuntimeError("Could not click Instagram 'Share' button.")
+
+        print("Waiting for Instagram Reel upload confirmation...", flush=True)
+        confirm = page.locator(
+            "text=/Your reel has been shared|Your post has been shared|Reel shared/i"
+        ).first
+        confirm.wait_for(state="visible", timeout=120000)
+        print("INSTAGRAM REEL PUBLISHED via Web!")
+        _click_if_visible(page, ["svg[aria-label='Close']", "button[aria-label='Close']"], timeout_ms=2500)
+        return f"ig_web_{int(time.time())}"
 
 
 def upload_reel(
@@ -263,7 +392,8 @@ def upload_reel(
     title: str | None = None,
     video_url: str | None = None,
     episode_json: Path = ROOT / "godot_3d" / "assets" / "episode.json",
-    session_path: Path = DEFAULT_SESSION_PATH,
+    session_path: Path = DEFAULT_WEB_SESSION_PATH,
+    headless: bool | None = None,
 ) -> str:
     if not video_path.exists() and not video_url:
         raise FileNotFoundError(f"Video file not found: {video_path}")
@@ -272,12 +402,12 @@ def upload_reel(
 
     if has_graph_credentials():
         return _upload_via_graph_api(video_path, final_caption, video_url=video_url)
-    if has_instagrapi_credentials(session_path):
-        return _upload_via_instagrapi(video_path, final_caption, session_path=session_path)
+    if has_web_credentials(session_path):
+        return _upload_via_playwright(video_path, final_caption, session_path=session_path, headless=headless)
 
     raise RuntimeError(
-        "No Instagram credentials configured. Set either (IG_USER_ID + IG_ACCESS_TOKEN) "
-        "or (IG_USERNAME + IG_PASSWORD)."
+        "No Instagram credentials configured. Set IG_USERNAME and IG_PASSWORD "
+        "(or IG_USER_ID + IG_ACCESS_TOKEN)."
     )
 
 
@@ -286,7 +416,7 @@ def upload_reel_if_configured(
     caption: str | None = None,
     title: str | None = None,
     episode_json: Path = ROOT / "godot_3d" / "assets" / "episode.json",
-    session_path: Path = DEFAULT_SESSION_PATH,
+    session_path: Path = DEFAULT_WEB_SESSION_PATH,
 ) -> str | None:
     if not has_instagram_credentials(session_path):
         print("Instagram credentials not configured; skipping Instagram upload.")
@@ -310,14 +440,14 @@ def main() -> None:
     parser.add_argument("--title", default=None, help="Optional title used to build caption")
     parser.add_argument("--caption", default=None, help="Override full Instagram Reel caption")
     parser.add_argument("--video-url", default=None, help="Public HTTPS MP4 URL (for graph.instagram.com)")
-    parser.add_argument("--session-id", default=None, help="Instagram sessionid cookie from browser")
-    parser.add_argument("--login-only", action="store_true", help="Login and save ig_session.json only")
+    parser.add_argument("--headless", action="store_true", help="Run Chromium headless")
+    parser.add_argument("--login-only", action="store_true", help="Login and save ig_web_session.json only")
     args = parser.parse_args()
 
     try:
         if args.login_only:
-            _get_instagrapi_client(session_id=args.session_id)
-            print("Instagram login verified and session saved!")
+            with open_instagram_web_page(headless=True if args.headless else None):
+                print(f"Instagram Web login verified and saved to {DEFAULT_WEB_SESSION_PATH.name}!")
             return
 
         upload_reel(
@@ -325,6 +455,7 @@ def main() -> None:
             caption=args.caption,
             title=args.title,
             video_url=args.video_url,
+            headless=True if args.headless else None,
         )
     except Exception as exc:
         print(f"\nINSTAGRAM ERROR: {exc}", file=sys.stderr)

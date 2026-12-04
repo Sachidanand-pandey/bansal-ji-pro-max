@@ -13,7 +13,4 @@ frames/
 .env
 client_secret*.json
 token*.json
-ig_session*.json
 ig_web_session*.json
-ig_synced.json
-temp_yt/

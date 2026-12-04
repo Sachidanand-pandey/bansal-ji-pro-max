@@ -2,8 +2,10 @@ name: Daily 3D Short
 
 on:
   schedule:
-    # 07:43 AM IST (off-peak minute to avoid :00/:30 GitHub queue delays)
-    - cron: "13 2 * * *"
+    # Staggered off-peak morning IST slots (07:47, 08:11, 08:49 IST) so if GitHub drops one cron, backups catch it
+    - cron: "17 2 * * *"
+    - cron: "41 2 * * *"
+    - cron: "19 3 * * *"
   workflow_dispatch:
     inputs:
       privacy:
@@ -127,9 +129,13 @@ jobs:
           INPUT_TOPIC: ${{ inputs.topic || '' }}
           INPUT_SCRIPT: ${{ inputs.script || '' }}
           INPUT_SKIP_UPLOAD: ${{ inputs.skip_upload || false }}
+          EVENT_NAME: ${{ github.event_name }}
           HAS_CREDS: ${{ steps.yt-creds.outputs.has_creds }}
         run: |
           ARGS=(--force --privacy "$INPUT_PRIVACY")
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            ARGS+=(--skip-if-uploaded-today)
+          fi
           if [ -n "$INPUT_EPISODE" ]; then
             ARGS+=(--episode "$INPUT_EPISODE")
           fi
@@ -141,7 +147,7 @@ jobs:
           if [ "$INPUT_SKIP_UPLOAD" = "true" ] || [ "$HAS_CREDS" != "true" ]; then
             ARGS+=(--skip-upload)
           fi
-          xvfb-run -a -s "-screen 0 1280x1024x24" python run_daily.py "${ARGS[@]}"
+          xvfb-run -a -s "-screen 0 1280x1024x24" python -u run_daily.py "${ARGS[@]}"
 
       - name: Upload rendered Short artifact
         uses: actions/upload-artifact@v4

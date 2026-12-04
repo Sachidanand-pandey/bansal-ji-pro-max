@@ -7,7 +7,7 @@ import ssl
 import sys
 import time
 import webbrowser
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import google_auth_httplib2
@@ -93,6 +93,30 @@ def print_channel_info(youtube) -> None:
         print(f"Authenticated YouTube channel: {snippet.get('title')} ({items[0]['id']})")
     else:
         print("Authenticated, but no YouTube channel was returned for this Google account.")
+
+
+def has_video_uploaded_today(tz_offset_hours: float = 5.5) -> bool:
+    """Return True if the authenticated YouTube channel already uploaded a video today (IST)."""
+    try:
+        youtube = get_youtube_service()
+        ch = youtube.channels().list(part="contentDetails", mine=True).execute()
+        items = ch.get("items", [])
+        if not items:
+            return False
+        uploads_id = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+        pl = youtube.playlistItems().list(part="snippet", playlistId=uploads_id, maxResults=5).execute()
+        tz = timezone(timedelta(hours=tz_offset_hours))
+        today_local = datetime.now(tz).date()
+        for it in pl.get("items", []):
+            published_raw = it.get("snippet", {}).get("publishedAt", "")
+            if not published_raw:
+                continue
+            dt_utc = datetime.fromisoformat(published_raw.replace("Z", "+00:00"))
+            if dt_utc.astimezone(tz).date() == today_local:
+                return True
+    except Exception as exc:
+        print(f"  [Schedule Check] Could not check today's uploads ({exc}); continuing.")
+    return False
 
 
 def load_episode_metadata(episode_json: Path) -> dict:

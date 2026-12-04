@@ -5,7 +5,7 @@ from pathlib import Path
 
 from render_3d_short import render_short
 from scripts.episode_3d_generator import resolve_episode_or_topic
-from upload_youtube import upload_video
+from upload_youtube import has_video_uploaded_today, upload_video
 
 ROOT = Path(__file__).resolve().parent
 
@@ -22,12 +22,20 @@ def main() -> None:
         help="YouTube privacy status (default: private)",
     )
     parser.add_argument("--skip-upload", action="store_true", help="Only generate & render MP4")
+    parser.add_argument(
+        "--skip-if-uploaded-today",
+        action="store_true",
+        help="Exit cleanly if a video was already uploaded to YouTube today (used by backup cron slots)",
+    )
     parser.add_argument("--force", action="store_true", help="Re-render even if today's MP4 exists")
     args = parser.parse_args()
 
     episode_idx, topic = resolve_episode_or_topic(args.episode, args.topic)
     mp4_path = ROOT / "output" / f"episode_3d_{args.date}.mp4"
     try:
+        if args.skip_if_uploaded_today and not args.skip_upload and has_video_uploaded_today():
+            print("Today's Short is already uploaded on YouTube; skipping duplicate scheduled run.")
+            return
         if mp4_path.exists() and not args.force:
             print(f"Today's 3D MP4 already exists: {mp4_path}")
         else:

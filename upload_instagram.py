@@ -410,7 +410,7 @@ def _upload_via_playwright(
         confirm = page.locator(
             "text=/Your reel has been shared|Your post has been shared|Reel shared/i"
         ).first
-        confirm.wait_for(state="visible", timeout=120000)
+        confirm.wait_for(state="visible", timeout=240000)
         print("INSTAGRAM REEL PUBLISHED via Web!")
         _click_if_visible(page, ["svg[aria-label='Close']", "button[aria-label='Close']"], timeout_ms=2500)
         return f"ig_web_{int(time.time())}"

@@ -18,8 +18,9 @@ IG_EXTERNAL_URL = "https://youtube.com/@malikjipromax"
 def update_instagram_profile(
     logo_path: Path = ROOT / "branding" / "channel_logo.png",
     update_picture: bool = True,
+    session_id: str | None = None,
 ) -> None:
-    cl = _get_instagrapi_client()
+    cl = _get_instagrapi_client(session_id=session_id)
 
     if update_picture and logo_path.exists():
         print(f"Uploading profile picture: {logo_path.name}...", flush=True)
@@ -40,6 +41,7 @@ def update_instagram_profile(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Update @malikjipromax Instagram profile picture, bio, and YouTube link")
     parser.add_argument("--no-picture", action="store_true", help="Skip updating profile picture")
+    parser.add_argument("--session-id", default=None, help="Instagram sessionid cookie from browser")
     parser.add_argument(
         "--logo",
         default=str(ROOT / "branding" / "channel_logo.png"),
@@ -48,7 +50,11 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
-        update_instagram_profile(logo_path=Path(args.logo), update_picture=not args.no_picture)
+        update_instagram_profile(
+            logo_path=Path(args.logo),
+            update_picture=not args.no_picture,
+            session_id=args.session_id,
+        )
     except Exception as exc:
         print(f"\nINSTAGRAM SETUP ERROR: {exc}", file=sys.stderr)
         sys.exit(1)

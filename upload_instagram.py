@@ -43,7 +43,11 @@ def has_graph_credentials() -> bool:
 
 
 def has_instagrapi_credentials(session_path: Path = DEFAULT_SESSION_PATH) -> bool:
-    if os.environ.get("IG_SESSION_JSON", "").strip() or session_path.exists():
+    if (
+        os.environ.get("IG_SESSION_ID", "").strip()
+        or os.environ.get("IG_SESSION_JSON", "").strip()
+        or session_path.exists()
+    ):
         return True
     return bool(os.environ.get("IG_USERNAME", "").strip() and os.environ.get("IG_PASSWORD", "").strip())
 
@@ -146,7 +150,10 @@ def _upload_via_graph_api(
     return media_id
 
 
-def _get_instagrapi_client(session_path: Path = DEFAULT_SESSION_PATH):
+def _get_instagrapi_client(
+    session_path: Path = DEFAULT_SESSION_PATH,
+    session_id: str | None = None,
+):
     try:
         from instagrapi import Client
     except ImportError as exc:
@@ -155,9 +162,25 @@ def _get_instagrapi_client(session_path: Path = DEFAULT_SESSION_PATH):
         ) from exc
 
     cl = Client()
+    raw_session_id = (session_id or os.environ.get("IG_SESSION_ID", "")).strip()
+    if raw_session_id:
+        clean_sid = urllib.parse.unquote(raw_session_id)
+        cl.login_by_sessionid(clean_sid)
+        cl.dump_settings(str(session_path))
+        print(f"Logged in via sessionid and saved session to {session_path.name}")
+        return cl
+
     session_env = os.environ.get("IG_SESSION_JSON", "").strip()
     if session_env:
-        cl.set_settings(json.loads(session_env))
+        settings = json.loads(session_env)
+        cl.set_settings(settings)
+        saved_sid = (
+            settings.get("authorization_data", {}).get("sessionid")
+            or settings.get("cookies", {}).get("sessionid")
+        )
+        if saved_sid:
+            cl.init()
+            return cl
         username = os.environ.get("IG_USERNAME", "").strip()
         password = os.environ.get("IG_PASSWORD", "").strip()
         if username and password:
@@ -165,7 +188,15 @@ def _get_instagrapi_client(session_path: Path = DEFAULT_SESSION_PATH):
         return cl
 
     if session_path.exists():
-        cl.load_settings(str(session_path))
+        settings = json.loads(session_path.read_text(encoding="utf-8"))
+        cl.set_settings(settings)
+        saved_sid = (
+            settings.get("authorization_data", {}).get("sessionid")
+            or settings.get("cookies", {}).get("sessionid")
+        )
+        if saved_sid:
+            cl.init()
+            return cl
         username = os.environ.get("IG_USERNAME", "").strip()
         password = os.environ.get("IG_PASSWORD", "").strip()
         if username and password:
@@ -175,7 +206,9 @@ def _get_instagrapi_client(session_path: Path = DEFAULT_SESSION_PATH):
     username = os.environ.get("IG_USERNAME", "").strip()
     password = os.environ.get("IG_PASSWORD", "").strip()
     if not (username and password):
-        raise RuntimeError("Set IG_USERNAME and IG_PASSWORD (or ig_session.json / IG_SESSION_JSON).")
+        raise RuntimeError(
+            "Set IG_SESSION_ID (recommended) or IG_USERNAME and IG_PASSWORD (or ig_session.json / IG_SESSION_JSON)."
+        )
 
     verification_code = os.environ.get("IG_VERIFICATION_CODE", "").strip()
     if verification_code:
@@ -277,12 +310,13 @@ def main() -> None:
     parser.add_argument("--title", default=None, help="Optional title used to build caption")
     parser.add_argument("--caption", default=None, help="Override full Instagram Reel caption")
     parser.add_argument("--video-url", default=None, help="Public HTTPS MP4 URL (for graph.instagram.com)")
+    parser.add_argument("--session-id", default=None, help="Instagram sessionid cookie from browser")
     parser.add_argument("--login-only", action="store_true", help="Login and save ig_session.json only")
     args = parser.parse_args()
 
     try:
         if args.login_only:
-            _get_instagrapi_client()
+            _get_instagrapi_client(session_id=args.session_id)
             print("Instagram login verified and session saved!")
             return
 

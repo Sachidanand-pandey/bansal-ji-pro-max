@@ -129,6 +129,7 @@ jobs:
           IG_GRAPH_HOST: ${{ secrets.IG_GRAPH_HOST }}
           IG_USERNAME: ${{ secrets.IG_USERNAME }}
           IG_PASSWORD: ${{ secrets.IG_PASSWORD }}
+          IG_SESSION_ID: ${{ secrets.IG_SESSION_ID }}
           IG_SESSION_JSON: ${{ secrets.IG_SESSION_JSON }}
           INPUT_PRIVACY: ${{ inputs.privacy || 'public' }}
           INPUT_EPISODE: ${{ inputs.episode || '' }}

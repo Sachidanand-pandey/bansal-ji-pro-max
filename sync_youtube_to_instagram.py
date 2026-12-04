@@ -1,5 +1,6 @@
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 import time
@@ -11,6 +12,19 @@ from upload_youtube import get_youtube_service
 ROOT = Path(__file__).resolve().parent
 SYNC_STATE_PATH = ROOT / "ig_synced.json"
 TEMP_DIR = ROOT / "temp_yt"
+
+
+def _find_ffmpeg_dir() -> str | None:
+    found = shutil.which("ffmpeg")
+    if found:
+        return str(Path(found).parent)
+    winget_dir = Path.home() / "AppData/Local/Microsoft/WinGet/Packages"
+    for base in [Path("C:/ffmpeg"), winget_dir, Path.home() / "Downloads"]:
+        if not base.exists():
+            continue
+        for exe in base.rglob("ffmpeg.exe"):
+            return str(exe.parent)
+    return None
 
 
 def list_channel_videos(max_results: int = 50) -> list[dict]:
@@ -45,11 +59,23 @@ def list_channel_videos(max_results: int = 50) -> list[dict]:
                         "title": snip.get("title", ""),
                         "publishedAt": snip.get("publishedAt", ""),
                         "url": f"https://www.youtube.com/watch?v={vid}",
+                        "privacyStatus": "public",
                     }
                 )
         page_token = pl.get("nextPageToken")
         if not page_token:
             break
+
+    if videos:
+        for i in range(0, len(videos), 50):
+            chunk = videos[i : i + 50]
+            v_resp = yt.videos().list(part="status", id=",".join(v["id"] for v in chunk)).execute()
+            status_map = {
+                item["id"]: item.get("status", {}).get("privacyStatus", "public")
+                for item in v_resp.get("items", [])
+            }
+            for v in chunk:
+                v["privacyStatus"] = status_map.get(v["id"], "public")
 
     videos.reverse()
     return videos
@@ -67,7 +93,11 @@ def save_synced_ids(data: dict[str, dict], path: Path = SYNC_STATE_PATH) -> None
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def download_youtube_mp4(video_url: str, out_path: Path) -> Path:
+def download_youtube_mp4(
+    video_url: str,
+    out_path: Path,
+    cookies_from_browser: str | None = None,
+) -> Path:
     TEMP_DIR.mkdir(parents=True, exist_ok=True)
     if out_path.exists():
         out_path.unlink()
@@ -83,8 +113,14 @@ def download_youtube_mp4(video_url: str, out_path: Path) -> Path:
         "mp4",
         "-o",
         str(out_path),
-        video_url,
     ]
+    ffmpeg_dir = _find_ffmpeg_dir()
+    if ffmpeg_dir:
+        cmd.extend(["--ffmpeg-location", ffmpeg_dir])
+    if cookies_from_browser:
+        cmd.extend(["--cookies-from-browser", cookies_from_browser])
+    cmd.append(video_url)
+
     subprocess.run(cmd, check=True)
     if not out_path.exists():
         raise FileNotFoundError(f"yt-dlp did not create {out_path}")
@@ -96,6 +132,8 @@ def sync_all(
     limit: int | None = None,
     delay_seconds: int = 12,
     only_video_id: str | None = None,
+    include_private: bool = False,
+    cookies_from_browser: str | None = None,
 ) -> None:
     if not dry_run and not has_instagram_credentials():
         raise RuntimeError(
@@ -110,6 +148,9 @@ def sync_all(
     for v in videos:
         if only_video_id and v["id"] != only_video_id:
             continue
+        if v.get("privacyStatus") == "private" and not (include_private or cookies_from_browser or only_video_id):
+            print(f"Skipping private YouTube video {v['id']} ({v['title']}).")
+            continue
         if v["id"] in synced and not only_video_id:
             continue
         pending.append(v)
@@ -118,7 +159,7 @@ def sync_all(
         pending = pending[:limit]
 
     if not pending:
-        print("All YouTube videos are already synced to Instagram!")
+        print("All public YouTube videos are already synced to Instagram!")
         return
 
     print(f"Found {len(pending)} YouTube video(s) to sync to Instagram Reels:")
@@ -131,7 +172,11 @@ def sync_all(
 
         mp4_path = TEMP_DIR / f"{v['id']}.mp4"
         try:
-            download_youtube_mp4(v["url"], mp4_path)
+            download_youtube_mp4(
+                v["url"],
+                mp4_path,
+                cookies_from_browser=cookies_from_browser,
+            )
             ig_id = upload_reel(mp4_path, caption=caption, title=v["title"])
             synced[v["id"]] = {
                 "title": v["title"],
@@ -154,6 +199,12 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=None, help="Maximum number of videos to sync")
     parser.add_argument("--delay", type=int, default=12, help="Seconds to wait between uploads (default: 12)")
     parser.add_argument("--video-id", default=None, help="Sync one specific YouTube video ID")
+    parser.add_argument("--include-private", action="store_true", help="Include private YouTube videos")
+    parser.add_argument(
+        "--cookies-from-browser",
+        default=None,
+        help="Optional browser for yt-dlp cookies (e.g. chrome) if downloading private videos",
+    )
     args = parser.parse_args()
 
     try:
@@ -162,6 +213,8 @@ def main() -> None:
             limit=args.limit,
             delay_seconds=args.delay,
             only_video_id=args.video_id,
+            include_private=args.include_private,
+            cookies_from_browser=args.cookies_from_browser,
         )
     except Exception as exc:
         print(f"\nSYNC ERROR: {exc}", file=sys.stderr)

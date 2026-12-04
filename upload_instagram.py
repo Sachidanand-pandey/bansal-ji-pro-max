@@ -43,7 +43,14 @@ def build_reel_caption(
 
 
 def has_graph_api_credentials() -> bool:
-    return bool(os.environ.get("IG_USER_ID", "").strip() and os.environ.get("IG_ACCESS_TOKEN", "").strip())
+    token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
+    if not token:
+        return False
+    user_id = os.environ.get("IG_USER_ID", "").strip()
+    # graph.instagram.com tokens can resolve user_id from /me; graph.facebook.com requires IG_USER_ID.
+    if token.startswith("EAA") or os.environ.get("IG_GRAPH_HOST", "").strip() == "graph.facebook.com":
+        return bool(user_id)
+    return True
 
 
 def has_instagram_credentials(session_path: Path = DEFAULT_WEB_SESSION_PATH) -> bool:
@@ -57,12 +64,41 @@ def has_instagram_credentials(session_path: Path = DEFAULT_WEB_SESSION_PATH) -> 
 def _graph_config() -> tuple[str, str, str, str]:
     user_id = os.environ.get("IG_USER_ID", "").strip()
     token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
-    if not (user_id and token):
-        raise RuntimeError("Missing IG_USER_ID or IG_ACCESS_TOKEN.")
+    if not token:
+        raise RuntimeError("Missing IG_ACCESS_TOKEN.")
     default_host = "graph.facebook.com" if token.startswith("EAA") else "graph.instagram.com"
     host = os.environ.get("IG_GRAPH_HOST", "").strip() or default_host
     version = os.environ.get("IG_GRAPH_VERSION", "").strip() or DEFAULT_IG_GRAPH_VERSION
-    return f"https://{host}/{version}", version, user_id, token
+    base = f"https://{host}/{version}"
+    if host == "graph.instagram.com":
+        resolved = _resolve_ig_login_user_id(base, token, configured_user_id=user_id)
+        if resolved:
+            user_id = resolved
+    if not user_id:
+        raise RuntimeError("Missing IG_USER_ID for Instagram Graph API.")
+    return base, version, user_id, token
+
+
+def _resolve_ig_login_user_id(base: str, token: str, configured_user_id: str = "") -> str:
+    """Resolve the numeric professional account user_id for graph.instagram.com tokens."""
+    try:
+        query = urllib.parse.urlencode({"fields": "id,user_id,username", "access_token": token})
+        me = _http_json(f"{base}/me?{query}", method="GET", timeout=30)
+        resolved_id = str(me.get("user_id") or me.get("id") or "").strip()
+        if resolved_id:
+            username = str(me.get("username", "")).strip()
+            if configured_user_id and configured_user_id != resolved_id:
+                print(
+                    f"[Instagram] Using token account @{username or '?'} (user_id={resolved_id}) "
+                    "instead of mismatched IG_USER_ID.",
+                    flush=True,
+                )
+            elif username:
+                print(f"[Instagram] Verified Graph API account @{username} (user_id={resolved_id}).", flush=True)
+            return resolved_id
+    except Exception:
+        pass
+    return configured_user_id
 
 
 def _http_json(
@@ -101,6 +137,9 @@ def _http_json(
 def check_graph_credentials() -> dict:
     """Verify IG_USER_ID and IG_ACCESS_TOKEN against the official Instagram Graph API."""
     base, _version, user_id, token = _graph_config()
+    if "graph.instagram.com" in base:
+        query = urllib.parse.urlencode({"fields": "id,user_id,username", "access_token": token})
+        return _http_json(f"{base}/me?{query}", method="GET", timeout=30)
     query = urllib.parse.urlencode({"fields": "id,username", "access_token": token})
     return _http_json(f"{base}/{user_id}?{query}", method="GET", timeout=30)
 

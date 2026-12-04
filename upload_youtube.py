@@ -125,12 +125,31 @@ def load_episode_metadata(episode_json: Path) -> dict:
     return {}
 
 
+def _sanitize_youtube_tags(raw_tags: list[str] | None) -> list[str]:
+    """Deduplicate and enforce YouTube's 500-character combined tag limit."""
+    seen: set[str] = set()
+    clean: list[str] = []
+    total_chars = 0
+    for tag in raw_tags or []:
+        t = str(tag).strip()
+        key = t.lower()
+        if not t or key in seen:
+            continue
+        added = len(t) + (1 if clean else 0)
+        if total_chars + added > 460:
+            break
+        seen.add(key)
+        clean.append(t)
+        total_chars += added
+    return clean
+
+
 def upload_video(
     video_path: Path,
     title: str | None = None,
     description: str | None = None,
     tags: list[str] | None = None,
-    privacy: str = "private",
+    privacy: str = "public",
     episode_json: Path = ROOT / "godot_3d" / "assets" / "episode.json",
 ) -> str:
     if not video_path.exists():
@@ -138,11 +157,15 @@ def upload_video(
 
     meta = load_episode_metadata(episode_json)
     final_title = (title or meta.get("youtube_title") or f"Malik Ji Pro Max {date.today()} #Shorts")[:100]
+    if "#shorts" not in final_title.lower() and len(final_title) <= 92:
+        final_title = f"{final_title} #Shorts"
     final_desc = description or meta.get(
         "youtube_description",
         "Malik Ji Pro Max — Daily Hindi Office Brainrot 3D Shorts!\n#MalikJiProMax #Shorts",
     )
-    final_tags = tags or meta.get("youtube_tags", ["Malik Ji Pro Max", "Office Comedy", "Brainrot", "Shorts"])
+    final_tags = _sanitize_youtube_tags(
+        tags or meta.get("youtube_tags", ["Malik Ji Pro Max", "Office Comedy", "Brainrot", "Shorts"])
+    )
 
     youtube = get_youtube_service()
     body = {
@@ -157,6 +180,8 @@ def upload_video(
         "status": {
             "privacyStatus": privacy,
             "selfDeclaredMadeForKids": False,
+            "embeddable": True,
+            "publicStatsViewable": True,
         },
     }
 
@@ -211,8 +236,8 @@ def main() -> None:
     parser.add_argument(
         "--privacy",
         choices=["private", "unlisted", "public"],
-        default="private",
-        help="YouTube privacy status (default: private)",
+        default="public",
+        help="YouTube privacy status (default: public)",
     )
     parser.add_argument("--auth-only", action="store_true", help="Authenticate and verify channel only")
     parser.add_argument("--reauth", action="store_true", help="Clear saved token.json and re-select channel")

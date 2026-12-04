@@ -33,10 +33,24 @@ on:
         default: ""
         type: string
       skip_upload:
-        description: "Render video only without uploading to YouTube"
+        description: "Render video only without uploading to YouTube or Instagram"
         required: false
         default: false
         type: boolean
+      skip_youtube:
+        description: "Skip YouTube Shorts upload"
+        required: false
+        default: false
+        type: boolean
+      skip_instagram:
+        description: "Skip Instagram Reels upload"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: daily-3d-short
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -88,8 +102,10 @@ jobs:
         env:
           IG_USERNAME: ${{ secrets.IG_USERNAME }}
           IG_WEB_SESSION_JSON: ${{ secrets.IG_WEB_SESSION_JSON }}
+          INPUT_SKIP_UPLOAD: ${{ inputs.skip_upload || false }}
+          INPUT_SKIP_INSTAGRAM: ${{ inputs.skip_instagram || false }}
         run: |
-          if [ -n "$IG_USERNAME" ] || [ -n "$IG_WEB_SESSION_JSON" ]; then
+          if [ "$INPUT_SKIP_UPLOAD" != "true" ] && [ "$INPUT_SKIP_INSTAGRAM" != "true" ] && { [ -n "$IG_USERNAME" ] || [ -n "$IG_WEB_SESSION_JSON" ]; }; then
             python -m playwright install chromium --with-deps
           fi
 
@@ -141,6 +157,8 @@ jobs:
           INPUT_TOPIC: ${{ inputs.topic || '' }}
           INPUT_SCRIPT: ${{ inputs.script || '' }}
           INPUT_SKIP_UPLOAD: ${{ inputs.skip_upload || false }}
+          INPUT_SKIP_YOUTUBE: ${{ inputs.skip_youtube || false }}
+          INPUT_SKIP_INSTAGRAM: ${{ inputs.skip_instagram || false }}
           EVENT_NAME: ${{ github.event_name }}
           HAS_CREDS: ${{ steps.yt-creds.outputs.has_creds }}
         run: |
@@ -156,8 +174,15 @@ jobs:
           elif [ -n "$INPUT_TOPIC" ]; then
             ARGS+=(--topic "$INPUT_TOPIC")
           fi
-          if [ "$INPUT_SKIP_UPLOAD" = "true" ] || [ "$HAS_CREDS" != "true" ]; then
+          if [ "$INPUT_SKIP_UPLOAD" = "true" ]; then
             ARGS+=(--skip-upload)
+          else
+            if [ "$INPUT_SKIP_YOUTUBE" = "true" ] || [ "$HAS_CREDS" != "true" ]; then
+              ARGS+=(--skip-youtube)
+            fi
+            if [ "$INPUT_SKIP_INSTAGRAM" = "true" ]; then
+              ARGS+=(--skip-instagram)
+            fi
           fi
           xvfb-run -a -s "-screen 0 1280x1024x24" python -u run_daily.py "${ARGS[@]}"
 

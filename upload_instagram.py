@@ -22,15 +22,18 @@ def build_reel_caption(
     episode_json: Path = ROOT / "godot_3d" / "assets" / "episode.json",
 ) -> str:
     meta = load_episode_metadata(episode_json)
+    if not title and isinstance(meta.get("instagram_caption"), str) and meta["instagram_caption"].strip():
+        return meta["instagram_caption"].strip()[:2200]
+
     raw_title = (title or meta.get("youtube_title") or f"Malik Ji Pro Max {date.today()} 😂").strip()
-    clean_title = raw_title.replace("#Shorts", "").replace("#shorts", "").strip()
+    clean_title = raw_title.replace("#Shorts", "").replace("#shorts", "").strip(" |-")
     caption = (
         f"{clean_title}\n\n"
-        "🏢 Malik Ji Pro Max Pvt. Ltd. — roz naya Indian office comedy drama!\n"
-        "Cast: Malik Ji (Boss) | Mona (PA) | Chintu | Tanvi | Chacha Ji\n"
-        "Follow karo roz subah naye 3D Hindi Reels ke liye! 🔥\n\n"
-        "#MalikJiProMax #OfficeComedy #HindiReels #CorporateMemes "
-        "#DesiComedy #3DAnimation #IndianMemes #FunnyReels #ReelsIndia"
+        "Aapke office mein bhi aisa Malik Ji hai kya? Apne office bestie ko tag karo! 😂👇\n"
+        "Save & Share karo apne office group mein! 🔥\n\n"
+        "🏢 Malik Ji Pro Max Pvt. Ltd. — Roz subah 8 baje naya 3D Hindi office drama!\n"
+        "Cast: Malik Ji (Boss) | Mona (PA) | Chintu | Tanvi | Chacha Ji\n\n"
+        "#MalikJiProMax #HindiReels #OfficeComedy #CorporateMemes #DesiComedy #ReelsIndia"
     )
     return caption[:2200]
 
@@ -99,6 +102,7 @@ def _is_ig_logged_in(page) -> bool:
 def open_instagram_web_page(
     session_path: Path = DEFAULT_WEB_SESSION_PATH,
     headless: bool | None = None,
+    reauth: bool = False,
 ):
     try:
         from playwright.sync_api import sync_playwright
@@ -111,7 +115,9 @@ def open_instagram_web_page(
         headless = bool(os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS"))
 
     session_env = os.environ.get("IG_WEB_SESSION_JSON", "").strip()
-    if session_env and not session_path.exists():
+    if reauth and session_path.exists() and not session_env:
+        session_path.unlink()
+    if session_env:
         session_path.write_text(session_env, encoding="utf-8")
 
     with sync_playwright() as p:
@@ -136,34 +142,50 @@ def open_instagram_web_page(
             time.sleep(3)
             _dismiss_ig_popups(page)
 
+            current_url = page.url.lower()
+            if any(flag in current_url for flag in ("suspended", "disabled", "challenge", "checkpoint")):
+                raise RuntimeError(
+                    f"Instagram requires verification or blocked the session ({page.url}). "
+                    "Refresh IG_WEB_SESSION_JSON after verifying in a normal browser."
+                )
+
             if not _is_ig_logged_in(page):
                 username = os.environ.get("IG_USERNAME", "").strip()
                 password = os.environ.get("IG_PASSWORD", "").strip()
-                if not (username and password):
+                if username and password:
+                    user_input = page.locator("input[name='username'], input[name='email']").first
+                    pass_input = page.locator("input[name='password'], input[name='pass']").first
+                    user_input.wait_for(state="visible", timeout=20000)
+                    user_input.fill(username)
+                    pass_input.fill(password)
+
+                    submitted = _click_if_visible(
+                        page,
+                        [
+                            "button[type='submit']",
+                            "div[role='button']:has-text('Log in')",
+                            "button:has-text('Log in')",
+                        ],
+                        timeout_ms=5000,
+                    )
+                    if not submitted:
+                        pass_input.press("Enter")
+
+                    print("Logging in to Instagram Web...", flush=True)
+                    deadline = time.time() + (90 if not headless else 35)
+                elif not headless:
+                    print(
+                        "Please log in to your Instagram account in the opened browser window "
+                        "(waiting up to 180s)...",
+                        flush=True,
+                    )
+                    deadline = time.time() + 180
+                else:
                     raise RuntimeError(
-                        "Instagram session expired or missing. Set IG_USERNAME and IG_PASSWORD."
+                        "Instagram session expired or missing. Update IG_WEB_SESSION_JSON "
+                        "(or set IG_USERNAME and IG_PASSWORD)."
                     )
 
-                user_input = page.locator("input[name='username'], input[name='email']").first
-                pass_input = page.locator("input[name='password'], input[name='pass']").first
-                user_input.wait_for(state="visible", timeout=20000)
-                user_input.fill(username)
-                pass_input.fill(password)
-
-                submitted = _click_if_visible(
-                    page,
-                    [
-                        "button[type='submit']",
-                        "div[role='button']:has-text('Log in')",
-                        "button:has-text('Log in')",
-                    ],
-                    timeout_ms=5000,
-                )
-                if not submitted:
-                    pass_input.press("Enter")
-
-                print("Logging in to Instagram Web...", flush=True)
-                deadline = time.time() + (90 if not headless else 35)
                 while time.time() < deadline:
                     _dismiss_ig_popups(page)
                     if _is_ig_logged_in(page):
@@ -349,12 +371,23 @@ def main() -> None:
     parser.add_argument("--caption", default=None, help="Override full Instagram Reel caption")
     parser.add_argument("--headless", action="store_true", help="Run Chromium headless")
     parser.add_argument("--login-only", action="store_true", help="Login and save ig_web_session.json only")
+    parser.add_argument(
+        "--reauth",
+        action="store_true",
+        help="Clear existing ig_web_session.json and log into a new Instagram account",
+    )
     args = parser.parse_args()
 
     try:
         if args.login_only:
-            with open_instagram_web_page(headless=True if args.headless else None):
-                print(f"Instagram Web login verified and saved to {DEFAULT_WEB_SESSION_PATH.name}!")
+            with open_instagram_web_page(
+                headless=True if args.headless else None,
+                reauth=args.reauth,
+            ):
+                print(
+                    f"Instagram Web login verified and saved to {DEFAULT_WEB_SESSION_PATH.name}! "
+                    "Copy its contents into the IG_WEB_SESSION_JSON GitHub secret if using Actions."
+                )
             return
 
         upload_reel(

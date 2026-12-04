@@ -114,7 +114,7 @@ def render_short(
     if not raw_avi.exists():
         raise RuntimeError(f"Godot did not produce movie file: {raw_avi}")
 
-    print(f"[3/3] Encoding 1080x1920 YouTube Shorts MP4 -> {final_mp4.name}...")
+    print(f"[3/3] Encoding 1080x1920 Shorts/Reels MP4 -> {final_mp4.name}...")
     ffmpeg_cmd = [
         ffmpeg_exe,
         "-y",
@@ -127,9 +127,15 @@ def render_short(
         "-preset",
         "medium",
         "-crf",
-        "23",
+        "20",
+        "-profile:v",
+        "high",
+        "-level",
+        "4.2",
         "-pix_fmt",
         "yuv420p",
+        "-g",
+        str(fps * 2),
         "-r",
         str(fps),
         "-c:a",
@@ -137,7 +143,7 @@ def render_short(
         "-b:a",
         "192k",
         "-af",
-        "volume=1.3",
+        "loudnorm=I=-14:TP=-1.5:LRA=11",
         "-movflags",
         "+faststart",
         str(final_mp4),

@@ -336,10 +336,10 @@ func _build_shorts_hud() -> void:
 	black_card_lbl.modulate = Color(1.0, 0.90, 0.35)
 	black_card.add_child(black_card_lbl)
 
-	# Top Shorts Header Pills
+	# Top Shorts Header Pills (kept inside Shorts/Reels top safe zone)
 	var top_box := VBoxContainer.new()
 	top_box.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top_box.offset_top = 34
+	top_box.offset_top = 54
 	top_box.offset_left = 20
 	top_box.offset_right = -20
 	top_box.add_theme_constant_override("separation", 6)
@@ -378,13 +378,13 @@ func _build_shorts_hud() -> void:
 	stamp_lbl.modulate = Color(0.75, 0.10, 0.10)
 	stamp_panel.add_child(stamp_lbl)
 
-	# Bottom Karaoke Subtitle Area
+	# Bottom Karaoke Subtitle Area (kept clear of Shorts/Reels bottom & right UI overlays)
 	var sub_box := VBoxContainer.new()
 	sub_box.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	sub_box.offset_top = -230
-	sub_box.offset_bottom = -42
-	sub_box.offset_left = 26
-	sub_box.offset_right = -26
+	sub_box.offset_top = -305
+	sub_box.offset_bottom = -125
+	sub_box.offset_left = 24
+	sub_box.offset_right = -78
 	sub_box.add_theme_constant_override("separation", 8)
 	sub_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(sub_box)
@@ -434,6 +434,7 @@ func _build_shorts_hud() -> void:
 	status_lbl.add_theme_font_size_override("font_size", 12)
 	status_lbl.modulate = Color(0.95, 0.95, 0.98, 0.72)
 	status_lbl.text = "Space: Pause/Play | Left/Right: Shot | R: Replay | F: Free Camera"
+	status_lbl.visible = not auto_quit
 	layer.add_child(status_lbl)
 
 
@@ -488,7 +489,7 @@ func _start_shot(idx: int) -> void:
 		audio_player.play()
 		var len_sec := mp3.get_length()
 		if len_sec > 0.4:
-			shot_duration = maxf(len_sec + 0.25, 1.8)
+			shot_duration = maxf(len_sec + 0.12, 1.5)
 
 	# Optional synthesized meme SFX in res://assets/audio/sfx_01.wav ...
 	sfx_player.stop()

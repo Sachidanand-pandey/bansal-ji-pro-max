@@ -1503,7 +1503,7 @@ def _resolve_shot(raw_shot: dict, index: int) -> dict:
     text = str(raw_shot.get("text", "")).strip() or "..."
     voice_text = str(raw_shot.get("voice_text", text)).strip() or text
     words = len(text.split())
-    fallback_duration = max(2.2, min(4.8, 1.2 + words * 0.23))
+    fallback_duration = max(1.8, min(4.2, 0.95 + words * 0.21))
 
     raw_expr = raw_shot.get("expr", {})
     clean_expr = {}
@@ -1698,9 +1698,10 @@ def _try_generate_ai_episode(
         f"{json.dumps(REFERENCE_EXAMPLE, ensure_ascii=False)}\n\n"
         f"{topic_line}\n"
         f"{recent_block}"
-        "Return ONLY valid JSON with keys: title (max 34 chars), youtube_title (with #Shorts, max 95 chars), "
-        "and shots (list of 8-10 shots including Mona as Boss's PA, each <= 18 words, punchy Hindi/Hinglish brainrot comedy, "
-        "ending with a narrator cliffhanger shot)."
+        "Return ONLY valid JSON with keys: title (max 34 chars), youtube_title (curiosity hook with #Shorts, max 95 chars), "
+        "and shots (list of 8-10 snappy shots including Mona as Boss's PA, each <= 15 words, "
+        "opening Shot 1 with an instant 2-second scroll-stopping hook, punchy Hindi/Hinglish brainrot comedy, "
+        "and ending with a loopable or comment-sparking narrator cliffhanger)."
     )
 
     try:
@@ -2076,6 +2077,164 @@ def resolve_episode_or_topic(
     return None, (clean_topic or text)
 
 
+_TOPIC_DISCOVERY_RULES: list[tuple[tuple[str, ...], list[str], list[str], str]] = [
+    (
+        ("salary", "appraisal", "aura", "tax", "fine", "₹", "rupaye", "paisa", "bonus", "loan", "upi"),
+        ["Salary Memes", "Appraisal Comedy", "Indian Boss Memes", "Office Salary Joke"],
+        ["#SalaryMemes", "#CorporateIndia"],
+        "Aapki company mein appraisal kaisa hota hai? Comment mein batao! 👇",
+    ),
+    (
+        ("ai", "chatgpt", "robot", "clone", "404", "system", "code", "server", "python", "deploy"),
+        ["AI Office Comedy", "Tech Memes India", "Developer Memes Hindi", "Corporate Tech Jokes"],
+        ["#TechMemes", "#AIComedy"],
+        "Kya AI sach mein boss ko replace kar sakta hai? YES ya NO comment karo! 🤖👇",
+    ),
+    (
+        ("chai", "samosa", "coffee", "canteen", "tiffin", "biscuit", "cake", "birthday", "sharbat"),
+        ["Office Chai Memes", "Chai Samosa Comedy", "Indian Office Break", "Desi Foodie Memes"],
+        ["#ChaiLover", "#OfficeLife"],
+        "Chai break pe sabse pehle kaun bhaagta hai? Use tag karo! ☕👇",
+    ),
+    (
+        ("resign", "notice", "leave", "wfh", "holiday", "sunday", "outing", "retreat", "weekend"),
+        ["Resignation Memes", "WFH Comedy Hindi", "Notice Period Memes", "Toxic Boss Comedy"],
+        ["#WFHMemes", "#CorporateLife"],
+        "Notice period ya Sunday kaam — sabse bura kya lagta hai? Comment mein likho! 👇",
+    ),
+    (
+        ("wifi", "wi-fi", "ac", "bijli", "printer", "keyboard", "typing", "biometric", "meeting", "linkedin"),
+        ["Office Struggles India", "Desi Corporate Memes", "Boss vs Employee", "Funny Office Rules"],
+        ["#OfficeStruggles", "#WorkHumor"],
+        "Ismein se kaunsa rule aapke office mein sach mein hai? 👇😂",
+    ),
+]
+
+
+def _count_keyword_hits(text: str, keywords: tuple[str, ...]) -> int:
+    hits = 0
+    for kw in keywords:
+        if kw.isascii() and kw.replace("-", "").isalnum():
+            if re.search(rf"\b{re.escape(kw)}\b", text):
+                hits += 1
+        elif kw in text:
+            hits += 1
+    return hits
+
+
+def _build_discovery_metadata(
+    ep_title: str,
+    yt_title: str,
+    shots: list[dict],
+    topic: str | None = None,
+) -> dict:
+    """Build episode-specific SEO titles, tags, descriptions, and Reels captions."""
+    if "#shorts" not in yt_title.lower():
+        base_yt = yt_title.strip()[:92]
+        yt_title = f"{base_yt} #Shorts"
+    yt_title = yt_title[:100].strip()
+
+    clean_reel_title = re.sub(r"#shorts\b", "", yt_title, flags=re.IGNORECASE).strip(" |-")
+    if not clean_reel_title:
+        clean_reel_title = ep_title
+
+    title_blob = " ".join([ep_title, yt_title, topic or ""]).lower()
+    dialogue_blob = " ".join(str(s.get("text", "")) for s in shots).lower()
+
+    scored_rules: list[tuple[int, list[str], list[str], str]] = []
+    for keywords, tags_list, hashtags_list, rule_cta in _TOPIC_DISCOVERY_RULES:
+        score = _count_keyword_hits(title_blob, keywords) * 5 + _count_keyword_hits(dialogue_blob, keywords)
+        if score > 0:
+            scored_rules.append((score, tags_list, hashtags_list, rule_cta))
+    scored_rules.sort(key=lambda item: item[0], reverse=True)
+
+    extra_tags: list[str] = []
+    extra_hashtags: list[str] = []
+    cta_line = "Aapke office mein bhi aisa Malik Ji hai kya? Apne office bestie ko tag karo! 😂👇"
+    if scored_rules:
+        cta_line = scored_rules[0][3]
+        for _score, tags_list, hashtags_list, _rule_cta in scored_rules[:2]:
+            extra_tags.extend(tags_list)
+            extra_hashtags.extend(hashtags_list)
+
+    speakers = {str(s.get("speaker", "")) for s in shots}
+    speaker_tags = {
+        "malik": "Malik Ji",
+        "mona": "Mona PA",
+        "chintu": "Chintu",
+        "tanvi": "Tanvi",
+        "chacha": "Chacha Ji",
+    }
+
+    base_tags = [
+        "Malik Ji Pro Max",
+        "Hindi Office Comedy",
+        "Indian Corporate Memes",
+        "Hindi 3D Animation",
+        "Boss vs Employee Comedy",
+        "Hindi Brainrot",
+        "Desi Office Jokes",
+        "Hindi Comedy Shorts",
+        "Funny Hindi Shorts",
+        "Shorts",
+    ]
+    for sp_id, sp_tag in speaker_tags.items():
+        if sp_id in speakers:
+            base_tags.append(sp_tag)
+
+    seen_tags: set[str] = set()
+    final_tags: list[str] = []
+    total_chars = 0
+    for tag in [*extra_tags, *base_tags]:
+        norm = tag.strip()
+        key = norm.lower()
+        if not norm or key in seen_tags:
+            continue
+        # Stay safely below YouTube's 500-character combined tags cap
+        added_len = len(norm) + (1 if final_tags else 0)
+        if total_chars + added_len > 450:
+            break
+        seen_tags.add(key)
+        final_tags.append(norm)
+        total_chars += added_len
+
+    yt_hashtags = ["#Shorts", "#MalikJiProMax", "#OfficeComedy", "#HindiShorts"]
+    for h in extra_hashtags:
+        if h not in yt_hashtags and len(yt_hashtags) < 5:
+            yt_hashtags.append(h)
+
+    youtube_description = (
+        f"{yt_title}\n\n"
+        f"{cta_line}\n"
+        "🏢 Malik Ji Pro Max Pvt. Ltd. — Har roz subah 8 baje naya 3D Hindi office comedy & corporate brainrot Short!\n"
+        "Cast: Malik Ji (Boss) | Mona (PA) | Chintu | Tanvi | Chacha Ji\n"
+        "👉 Roz naye funny episodes ke liye Subscribe aur Like zaroor karein!\n\n"
+        f"Keywords: {', '.join(final_tags[:8])}\n"
+        f"{' '.join(yt_hashtags)}"
+    )
+
+    ig_hashtags = ["#MalikJiProMax", "#HindiReels", "#OfficeComedy", "#CorporateMemes", "#DesiComedy", "#ReelsIndia"]
+    for h in extra_hashtags:
+        if h not in ig_hashtags and len(ig_hashtags) < 8:
+            ig_hashtags.append(h)
+
+    instagram_caption = (
+        f"{clean_reel_title}\n\n"
+        f"{cta_line}\n"
+        "Save & Share karo apne office group mein! 🔥\n\n"
+        "🏢 Malik Ji Pro Max Pvt. Ltd. — Roz subah 8 baje naya 3D Hindi office drama!\n"
+        "Cast: Malik Ji (Boss) | Mona (PA) | Chintu | Tanvi | Chacha Ji\n\n"
+        f"{' '.join(ig_hashtags)}"
+    )[:2200]
+
+    return {
+        "youtube_title": yt_title,
+        "youtube_description": youtube_description,
+        "youtube_tags": final_tags,
+        "instagram_caption": instagram_caption,
+    }
+
+
 def build_3d_episode(
     day_string: str | None = None,
     episode_idx: int | None = None,
@@ -2108,35 +2267,16 @@ def build_3d_episode(
     shots = [_resolve_shot(s, i) for i, s in enumerate(template["shots"], start=1)]
     yt_title = str(template.get("youtube_title") or f"Malik Ji Pro Max {day_string} #Shorts")[:100]
     ep_title = str(template.get("title") or "MALIK JI BRAINROT 💀")[:42]
+    meta = _build_discovery_metadata(ep_title=ep_title, yt_title=yt_title, shots=shots, topic=topic)
 
     return {
         "series": "MALIK JI PRO MAX",
         "date": day_string,
         "title": ep_title,
-        "youtube_title": yt_title,
-        "youtube_description": (
-            f"{yt_title}\n\n"
-            "🏢 Malik Ji Pro Max Pvt. Ltd. mein har roz naya office drama!\n"
-            "Cast: Malik Ji (Boss) | Mona (PA) | Chintu | Tanvi | Chacha Ji\n"
-            "🔔 Roz subah 8 baje naya 3D Hindi Comedy Short — Subscribe zaroor karein!\n"
-            "💬 Comment mein batayein aapko kaunsa character sabse funny laga!\n\n"
-            "#MalikJiProMax #OfficeComedy #HindiShorts #CorporateMemes #DesiComedy #3DAnimation #Shorts"
-        ),
-        "youtube_tags": [
-            "Malik Ji Pro Max",
-            "Malik Ji",
-            "Mona PA",
-            "Chintu",
-            "Chacha Ji",
-            "Hindi Office Comedy",
-            "Indian Corporate Memes",
-            "Hindi 3D Animation",
-            "Hindi Brainrot",
-            "Desi Office Jokes",
-            "Hindi Shorts",
-            "Funny Shorts",
-            "Shorts",
-        ],
+        "youtube_title": meta["youtube_title"],
+        "youtube_description": meta["youtube_description"],
+        "youtube_tags": meta["youtube_tags"],
+        "instagram_caption": meta["instagram_caption"],
         "shots": shots,
     }
 

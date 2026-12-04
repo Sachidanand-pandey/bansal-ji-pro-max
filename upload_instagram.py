@@ -335,18 +335,44 @@ def _upload_via_playwright(
         time.sleep(4)
 
         # Dismiss "Video posts are now shared as reels" popup if shown
-        _click_if_visible(page, ["button:has-text('OK')", "div[role='button']:has-text('OK')"], timeout_ms=2500)
+        _click_if_visible(
+            page,
+            [
+                "div[role='dialog'] button:text-is('OK')",
+                "button:text-is('OK')",
+                "div[role='button']:text-is('OK')",
+            ],
+            timeout_ms=2500,
+        )
 
         # Keep 9:16 vertical aspect ratio ("Original") so Reels aren't cropped to 1:1 square
-        if _click_if_visible(page, ["svg[aria-label='Select crop']", "button[aria-label='Select crop']"], timeout_ms=2500):
+        if _click_if_visible(
+            page,
+            [
+                "div[role='dialog'] svg[aria-label='Select crop']",
+                "div[role='dialog'] button[aria-label='Select crop']",
+                "svg[aria-label='Select crop']",
+            ],
+            timeout_ms=2500,
+        ):
             time.sleep(0.8)
-            _click_if_visible(page, ["span:text-is('Original')", "button:has-text('Original')"], timeout_ms=2500)
+            _click_if_visible(
+                page,
+                [
+                    "div[role='dialog'] span:text-is('Original')",
+                    "span:text-is('Original')",
+                    "button:text-is('Original')",
+                ],
+                timeout_ms=2500,
+            )
             time.sleep(0.8)
 
         # Step 1: Crop -> Trim/Cover
         next_selectors = [
-            "div[role='button']:has-text('Next')",
-            "button:has-text('Next')",
+            "div[role='dialog'] div[role='button']:text-is('Next')",
+            "div[role='dialog'] button:text-is('Next')",
+            "div[role='button']:text-is('Next')",
+            "button:text-is('Next')",
         ]
         if not _click_if_visible(page, next_selectors, timeout_ms=15000):
             raise RuntimeError("Could not advance past Instagram crop step ('Next').")
@@ -358,8 +384,10 @@ def _upload_via_playwright(
 
         # Step 3: Caption + Share
         caption_box = page.locator(
+            "div[role='dialog'] div[role='textbox'][aria-label*='caption' i], "
+            "div[aria-label='Add a caption...'][contenteditable='true'], "
             "div[aria-label='Write a caption...'][contenteditable='true'], "
-            "textarea[aria-label='Write a caption...']"
+            "textarea[aria-label*='caption' i]"
         ).first
         caption_box.wait_for(state="visible", timeout=15000)
         caption_box.click()
@@ -369,8 +397,10 @@ def _upload_via_playwright(
         if not _click_if_visible(
             page,
             [
-                "div[role='button']:has-text('Share')",
-                "button:has-text('Share')",
+                "div[role='dialog'] div[role='button']:text-is('Share')",
+                "div[role='dialog'] button:text-is('Share')",
+                "div[role='button']:text-is('Share')",
+                "button:text-is('Share')",
             ],
             timeout_ms=10000,
         ):

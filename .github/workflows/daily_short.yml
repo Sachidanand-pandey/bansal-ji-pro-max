@@ -53,7 +53,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   generate-and-upload:
@@ -98,14 +98,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Install Playwright Chromium for Instagram (when configured)
+      - name: Install Playwright Chromium for legacy Instagram Web (only when Graph API is not set)
         env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USERNAME: ${{ secrets.IG_USERNAME }}
           IG_WEB_SESSION_JSON: ${{ secrets.IG_WEB_SESSION_JSON }}
           INPUT_SKIP_UPLOAD: ${{ inputs.skip_upload || false }}
           INPUT_SKIP_INSTAGRAM: ${{ inputs.skip_instagram || false }}
         run: |
-          if [ "$INPUT_SKIP_UPLOAD" != "true" ] && [ "$INPUT_SKIP_INSTAGRAM" != "true" ] && { [ -n "$IG_USERNAME" ] || [ -n "$IG_WEB_SESSION_JSON" ]; }; then
+          if [ "$INPUT_SKIP_UPLOAD" != "true" ] && [ "$INPUT_SKIP_INSTAGRAM" != "true" ] && { [ -z "$IG_USER_ID" ] || [ -z "$IG_ACCESS_TOKEN" ]; } && { [ -n "$IG_USERNAME" ] || [ -n "$IG_WEB_SESSION_JSON" ]; }; then
             python -m playwright install chromium --with-deps
           fi
 
@@ -149,6 +151,12 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_HOST: ${{ secrets.IG_GRAPH_HOST }}
+          IG_GRAPH_VERSION: ${{ secrets.IG_GRAPH_VERSION }}
+          IG_VIDEO_URL: ${{ secrets.IG_VIDEO_URL }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IG_USERNAME: ${{ secrets.IG_USERNAME }}
           IG_PASSWORD: ${{ secrets.IG_PASSWORD }}
           IG_WEB_SESSION_JSON: ${{ secrets.IG_WEB_SESSION_JSON }}

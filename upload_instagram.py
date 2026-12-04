@@ -3,12 +3,16 @@ import json
 import os
 import sys
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_WEB_SESSION_PATH = ROOT / "ig_web_session.json"
+DEFAULT_IG_GRAPH_VERSION = "v26.0"
 
 
 def load_episode_metadata(episode_json: Path) -> dict:
@@ -38,10 +42,287 @@ def build_reel_caption(
     return caption[:2200]
 
 
+def has_graph_api_credentials() -> bool:
+    return bool(os.environ.get("IG_USER_ID", "").strip() and os.environ.get("IG_ACCESS_TOKEN", "").strip())
+
+
 def has_instagram_credentials(session_path: Path = DEFAULT_WEB_SESSION_PATH) -> bool:
+    if has_graph_api_credentials():
+        return True
     if os.environ.get("IG_WEB_SESSION_JSON", "").strip() or session_path.exists():
         return True
     return bool(os.environ.get("IG_USERNAME", "").strip() and os.environ.get("IG_PASSWORD", "").strip())
+
+
+def _graph_config() -> tuple[str, str, str, str]:
+    user_id = os.environ.get("IG_USER_ID", "").strip()
+    token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
+    if not (user_id and token):
+        raise RuntimeError("Missing IG_USER_ID or IG_ACCESS_TOKEN.")
+    default_host = "graph.facebook.com" if token.startswith("EAA") else "graph.instagram.com"
+    host = os.environ.get("IG_GRAPH_HOST", "").strip() or default_host
+    version = os.environ.get("IG_GRAPH_VERSION", "").strip() or DEFAULT_IG_GRAPH_VERSION
+    return f"https://{host}/{version}", version, user_id, token
+
+
+def _http_json(
+    url: str,
+    method: str = "GET",
+    form_data: dict[str, str] | None = None,
+    raw_bytes: bytes | None = None,
+    headers: dict[str, str] | None = None,
+    timeout: int = 120,
+) -> dict:
+    req_headers = dict(headers or {})
+    body: bytes | None = None
+    if form_data is not None:
+        body = urllib.parse.urlencode(form_data).encode("utf-8")
+        req_headers.setdefault("Content-Type", "application/x-www-form-urlencoded")
+    elif raw_bytes is not None:
+        body = raw_bytes
+        req_headers.setdefault("Content-Type", "application/octet-stream")
+
+    req = urllib.request.Request(url, data=body, headers=req_headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Instagram Graph API HTTP {exc.code} on {url.split('?')[0]}: {err_body}") from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(f"Instagram Graph API request failed on {url.split('?')[0]}: {exc}") from exc
+
+    try:
+        return json.loads(raw) if raw.strip() else {}
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"Invalid JSON from Instagram Graph API: {raw[:300]}") from exc
+
+
+def check_graph_credentials() -> dict:
+    """Verify IG_USER_ID and IG_ACCESS_TOKEN against the official Instagram Graph API."""
+    base, _version, user_id, token = _graph_config()
+    query = urllib.parse.urlencode({"fields": "id,username", "access_token": token})
+    return _http_json(f"{base}/{user_id}?{query}", method="GET", timeout=30)
+
+
+def refresh_graph_token() -> dict:
+    """Refresh a long-lived Instagram Graph API token (valid 60 days)."""
+    token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
+    if not token:
+        raise RuntimeError("Missing IG_ACCESS_TOKEN.")
+    query = urllib.parse.urlencode({"grant_type": "ig_refresh_token", "access_token": token})
+    return _http_json(f"https://graph.instagram.com/refresh_access_token?{query}", method="GET", timeout=30)
+
+
+@contextmanager
+def _github_temp_release_video(video_path: Path):
+    """Upload MP4 to a temporary public GitHub Release asset so graph.instagram.com can fetch video_url."""
+    gh_token = os.environ.get("GITHUB_TOKEN", "").strip()
+    gh_repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if not (gh_token and gh_repo):
+        yield None
+        return
+
+    gh_headers = {
+        "Authorization": f"Bearer {gh_token}",
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "malik-ji-pro-max",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    try:
+        repo_info = _http_json(
+            f"https://api.github.com/repos/{gh_repo}",
+            method="GET",
+            headers=gh_headers,
+            timeout=30,
+        )
+        if repo_info.get("private", True):
+            yield None
+            return
+    except Exception:
+        yield None
+        return
+
+    tag = f"ig-tmp-{int(time.time())}"
+    release_id = ""
+    try:
+        rel_req_headers = {**gh_headers, "Content-Type": "application/json"}
+        rel = _http_json(
+            f"https://api.github.com/repos/{gh_repo}/releases",
+            method="POST",
+            raw_bytes=json.dumps({"tag_name": tag, "name": tag, "prerelease": True}).encode("utf-8"),
+            headers=rel_req_headers,
+            timeout=30,
+        )
+        release_id = str(rel.get("id", "")).strip()
+        upload_url = str(rel.get("upload_url", "")).split("{", 1)[0]
+        if not (release_id and upload_url):
+            yield None
+            return
+
+        asset_name = urllib.parse.quote(video_path.name)
+        asset = _http_json(
+            f"{upload_url}?name={asset_name}",
+            method="POST",
+            raw_bytes=video_path.read_bytes(),
+            headers={**gh_headers, "Content-Type": "video/mp4"},
+            timeout=300,
+        )
+        yield str(asset.get("browser_download_url", "")).strip() or None
+    finally:
+        if release_id:
+            try:
+                _http_json(
+                    f"https://api.github.com/repos/{gh_repo}/releases/{release_id}",
+                    method="DELETE",
+                    headers=gh_headers,
+                    timeout=30,
+                )
+            except Exception:
+                pass
+        try:
+            _http_json(
+                f"https://api.github.com/repos/{gh_repo}/git/refs/tags/{urllib.parse.quote(tag)}",
+                method="DELETE",
+                headers=gh_headers,
+                timeout=30,
+            )
+        except Exception:
+            pass
+
+
+def _upload_via_graph_api(
+    video_path: Path,
+    caption: str,
+    video_url: str | None = None,
+) -> str:
+    """Publish a Reel via the official Instagram Graph API (video_url or resumable binary upload)."""
+    base, version, user_id, token = _graph_config()
+    public_url = (video_url or os.environ.get("IG_VIDEO_URL", "")).strip()
+    is_ig_login_host = base.startswith("https://graph.instagram.com/")
+
+    if not public_url and is_ig_login_host:
+        with _github_temp_release_video(video_path) as temp_url:
+            if temp_url:
+                return _publish_graph_container_from_url(
+                    base=base,
+                    user_id=user_id,
+                    token=token,
+                    public_url=temp_url,
+                    caption=caption,
+                )
+
+    if public_url:
+        return _publish_graph_container_from_url(
+            base=base,
+            user_id=user_id,
+            token=token,
+            public_url=public_url,
+            caption=caption,
+        )
+
+    print(f"Initializing Instagram Graph API resumable Reel upload ({base})...", flush=True)
+    try:
+        container = _http_json(
+            f"{base}/{user_id}/media",
+            method="POST",
+            form_data={
+                "media_type": "REELS",
+                "upload_type": "resumable",
+                "caption": caption,
+                "share_to_feed": "true",
+                "access_token": token,
+            },
+        )
+    except RuntimeError as exc:
+        raise RuntimeError(
+            f"{exc}\nNote: graph.instagram.com (Instagram Login) requires a public video_url for Reels "
+            "(auto-handled in public GitHub Actions repos via temporary release, or set IG_VIDEO_URL / "
+            "use a Facebook Login Business token with IG_GRAPH_HOST=graph.facebook.com)."
+        ) from exc
+
+    container_id = str(container.get("id", "")).strip()
+    if not container_id:
+        raise RuntimeError(f"No container id returned by Instagram Graph API: {container}")
+
+    upload_uri = str(container.get("uri", "")).strip() or (
+        f"https://rupload.facebook.com/ig-api-upload/{version}/{container_id}"
+    )
+    video_bytes = video_path.read_bytes()
+    print(f"Uploading {video_path.name} ({len(video_bytes)} bytes) to {upload_uri}...", flush=True)
+    upload_res = _http_json(
+        upload_uri,
+        method="POST",
+        raw_bytes=video_bytes,
+        headers={
+            "Authorization": f"OAuth {token}",
+            "offset": "0",
+            "file_size": str(len(video_bytes)),
+        },
+        timeout=300,
+    )
+    if upload_res.get("success") is False:
+        raise RuntimeError(f"Resumable upload failed: {upload_res}")
+
+    return _poll_and_publish_graph_container(base=base, user_id=user_id, token=token, container_id=container_id)
+
+
+def _publish_graph_container_from_url(
+    base: str,
+    user_id: str,
+    token: str,
+    public_url: str,
+    caption: str,
+) -> str:
+    print(f"Creating Instagram Reel container from video_url ({base})...", flush=True)
+    container = _http_json(
+        f"{base}/{user_id}/media",
+        method="POST",
+        form_data={
+            "media_type": "REELS",
+            "video_url": public_url,
+            "caption": caption,
+            "share_to_feed": "true",
+            "access_token": token,
+        },
+    )
+    container_id = str(container.get("id", "")).strip()
+    if not container_id:
+        raise RuntimeError(f"No container id returned by Instagram Graph API: {container}")
+    return _poll_and_publish_graph_container(base=base, user_id=user_id, token=token, container_id=container_id)
+
+
+def _poll_and_publish_graph_container(
+    base: str,
+    user_id: str,
+    token: str,
+    container_id: str,
+) -> str:
+    print(f"Waiting for Instagram Graph API to process container {container_id}...", flush=True)
+    for _ in range(36):
+        query = urllib.parse.urlencode({"fields": "status_code,status", "access_token": token})
+        status_res = _http_json(f"{base}/{container_id}?{query}", method="GET", timeout=30)
+        status_code = str(status_res.get("status_code", "")).upper()
+        if status_code == "FINISHED":
+            break
+        if status_code in {"ERROR", "EXPIRED"}:
+            raise RuntimeError(f"Instagram container {container_id} failed: {status_res}")
+        time.sleep(10)
+    else:
+        raise RuntimeError(f"Timed out waiting for Instagram container {container_id} to finish processing.")
+
+    # Deliberately not retried on timeout to avoid publishing the same Reel twice.
+    publish_res = _http_json(
+        f"{base}/{user_id}/media_publish",
+        method="POST",
+        form_data={"creation_id": container_id, "access_token": token},
+        timeout=120,
+    )
+    media_id = str(publish_res.get("id", "")).strip()
+    if not media_id:
+        raise RuntimeError(f"Instagram media_publish returned no media id: {publish_res}")
+    print(f"INSTAGRAM REEL PUBLISHED via Official Graph API! Media id: {media_id}")
+    return media_id
 
 
 def _click_if_visible(page, selectors: list[str], timeout_ms: int = 1800) -> bool:
@@ -329,15 +610,19 @@ def upload_reel(
     episode_json: Path = ROOT / "godot_3d" / "assets" / "episode.json",
     session_path: Path = DEFAULT_WEB_SESSION_PATH,
     headless: bool | None = None,
+    video_url: str | None = None,
 ) -> str:
     if not video_path.exists():
         raise FileNotFoundError(f"Video file not found: {video_path}")
     if not has_instagram_credentials(session_path):
         raise RuntimeError(
-            "No Instagram credentials configured. Set IG_USERNAME and IG_PASSWORD (or IG_WEB_SESSION_JSON)."
+            "No Instagram credentials configured. Set IG_USER_ID and IG_ACCESS_TOKEN "
+            "(or legacy IG_WEB_SESSION_JSON / IG_USERNAME & IG_PASSWORD)."
         )
 
     final_caption = caption or build_reel_caption(title=title, episode_json=episode_json)
+    if has_graph_api_credentials():
+        return _upload_via_graph_api(video_path, final_caption, video_url=video_url)
     return _upload_via_playwright(video_path, final_caption, session_path=session_path, headless=headless)
 
 
@@ -369,6 +654,9 @@ def main() -> None:
     )
     parser.add_argument("--title", default=None, help="Optional title used to build caption")
     parser.add_argument("--caption", default=None, help="Override full Instagram Reel caption")
+    parser.add_argument("--video-url", default=None, help="Optional public MP4 URL for Graph API upload")
+    parser.add_argument("--check-graph", action="store_true", help="Verify IG_USER_ID and IG_ACCESS_TOKEN only")
+    parser.add_argument("--refresh-token", action="store_true", help="Refresh long-lived IG_ACCESS_TOKEN")
     parser.add_argument("--headless", action="store_true", help="Run Chromium headless")
     parser.add_argument("--login-only", action="store_true", help="Login and save ig_web_session.json only")
     parser.add_argument(
@@ -379,6 +667,16 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
+        if args.check_graph:
+            info = check_graph_credentials()
+            print(f"Instagram Graph API OK: @{info.get('username', '?')} (id={info.get('id', '?')})")
+            return
+
+        if args.refresh_token:
+            refreshed = refresh_graph_token()
+            print(json.dumps(refreshed, indent=2))
+            return
+
         if args.login_only:
             with open_instagram_web_page(
                 headless=True if args.headless else None,
@@ -395,6 +693,7 @@ def main() -> None:
             caption=args.caption,
             title=args.title,
             headless=True if args.headless else None,
+            video_url=args.video_url,
         )
     except Exception as exc:
         print(f"\nINSTAGRAM ERROR: {exc}", file=sys.stderr)

@@ -1,14 +1,14 @@
 {
   "series": "MALIK JI PRO MAX",
   "date": "2026-12-06",
-  "title": "MEETING ROOM 😂",
+  "title": "MEETING ROOM: APPRAISAL SCAM 😂",
   "location": "meeting_room",
-  "meeting_board": "MEETING:\nMEETING ROOM",
+  "meeting_board": "MEETING:\nMEETING ROOM: APPRAISAL SC",
   "characters": [
     {
-      "id": "hr_priya",
-      "name": "HR PRIYA",
-      "label": "HR PRIYA",
+      "id": "hr_anjali",
+      "name": "HR ANJALI",
+      "label": "HR ANJALI",
       "color": [
         0.94,
         0.34,
@@ -36,8 +36,8 @@
       ],
       "pants": [
         0.16,
-        0.18,
-        0.22
+        0.16,
+        0.18
       ],
       "shoes": [
         0.12,
@@ -71,38 +71,38 @@
       "meeting_seated": true
     },
     {
-      "id": "client_john",
-      "name": "CLIENT JOHN",
-      "label": "CLIENT JOHN",
+      "id": "consultant_vicky",
+      "name": "CONSULTANT VICKY",
+      "label": "CONSULTANT VICKY",
       "color": [
-        0.22,
-        0.72,
-        0.96
+        0.88,
+        0.32,
+        0.32
       ],
-      "voice": "en-IN-PrabhatNeural",
-      "rate": "+10%",
-      "pitch": "+0Hz",
-      "role_style": "client",
+      "voice": "hi-IN-MadhurNeural",
+      "rate": "+15%",
+      "pitch": "+6Hz",
+      "role_style": "employee",
       "gender": "male",
       "accent": [
-        0.22,
-        0.72,
-        0.96
+        0.88,
+        0.32,
+        0.32
       ],
       "skin": [
-        0.93,
-        0.78,
-        0.68
+        0.84,
+        0.64,
+        0.49
       ],
       "shirt": [
-        0.95,
-        0.96,
-        0.98
+        0.74,
+        0.24,
+        0.24
       ],
       "pants": [
-        0.14,
         0.16,
-        0.22
+        0.16,
+        0.18
       ],
       "shoes": [
         0.12,
@@ -110,16 +110,16 @@
         0.12
       ],
       "hair": [
-        0.46,
-        0.32,
-        0.16
+        0.12,
+        0.09,
+        0.08
       ],
       "hair_style": "short",
-      "outfit_style": "blazer",
-      "glasses": true,
-      "tie": true,
+      "outfit_style": "formal",
+      "glasses": false,
+      "tie": false,
       "mustache": false,
-      "prop": "laptop",
+      "prop": "none",
       "height_scale": 1.0,
       "office_pos": [
         0.4,
@@ -134,84 +134,19 @@
       ],
       "meeting_yaw": 55.0,
       "meeting_seated": true
-    },
-    {
-      "id": "intern_bunty",
-      "name": "INTERN BUNTY",
-      "label": "INTERN BUNTY",
-      "color": [
-        0.96,
-        0.74,
-        0.22
-      ],
-      "voice": "hi-IN-MadhurNeural",
-      "rate": "+18%",
-      "pitch": "-4Hz",
-      "role_style": "intern",
-      "gender": "male",
-      "accent": [
-        0.96,
-        0.74,
-        0.22
-      ],
-      "skin": [
-        0.84,
-        0.64,
-        0.49
-      ],
-      "shirt": [
-        0.85,
-        0.64,
-        0.16
-      ],
-      "pants": [
-        0.18,
-        0.16,
-        0.14
-      ],
-      "shoes": [
-        0.12,
-        0.1,
-        0.12
-      ],
-      "hair": [
-        0.12,
-        0.09,
-        0.08
-      ],
-      "hair_style": "spiky",
-      "outfit_style": "hoodie",
-      "glasses": false,
-      "tie": false,
-      "mustache": false,
-      "prop": "coffee",
-      "height_scale": 0.94,
-      "office_pos": [
-        -2.75,
-        0.0,
-        1.35
-      ],
-      "office_yaw": 28.0,
-      "meeting_pos": [
-        -2.25,
-        0.0,
-        -2.35
-      ],
-      "meeting_yaw": 26.0,
-      "meeting_seated": false
     }
   ],
-  "youtube_title": "Meeting Room 😂 | Malik Ji Pro Max #Shorts",
-  "youtube_description": "Meeting Room 😂 | Malik Ji Pro Max #Shorts\n\nAapki company mein appraisal kaisa hota hai? Comment mein batao! 👇\n🏢 Malik Ji Pro Max Pvt. Ltd. — Har roz subah 8 baje naya 3D Hindi office comedy & corporate brainrot Short!\nCast: Malik Ji (Boss) | Mona (PA) | Chintu | Tanvi | Chacha Ji\n👉 Roz naye funny episodes ke liye Subscribe aur Like zaroor karein!\n\nKeywords: Salary Memes, Appraisal Comedy, Indian Boss Memes, Office Salary Joke, Office Chai Memes, Chai Samosa Comedy, Indian Office Break, Desi Foodie Memes\n#Shorts #MalikJiProMax #OfficeComedy #HindiShorts #SalaryMemes",
+  "youtube_title": "Meeting Room: Appraisal Scam 😂 | Malik Ji Pro Max #Shorts",
+  "youtube_description": "Meeting Room: Appraisal Scam 😂 | Malik Ji Pro Max #Shorts\n\nAapki company mein appraisal kaisa hota hai? Comment mein batao! 👇\n🏢 Malik Ji Pro Max Pvt. Ltd. — Har roz subah 8 baje naya 3D Hindi office comedy & corporate brainrot Short!\nCast: Malik Ji (Boss) | Mona (PA) | Chintu | Tanvi | Chacha Ji\n👉 Roz naye funny episodes ke liye Subscribe aur Like zaroor karein!\n\nKeywords: Salary Memes, Appraisal Comedy, Indian Boss Memes, Office Salary Joke, Office Struggles India, Desi Corporate Memes, Boss vs Employee, Funny Office Rules\n#Shorts #MalikJiProMax #OfficeComedy #HindiShorts #SalaryMemes",
   "youtube_tags": [
     "Salary Memes",
     "Appraisal Comedy",
     "Indian Boss Memes",
     "Office Salary Joke",
-    "Office Chai Memes",
-    "Chai Samosa Comedy",
-    "Indian Office Break",
-    "Desi Foodie Memes",
+    "Office Struggles India",
+    "Desi Corporate Memes",
+    "Boss vs Employee",
+    "Funny Office Rules",
     "Malik Ji Pro Max",
     "Hindi Office Comedy",
     "Indian Corporate Memes",
@@ -224,11 +159,12 @@
     "Shorts",
     "Malik Ji",
     "Chintu",
-    "Hr Priya",
-    "Client John",
-    "Intern Bunty"
+    "Tanvi",
+    "Chacha Ji",
+    "Hr Anjali",
+    "Consultant Vicky"
   ],
-  "instagram_caption": "Meeting Room 😂 | Malik Ji Pro Max 😂\nAapki company mein appraisal kaisa hota hai? Comment mein batao! 👇\n\nLike ❤️ karo aur apne office group mein Share karo! 🔥\n🏢 Follow @malik_jipromax — Roz subah 8 baje naya 3D Hindi office drama!\nCast: Malik Ji (Boss) | Mona (PA) | Chintu | Tanvi | Chacha Ji\n\n#MalikJiProMax #HindiReels #OfficeComedy #CorporateMemes #DesiComedy #RelatableReels #ReelsIndia #SalaryMemes #CorporateIndia",
+  "instagram_caption": "Meeting Room: Appraisal Scam 😂 | Malik Ji Pro Max 😂\nAapki company mein appraisal kaisa hota hai? Comment mein batao! 👇\n\nLike ❤️ karo aur apne office group mein Share karo! 🔥\n🏢 Follow @malik_jipromax — Roz subah 8 baje naya 3D Hindi office drama!\nCast: Malik Ji (Boss) | Mona (PA) | Chintu | Tanvi | Chacha Ji\n\n#MalikJiProMax #HindiReels #OfficeComedy #CorporateMemes #DesiComedy #RelatableReels #ReelsIndia #SalaryMemes #CorporateIndia",
   "shots": [
     {
       "index": 1,
@@ -240,9 +176,9 @@
         0.95,
         0.98
       ],
-      "text": "Emergency boardroom meeting!",
-      "voice_text": "Emergency boardroom meeting!",
-      "duration": 1.8,
+      "text": "HR ne urgent meeting room mein bulaya... bolti aaj 100% appraisal milega!",
+      "voice_text": "HR ne urgent meeting room mein bulaya... bolti aaj 100% appraisal milega!",
+      "duration": 3.8,
       "cam_from": [
         -2.4,
         2.3,
@@ -264,7 +200,7 @@
         -0.8
       ],
       "speed_lines": false,
-      "stamp": "MEETING ROOM",
+      "stamp": "MEETING ROOM: APPRAISAL ",
       "black_card": "",
       "expr": {},
       "actions": {},
@@ -284,9 +220,9 @@
         0.56,
         0.24
       ],
-      "text": "Aaj se sabka salary 50% cut!",
-      "voice_text": "Aaj se sabka salary 50% cut!",
-      "duration": 2.35,
+      "text": "Team! Is quarter humne synergy aur bandwidth double ki hai... isliye sabko milega...",
+      "voice_text": "Team! Is quarter humne synergy aur bandwidth double ki hai... isliye sabko milega...",
+      "duration": 4.1,
       "cam_from": [
         0.0,
         1.24,
@@ -323,16 +259,16 @@
     {
       "index": 3,
       "location": "meeting_room",
-      "speaker": "hr_priya",
-      "speaker_name": "HR PRIYA",
+      "speaker": "hr_anjali",
+      "speaker_name": "HR ANJALI",
       "color": [
         0.94,
         0.34,
         0.6
       ],
-      "text": "Sir, labour law naam ki cheez hoti hai!",
-      "voice_text": "Sir, labour law naam ki cheez hoti hai!",
-      "duration": 2.85,
+      "text": "Zero percent cash hike! Aur ek free \"Learning Experience\" certificate!",
+      "voice_text": "Zero percent cash hike! Aur ek free \"Learning Experience\" certificate!",
+      "duration": 3.35,
       "cam_from": [
         -0.44,
         1.14,
@@ -357,7 +293,7 @@
       "stamp": "",
       "black_card": "",
       "expr": {
-        "hr_priya": "shocked"
+        "hr_anjali": "shocked"
       },
       "actions": {},
       "shake": 0.0,
@@ -369,16 +305,62 @@
     {
       "index": 4,
       "location": "meeting_room",
-      "speaker": "client_john",
-      "speaker_name": "CLIENT JOHN",
+      "speaker": "chintu",
+      "speaker_name": "CHINTU",
       "color": [
-        0.22,
-        0.72,
-        0.96
+        0.36,
+        0.76,
+        1.0
       ],
-      "text": "Are you guys paying in samosas?",
-      "voice_text": "Are you guys paying in samosas?",
-      "duration": 2.35,
+      "text": "Madam, landlord ko certificate bhejoon kya? Wo toh rent cash mein maangta hai!",
+      "voice_text": "Madam, landlord ko certificate bhejoon kya? Wo toh rent cash mein maangta hai!",
+      "duration": 4.1,
+      "cam_from": [
+        0.37,
+        1.16,
+        1.5
+      ],
+      "cam_to": [
+        0.26,
+        1.16,
+        1.45
+      ],
+      "look_from": [
+        -1.35,
+        1.1,
+        0.7
+      ],
+      "look_to": [
+        -1.35,
+        1.1,
+        0.7
+      ],
+      "speed_lines": false,
+      "stamp": "",
+      "black_card": "",
+      "expr": {
+        "chintu": "shocked"
+      },
+      "actions": {},
+      "shake": 0.0,
+      "fov_punch": 0.0,
+      "tilt": 0.0,
+      "flash": false,
+      "sfx": "ding"
+    },
+    {
+      "index": 5,
+      "location": "meeting_room",
+      "speaker": "consultant_vicky",
+      "speaker_name": "CONSULTANT VICKY",
+      "color": [
+        0.88,
+        0.32,
+        0.32
+      ],
+      "text": "Bro mindset badlo! Paisa temporary hai... corporate exposure permanent hai!",
+      "voice_text": "Bro mindset badlo! Paisa temporary hai... corporate exposure permanent hai!",
+      "duration": 3.35,
       "cam_from": [
         0.21,
         1.2,
@@ -403,53 +385,7 @@
       "stamp": "",
       "black_card": "",
       "expr": {
-        "client_john": "shocked"
-      },
-      "actions": {},
-      "shake": 0.0,
-      "fov_punch": 0.0,
-      "tilt": 0.0,
-      "flash": false,
-      "sfx": "ding"
-    },
-    {
-      "index": 5,
-      "location": "meeting_room",
-      "speaker": "intern_bunty",
-      "speaker_name": "INTERN BUNTY",
-      "color": [
-        0.96,
-        0.74,
-        0.22
-      ],
-      "text": "Sir meri salary toh waise hi 5000 hai!",
-      "voice_text": "Sir meri salary toh waise hi 5000 hai!",
-      "duration": 2.85,
-      "cam_from": [
-        -1.42,
-        1.39,
-        -0.64
-      ],
-      "cam_to": [
-        -1.47,
-        1.39,
-        -0.75
-      ],
-      "look_from": [
-        -2.25,
-        1.33,
-        -2.35
-      ],
-      "look_to": [
-        -2.25,
-        1.33,
-        -2.35
-      ],
-      "speed_lines": false,
-      "stamp": "",
-      "black_card": "",
-      "expr": {
-        "intern_bunty": "shocked"
+        "consultant_vicky": "shocked"
       },
       "actions": {},
       "shake": 0.0,
@@ -461,42 +397,178 @@
     {
       "index": 6,
       "location": "meeting_room",
-      "speaker": "chintu",
-      "speaker_name": "CHINTU",
+      "speaker": "tanvi",
+      "speaker_name": "TANVI",
       "color": [
-        0.36,
         0.76,
-        1.0
+        0.58,
+        0.98
       ],
-      "text": "Sir main sirf chai ke liye aaya tha!",
-      "voice_text": "Sir main sirf chai ke liye aaya tha!",
-      "duration": 2.85,
+      "text": "Sir, exposure se sirf dhoop milti hai... Domino's se pizza nahi aata!",
+      "voice_text": "Sir, exposure se sirf dhoop milti hai... Domino's se pizza nahi aata!",
+      "duration": 3.85,
       "cam_from": [
-        0.37,
-        1.16,
+        -0.37,
+        1.13,
         1.5
       ],
       "cam_to": [
-        0.26,
-        1.16,
+        -0.26,
+        1.13,
         1.45
       ],
       "look_from": [
-        -1.35,
-        1.1,
+        1.35,
+        1.07,
         0.7
       ],
       "look_to": [
-        -1.35,
-        1.1,
+        1.35,
+        1.07,
         0.7
+      ],
+      "speed_lines": false,
+      "stamp": "",
+      "black_card": "",
+      "expr": {
+        "tanvi": "smug"
+      },
+      "actions": {},
+      "shake": 0.0,
+      "fov_punch": 0.0,
+      "tilt": 0.0,
+      "flash": false,
+      "sfx": ""
+    },
+    {
+      "index": 7,
+      "location": "meeting_room",
+      "speaker": "malik",
+      "speaker_name": "MALIK JI",
+      "color": [
+        0.96,
+        0.56,
+        0.24
+      ],
+      "text": "Chup! Jo zyada bolega uske LinkedIn pe \"Not a Team Player\" likh doonga!",
+      "voice_text": "Chup! Jo zyada bolega uske LinkedIn pe \"Not a Team Player\" likh doonga!",
+      "duration": 4.1,
+      "cam_from": [
+        0.0,
+        1.24,
+        -0.35
+      ],
+      "cam_to": [
+        0.0,
+        1.24,
+        -0.47
+      ],
+      "look_from": [
+        0.0,
+        1.18,
+        -2.25
+      ],
+      "look_to": [
+        0.0,
+        1.18,
+        -2.25
+      ],
+      "speed_lines": false,
+      "stamp": "",
+      "black_card": "",
+      "expr": {
+        "malik": "angry"
+      },
+      "actions": {},
+      "shake": 0.0,
+      "fov_punch": 0.0,
+      "tilt": 0.0,
+      "flash": false,
+      "sfx": "boom"
+    },
+    {
+      "index": 8,
+      "location": "meeting_room",
+      "speaker": "chacha",
+      "speaker_name": "CHACHA JI",
+      "color": [
+        0.32,
+        0.86,
+        0.52
+      ],
+      "text": "Maine toh office fridge se 4 paneer box bech ke apna hike khud le liya!",
+      "voice_text": "Maine toh office fridge se 4 paneer box bech ke apna hike khud le liya!",
+      "duration": 4.5,
+      "cam_from": [
+        0.44,
+        1.19,
+        0.3
+      ],
+      "cam_to": [
+        0.32,
+        1.19,
+        0.26
+      ],
+      "look_from": [
+        -1.35,
+        1.13,
+        -0.35
+      ],
+      "look_to": [
+        -1.35,
+        1.13,
+        -0.35
+      ],
+      "speed_lines": false,
+      "stamp": "",
+      "black_card": "",
+      "expr": {
+        "chacha": "smug"
+      },
+      "actions": {},
+      "shake": 0.0,
+      "fov_punch": 0.0,
+      "tilt": 0.0,
+      "flash": false,
+      "sfx": ""
+    },
+    {
+      "index": 9,
+      "location": "meeting_room",
+      "speaker": "narrator",
+      "speaker_name": "NARRATOR",
+      "color": [
+        0.95,
+        0.95,
+        0.98
+      ],
+      "text": "Aapko bhi appraisal mein sirf \"experience\" mila hai kya? Comment mein apna % likho!",
+      "voice_text": "Aapko bhi appraisal mein sirf \"experience\" mila hai kya? Comment mein apna % likho!",
+      "duration": 4.35,
+      "cam_from": [
+        -2.4,
+        2.3,
+        3.45
+      ],
+      "cam_to": [
+        2.2,
+        2.2,
+        3.25
+      ],
+      "look_from": [
+        -0.2,
+        1.08,
+        -0.8
+      ],
+      "look_to": [
+        0.2,
+        1.08,
+        -0.8
       ],
       "speed_lines": false,
       "stamp": "COMMENT PART 2 👇",
       "black_card": "",
-      "expr": {
-        "chintu": "shocked"
-      },
+      "expr": {},
       "actions": {},
       "shake": 0.0,
       "fov_punch": 0.0,
@@ -505,20 +577,22 @@
       "sfx": "ding"
     }
   ],
-  "pinned_comment": "Meeting Room Poll: Team Malik Ji 🔥 vs Team Hr Priya ❤️ — is meeting mein sabse zyada sahi kaun tha? Vote in comments! 👇",
+  "pinned_comment": "Meeting Room Poll: Team Malik Ji 🔥 vs Team Hr Anjali ❤️ — is meeting mein sabse zyada sahi kaun tha? Vote in comments! 👇",
   "playlist_title": "Malik Ji Pro Max — Office Comedy Shorts",
   "algorithm_report": {
-    "total_score": 92,
+    "total_score": 94,
     "grade": "S (Viral Ready)",
-    "estimated_duration_sec": 15.05,
-    "avg_shot_sec": 2.51,
+    "estimated_duration_sec": 35.5,
+    "avg_shot_sec": 3.94,
     "breakdown": {
       "hook_0_2s": "25/25",
-      "retention_pacing": "21/25",
+      "retention_pacing": "23/25",
       "loop_replay": "15/15",
       "engagement_velocity": "20/20",
       "seo_discovery": "11/15"
     },
-    "tips": []
+    "tips": [
+      "Average shot is 3.9s; faster 2.5-3.4s cuts boost retention."
+    ]
   }
 }

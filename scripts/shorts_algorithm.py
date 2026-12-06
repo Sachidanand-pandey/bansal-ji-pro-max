@@ -98,8 +98,8 @@ def trim_audio_dead_air(mp3_path: Path, ffmpeg_exe: str | None = None) -> bool:
         ),
         "-c:a",
         "libmp3lame",
-        "-q:a",
-        "3",
+        "-b:a",
+        "128k",
         str(tmp_path),
     ]
     try:
@@ -148,10 +148,15 @@ def build_pinned_comment(episode: dict) -> str:
     return "Aapke office mein bhi aisa drama hota hai kya? 😂 Apne office bestie ko tag karo! 👇"
 
 
-def optimize_youtube_title(raw_title: str, ep_title: str, location: str = "office") -> str:
+def optimize_youtube_title(
+    raw_title: str,
+    ep_title: str,
+    location: str = "office",
+    total_duration_sec: float = 35.0,
+) -> str:
     """Keep mobile Shorts title hook punchy (<62 chars core) and properly tagged."""
     cleaned = " ".join(str(raw_title or "").split()).strip()
-    has_shorts = "#shorts" in cleaned.lower()
+    is_short = total_duration_sec <= 180.0
     core = re.sub(r"#shorts\b", "", cleaned, flags=re.IGNORECASE).strip(" |-:")
     if not core:
         core = ep_title.strip() or "Malik Ji Office Drama"
@@ -164,8 +169,9 @@ def optimize_youtube_title(raw_title: str, ep_title: str, location: str = "offic
     if len(core) > 78:
         core = core[:75].rstrip(" ,;:-") + "..."
 
-    final = f"{core} #Shorts" if not has_shorts or "#shorts" not in cleaned.lower() else f"{core} #Shorts"
-    return final[:100].strip()
+    if is_short:
+        return f"{core} #Shorts"[:100].strip()
+    return core[:100].strip()
 
 
 def score_episode_for_algorithm(episode: dict) -> dict:
@@ -199,18 +205,20 @@ def score_episode_for_algorithm(episode: dict) -> dict:
         hook_score += 5
     hook_score = min(25, hook_score)
 
-    # 2. Retention & Pacing (0-25): 18-44s total sweet spot, snappy average shot duration
+    # 2. Retention & Pacing (0-25): 16-58s Shorts sweet spot, 60-180s extended Shorts, >180s full episode
     durations = [float(s.get("duration", 3.0)) for s in shots]
     total_dur = round(sum(durations), 2)
     avg_dur = total_dur / max(1, len(durations))
     pacing_score = 10
-    if 16.0 <= total_dur <= 45.0:
+    if 16.0 <= total_dur <= 58.0:
         pacing_score += 8
-    elif 12.0 <= total_dur <= 58.0:
-        pacing_score += 4
+    elif 58.0 < total_dur <= 180.0:
+        pacing_score += 7
+    else:
+        pacing_score += 6
     if avg_dur <= 3.6:
         pacing_score += 5
-    elif avg_dur <= 4.3:
+    elif avg_dur <= 4.6:
         pacing_score += 3
     if len(shots) >= 6:
         pacing_score += 2
@@ -291,6 +299,7 @@ def score_episode_for_algorithm(episode: dict) -> dict:
 def optimize_episode_for_algorithm(episode: dict) -> dict:
     """Mutate/enrich episode dict in-place with Shorts algorithm optimizations & score."""
     shots = episode.get("shots", [])
+    total_dur = sum(float(s.get("duration", 3.0)) for s in shots)
     if shots:
         first = shots[0]
         # Strong 0-1.5s pattern interrupt lowers swipe-away rate
@@ -301,8 +310,9 @@ def optimize_episode_for_algorithm(episode: dict) -> dict:
             first["stamp"] = "WAIT FOR THE END 👀"
             first.setdefault("stamp_color", [1.0, 0.85, 0.30])
 
-        # Tight opening duration cap before TTS overrides with exact spoken length
-        if float(first.get("duration", 3.2)) > 3.8:
+        # Never truncate long Shot 1 lines; only tighten short opening hooks
+        first_words = len(str(first.get("text", "")).split())
+        if first_words <= 14 and total_dur <= 60.0 and float(first.get("duration", 3.2)) > 3.8:
             first["duration"] = 3.8
 
         # Ensure final shot has a punchy sound/stamp to trigger replays/comments
@@ -315,7 +325,12 @@ def optimize_episode_for_algorithm(episode: dict) -> dict:
     location = str(episode.get("location", "office"))
     ep_title = str(episode.get("title", "MALIK JI PRO MAX"))
     raw_yt_title = str(episode.get("youtube_title", ep_title))
-    episode["youtube_title"] = optimize_youtube_title(raw_yt_title, ep_title, location=location)
+    episode["youtube_title"] = optimize_youtube_title(
+        raw_yt_title,
+        ep_title,
+        location=location,
+        total_duration_sec=total_dur,
+    )
     episode["pinned_comment"] = build_pinned_comment(episode)
     episode.setdefault("playlist_title", "Malik Ji Pro Max — Office Comedy Shorts")
     episode["algorithm_report"] = score_episode_for_algorithm(episode)

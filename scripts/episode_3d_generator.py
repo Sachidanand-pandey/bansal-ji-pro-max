@@ -1709,8 +1709,25 @@ def _infer_dynamic_character_spec(
         pitch_val = -14
         rate_val = 18
 
-    office_spot, office_yaw = EXTRA_OFFICE_SPOTS[slot_idx % len(EXTRA_OFFICE_SPOTS)]
-    meeting_spot, meeting_yaw, meeting_seated = EXTRA_MEETING_SPOTS[slot_idx % len(EXTRA_MEETING_SPOTS)]
+    base_office, office_yaw = EXTRA_OFFICE_SPOTS[slot_idx % len(EXTRA_OFFICE_SPOTS)]
+    office_ring = slot_idx // len(EXTRA_OFFICE_SPOTS)
+    office_spot = (
+        round(base_office[0] + (0.65 if office_ring % 2 else -0.65) * ((office_ring + 1) // 2), 2),
+        base_office[1],
+        round(base_office[2] + 0.55 * office_ring, 2),
+    )
+
+    base_meeting, meeting_yaw, meeting_seated = EXTRA_MEETING_SPOTS[slot_idx % len(EXTRA_MEETING_SPOTS)]
+    meet_ring = slot_idx // len(EXTRA_MEETING_SPOTS)
+    if meet_ring > 0:
+        meeting_seated = False
+        meeting_spot = (
+            round(base_meeting[0] + (-0.55 if base_meeting[0] < 0 else 0.55) * meet_ring, 2),
+            base_meeting[1],
+            round(base_meeting[2] + 0.45 * meet_ring, 2),
+        )
+    else:
+        meeting_spot = base_meeting
 
     return {
         "id": char_id,
@@ -2356,8 +2373,64 @@ _TRAILING_STAGE_RE = re.compile(
 )
 
 
+def _clean_script_line_formatting(line: str) -> str:
+    """Strip markdown bold/headings, list bullets, and timestamps without losing dialogue."""
+    cleaned = line.strip()
+    cleaned = re.sub(r"^\s*(?:\[\d{1,2}:\d{2}(?::\d{2})?\]|\d{1,2}:\d{2}(?::\d{2})?)\s*[-–—]?\s*", "", cleaned)
+    cleaned = re.sub(r"^\s*(?:#{1,6}\s+|[-*•]\s+|\d{1,3}[.)]\s+)", "", cleaned)
+    # Convert **Speaker:** or **Speaker**: to Speaker:
+    cleaned = re.sub(r"\*\*([^*:]{1,32}?)\*\*\s*:", r"\1:", cleaned)
+    cleaned = re.sub(r"\*\*([^*:]{1,32}?):\*\*", r"\1:", cleaned)
+    cleaned = re.sub(r"__([^_:]{1,32}?)__\s*:", r"\1:", cleaned)
+    return cleaned.strip()
+
+
+def _split_long_dialogue(dialogue: str, max_words: int = 18) -> list[str]:
+    """Split long monologues into readable subtitle-sized chunks without dropping any words."""
+    words = dialogue.split()
+    if len(words) <= max_words:
+        return [dialogue]
+
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?।])\s+", dialogue) if s.strip()]
+    chunks: list[str] = []
+    current: list[str] = []
+
+    def _flush() -> None:
+        if current:
+            chunks.append(" ".join(current))
+            current.clear()
+
+    for sent in sentences:
+        sent_words = sent.split()
+        if len(sent_words) <= max_words:
+            if current and len(current) + len(sent_words) > max_words:
+                _flush()
+            current.extend(sent_words)
+            continue
+
+        _flush()
+        # Break very long single sentence at commas/clauses or max_words boundaries
+        clauses = [c.strip() for c in re.split(r"(?<=[,;:])\s+", sent) if c.strip()]
+        for clause in clauses:
+            cw = clause.split()
+            if len(cw) <= max_words:
+                if current and len(current) + len(cw) > max_words:
+                    _flush()
+                current.extend(cw)
+            else:
+                _flush()
+                for idx in range(0, len(cw), max_words):
+                    chunks.append(" ".join(cw[idx : idx + max_words]))
+        _flush()
+
+    _flush()
+    return chunks or [dialogue]
+
+
 def _split_custom_script_lines(raw_text: str) -> list[str]:
     normalized = raw_text.replace("\r\n", "\n").replace("\r", "\n").strip()
+    cleaned_lines = [_clean_script_line_formatting(ln) for ln in normalized.splitlines()]
+    normalized = "\n".join(ln for ln in cleaned_lines if ln)
     normalized = _SCENE_SPLIT_RE.sub(r"\n\1", normalized)
 
     def _split_speaker(match: re.Match) -> str:
@@ -2372,7 +2445,7 @@ def _split_custom_script_lines(raw_text: str) -> list[str]:
         return match.group(0)
 
     normalized = _GENERIC_SPEAKER_SPLIT_RE.sub(_split_speaker, normalized)
-    return [line.strip() for line in normalized.splitlines() if line.strip()]
+    return [_clean_script_line_formatting(line) for line in normalized.splitlines() if line.strip()]
 
 
 def _infer_line_expr(speaker: str, line_text: str, cue_text: str = "") -> dict[str, str]:
@@ -2455,8 +2528,26 @@ def _parse_custom_script_episode(script_text: str, day_string: str) -> dict | No
         if not sp_match:
             current_location = _detect_location_from_text(line, default=current_location)
             if parsed_shots:
-                parsed_shots[-1]["text"] = f"{parsed_shots[-1]['text']} {line}".strip()
-                parsed_shots[-1]["voice_text"] = parsed_shots[-1]["text"]
+                combined = f"{parsed_shots[-1]['text']} {line}".strip()
+                if len(combined.split()) <= 18:
+                    parsed_shots[-1]["text"] = combined
+                    parsed_shots[-1]["voice_text"] = combined.replace("Malik Ji", "मालिक जी").replace("malik ji", "मालिक जी")
+                    parsed_shots[-1]["duration"] = round(max(1.8, 0.90 + len(combined.split()) * 0.28), 2)
+                else:
+                    prev = parsed_shots[-1]
+                    for part in _split_long_dialogue(line, max_words=18):
+                        pw = len(part.split())
+                        parsed_shots.append({
+                            "speaker": prev["speaker"],
+                            "location": current_location,
+                            "camera": prev["camera"],
+                            "text": part,
+                            "voice_text": part.replace("Malik Ji", "मालिक जी").replace("malik ji", "मालिक जी"),
+                            "duration": round(max(1.8, 0.90 + pw * 0.28), 2),
+                            "expr": dict(prev.get("expr", {})),
+                            "actions": {},
+                            "sfx": "",
+                        })
             continue
 
         raw_name = sp_match.group(1).strip()
@@ -2487,8 +2578,6 @@ def _parse_custom_script_episode(script_text: str, day_string: str) -> dict | No
         if not dialogue:
             continue
 
-        words = len(dialogue.split())
-        est_duration = max(1.8, min(4.5, 0.85 + words * 0.25))
         actions: dict[str, str] = {}
         if "panic" in cues.lower():
             actions[speaker] = "panic"
@@ -2497,24 +2586,55 @@ def _parse_custom_script_episode(script_text: str, day_string: str) -> dict | No
         elif "hype" in cues.lower():
             actions[speaker] = "hype"
 
-        shot: dict = {
-            "speaker": speaker,
-            "location": current_location,
-            "camera": camera_by_speaker.get(speaker, f"{speaker}_closeup"),
-            "text": dialogue,
-            "voice_text": dialogue.replace("Malik Ji", "मालिक जी").replace("malik ji", "मालिक जी"),
-            "duration": round(est_duration, 2),
-            "expr": _infer_line_expr(speaker, dialogue, cues) if speaker != "narrator" else {},
-            "actions": actions,
-            "sfx": "boom" if ("!" in dialogue and speaker == "malik") else ("ding" if "?" in dialogue else ""),
-        }
-        if pending_scene_stamp:
-            shot["stamp"] = pending_scene_stamp
-            pending_scene_stamp = ""
-        parsed_shots.append(shot)
+        dialogue_chunks = _split_long_dialogue(dialogue, max_words=18)
+        for chunk_idx, chunk_text in enumerate(dialogue_chunks):
+            words = len(chunk_text.split())
+            est_duration = max(1.8, 0.90 + words * 0.28)
+            shot: dict = {
+                "speaker": speaker,
+                "location": current_location,
+                "camera": camera_by_speaker.get(speaker, f"{speaker}_closeup"),
+                "text": chunk_text,
+                "voice_text": chunk_text.replace("Malik Ji", "मालिक जी").replace("malik ji", "मालिक जी"),
+                "duration": round(est_duration, 2),
+                "expr": _infer_line_expr(speaker, chunk_text, cues) if speaker != "narrator" else {},
+                "actions": actions if chunk_idx == 0 else {},
+                "sfx": (
+                    ("boom" if ("!" in chunk_text and speaker == "malik") else ("ding" if "?" in chunk_text else ""))
+                    if chunk_idx == 0
+                    else ""
+                ),
+            }
+            if pending_scene_stamp:
+                shot["stamp"] = pending_scene_stamp
+                pending_scene_stamp = ""
+            parsed_shots.append(shot)
 
+    # If user gave a long narrative script without Speaker: labels, keep the ENTIRE prose as narrator shots
     if len(parsed_shots) < 2:
-        return None
+        total_words = len(script_text.split())
+        sentence_count = len([s for s in re.split(r"[.!?।\n]+", script_text) if s.strip()])
+        if total_words >= 18 or sentence_count >= 3:
+            prose_loc = _detect_location_from_text(script_text, default="office")
+            for ln in lines:
+                if _SCENE_LINE_RE.match(ln) or _LOCATION_LINE_RE.match(ln):
+                    prose_loc = _detect_location_from_text(ln, default=prose_loc)
+                    continue
+                for chunk_text in _split_long_dialogue(ln, max_words=18):
+                    cw = len(chunk_text.split())
+                    parsed_shots.append({
+                        "speaker": "narrator",
+                        "location": prose_loc,
+                        "camera": "wide_meeting" if prose_loc == "meeting_room" else "wide_office",
+                        "text": chunk_text,
+                        "voice_text": chunk_text.replace("Malik Ji", "मालिक जी").replace("malik ji", "मालिक जी"),
+                        "duration": round(max(1.8, 0.90 + cw * 0.28), 2),
+                        "expr": {},
+                        "actions": {},
+                        "sfx": "boom" if not parsed_shots else "",
+                    })
+        else:
+            return None
 
     if saw_laugh and parsed_shots:
         if not parsed_shots[-1].get("stamp"):

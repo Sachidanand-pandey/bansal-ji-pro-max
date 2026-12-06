@@ -251,10 +251,12 @@ def upload_video(
         print(format_algorithm_report(meta))
 
     raw_title = title or meta.get("youtube_title") or f"Malik Ji Pro Max {date.today()} #Shorts"
+    total_dur = sum(float(s.get("duration", 3.0)) for s in (meta.get("shots") or [])) or 35.0
     final_title = optimize_youtube_title(
         raw_title,
         str(meta.get("title", "Malik Ji Pro Max")),
         location=str(meta.get("location", "office")),
+        total_duration_sec=total_dur,
     )
     final_desc = description or meta.get(
         "youtube_description",

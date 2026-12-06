@@ -13,6 +13,7 @@ from pathlib import Path
 import edge_tts
 
 from scripts.sfx_generator import generate_shot_sfx
+from scripts.shorts_algorithm import format_algorithm_report, optimize_episode_for_algorithm, trim_audio_dead_air
 
 SPEAKER_STYLE = {
     "narrator": {
@@ -66,13 +67,15 @@ def _char_focus_preset(
     dist_from: float = 1.90,
     dist_to: float = 1.78,
     walk_from: tuple[float, float, float] | None = None,
+    seated: bool = False,
 ) -> dict:
     """Compute uniform medium-closeup framing along a character's facing direction."""
     rad = math.radians(yaw_deg)
     fx, fz = math.sin(rad), math.cos(rad)
     start_pos = walk_from if walk_from is not None else pos
-    cam_y = round(1.48 * height_scale, 2)
-    look_y = round(1.42 * height_scale, 2)
+    seat_drop = 0.28 if seated else 0.0
+    cam_y = round(1.48 * height_scale - seat_drop, 2)
+    look_y = round(1.42 * height_scale - seat_drop, 2)
     return {
         "cam_from": [
             round(start_pos[0] + fx * dist_from, 2),
@@ -87,6 +90,41 @@ def _char_focus_preset(
         "look_from": [round(start_pos[0], 2), look_y, round(start_pos[2], 2)],
         "look_to": [round(pos[0], 2), look_y, round(pos[2], 2)],
     }
+
+
+CORE_OFFICE_LAYOUT = {
+    "malik": {"pos": (-0.3, 0.0, -2.05), "yaw": 6.0, "height_scale": 1.03},
+    "chintu": {"pos": (-1.55, 0.0, 0.20), "yaw": 18.0, "height_scale": 0.97},
+    "tanvi": {"pos": (1.65, 0.0, 0.15), "yaw": -20.0, "height_scale": 0.95},
+    "chacha": {"pos": (3.65, 0.0, 0.95), "yaw": -70.0, "height_scale": 0.99},
+    "mona": {"pos": (1.15, 0.0, -2.15), "yaw": -12.0, "height_scale": 0.96},
+}
+
+CORE_MEETING_LAYOUT = {
+    "malik": {"pos": (0.0, 0.0, -2.25), "yaw": 0.0, "height_scale": 1.03, "seated": True},
+    "mona": {"pos": (1.35, 0.0, -1.40), "yaw": -55.0, "height_scale": 0.96, "seated": True},
+    "chintu": {"pos": (-1.35, 0.0, 0.70), "yaw": 65.0, "height_scale": 0.97, "seated": True},
+    "tanvi": {"pos": (1.35, 0.0, 0.70), "yaw": -65.0, "height_scale": 0.95, "seated": True},
+    "chacha": {"pos": (-1.35, 0.0, -0.35), "yaw": 70.0, "height_scale": 0.99, "seated": True},
+}
+
+EXTRA_OFFICE_SPOTS: list[tuple[tuple[float, float, float], float]] = [
+    ((-0.15, 0.0, 0.45), 4.0),
+    ((0.40, 0.0, -0.90), -10.0),
+    ((-2.75, 0.0, 1.35), 28.0),
+    ((2.75, 0.0, 1.35), -28.0),
+    ((-1.05, 0.0, -2.10), 14.0),
+    ((0.15, 0.0, 1.55), 0.0),
+]
+
+EXTRA_MEETING_SPOTS: list[tuple[tuple[float, float, float], float, bool]] = [
+    ((1.35, 0.0, -0.35), -70.0, True),
+    ((-1.35, 0.0, -1.40), 55.0, True),
+    ((-2.25, 0.0, -2.35), 26.0, False),
+    ((2.25, 0.0, -2.35), -26.0, False),
+    ((0.0, 0.0, 1.85), 180.0, False),
+    ((-2.55, 0.0, 0.25), 55.0, False),
+]
 
 
 _MALIK_FOCUS = _char_focus_preset((-0.3, 0.0, -2.05), 6.0, 1.03)
@@ -128,6 +166,18 @@ CAMERA_PRESETS = {
         "cam_to": [0.4, 2.65, 5.2],
         "look_from": [0.0, 1.15, -1.2],
         "look_to": [0.0, 1.15, -1.2],
+    },
+    "wide_meeting": {
+        "cam_from": [-2.4, 2.30, 3.45],
+        "cam_to": [2.2, 2.20, 3.25],
+        "look_from": [-0.2, 1.08, -0.8],
+        "look_to": [0.2, 1.08, -0.8],
+    },
+    "outro_meeting": {
+        "cam_from": [0.0, 2.40, 3.85],
+        "cam_to": [0.35, 2.60, 4.45],
+        "look_from": [0.0, 1.05, -0.8],
+        "look_to": [0.0, 1.05, -0.8],
     },
 }
 
@@ -1491,25 +1541,324 @@ CHACHA_BRAINROT_ACTIONS = ["sigma_lean", ""]
 MONA_BRAINROT_ACTIONS = ["sigma_lean", ""]
 
 
-def _resolve_shot(raw_shot: dict, index: int) -> dict:
-    speaker = str(raw_shot.get("speaker", "narrator")).lower()
-    if speaker not in SPEAKER_STYLE:
-        speaker = "narrator"
-    style = SPEAKER_STYLE[speaker]
+_FEMALE_NAME_HINTS = {
+    "hr", "priya", "neha", "anjali", "pooja", "riya", "meera", "shreya", "divya",
+    "kavita", "sunita", "rekha", "simran", "kiran", "mona", "tanvi", "sara",
+    "emma", "lisa", "sophia", "mam", "maam", "ma'am", "madam", "wife", "biwi",
+    "sister", "didi", "bhabhi", "aunty", "lady", "girl", "miss", "mrs", "ms",
+    "queen", "bosslady", "receptionist", "secretary", "naina", "aarti", "nidhi",
+}
 
-    cam_name = str(raw_shot.get("camera", "wide_office"))
-    cam = CAMERA_PRESETS.get(cam_name, CAMERA_PRESETS["wide_office"])
+_NON_SPEAKER_PREFIXES = {
+    "http", "https", "scene", "location", "setting", "note", "time", "title",
+    "camera", "sfx", "action", "budget", "agenda", "q4", "part", "episode",
+}
+
+_MEETING_KEYWORDS = (
+    "meeting room", "conference room", "boardroom", "board room", "war room",
+    "meeting", "मीटिंग रूम", "मीटिंग", "कॉन्फ्रेंस रूम",
+)
+
+_OFFICE_KEYWORDS = (
+    "cubicle", "main office", "boss cabin", "chai station", "ऑफिस", "केबिन",
+)
+
+_DYNAMIC_PALETTES: list[tuple[list[float], list[float], list[float]]] = [
+    ([0.92, 0.35, 0.65], [0.22, 0.48, 0.80], [0.14, 0.16, 0.22]),
+    ([0.20, 0.78, 0.72], [0.18, 0.56, 0.54], [0.16, 0.18, 0.22]),
+    ([0.96, 0.74, 0.22], [0.85, 0.64, 0.16], [0.18, 0.16, 0.14]),
+    ([0.56, 0.44, 0.96], [0.42, 0.32, 0.76], [0.14, 0.14, 0.20]),
+    ([0.88, 0.32, 0.32], [0.74, 0.24, 0.24], [0.16, 0.16, 0.18]),
+    ([0.34, 0.76, 0.38], [0.24, 0.58, 0.28], [0.22, 0.20, 0.18]),
+]
+
+
+def _normalize_char_id(raw_name: str) -> str:
+    cleaned = re.sub(r"\([^)]*\)", "", raw_name).strip().lower()
+    slug = re.sub(r"[^a-z0-9\u0900-\u097f]+", "_", cleaned).strip("_")
+    if not slug:
+        slug = f"char_{hashlib.md5(raw_name.encode('utf-8')).hexdigest()[:6]}"
+    if not re.match(r"^[a-z0-9_]+$", slug):
+        slug = f"char_{hashlib.md5(raw_name.encode('utf-8')).hexdigest()[:6]}"
+    return slug[:24]
+
+
+def _detect_location_from_text(text: str, default: str = "office") -> str:
+    lowered = text.lower()
+    if any(kw in lowered for kw in _MEETING_KEYWORDS):
+        return "meeting_room"
+    if any(kw in lowered for kw in _OFFICE_KEYWORDS):
+        return "office"
+    return default
+
+
+def _infer_dynamic_character_spec(
+    raw_name: str,
+    slot_idx: int,
+    script_context: str = "",
+) -> dict:
+    """Create a complete 3D character + voice spec dynamically from a script character name."""
+    char_id = _normalize_char_id(raw_name)
+    label = re.sub(r"\s+", " ", raw_name.strip()).upper()[:22]
+    tokens = set(re.findall(r"[a-z']+", raw_name.lower()))
+    ctx_lower = f"{raw_name} {script_context}".lower()
+
+    is_female = bool(tokens & _FEMALE_NAME_HINTS) or any(
+        w in raw_name.lower() for w in ("female", "woman", "girl", "madam", "ma'am", "lady")
+    )
+
+    role_style = "employee"
+    if any(w in raw_name.lower() for w in ("robot", "ai", "bot", "gpt")):
+        role_style = "robot"
+    elif any(w in raw_name.lower() for w in ("hr", "recruiter")):
+        role_style = "hr"
+    elif any(w in raw_name.lower() for w in ("client", "investor", "shark", "foreign", "john", "alex", "david", "smith")):
+        role_style = "client"
+    elif any(w in raw_name.lower() for w in ("guard", "security", "watchman", "police", "inspector")):
+        role_style = "guard"
+    elif any(w in raw_name.lower() for w in ("intern", "fresher", "junior", "student")):
+        role_style = "intern"
+    elif any(w in raw_name.lower() for w in ("pandit", "baba", "guru", "swami", "astrologer")):
+        role_style = "pandit"
+    elif any(w in raw_name.lower() for w in ("manager", "director", "lead", "vp", "sir", "verma", "sharma", "gupta")):
+        role_style = "manager"
+
+    seed_int = int(hashlib.sha256(char_id.encode("utf-8")).hexdigest()[:8], 16)
+    accent, shirt, pants = _DYNAMIC_PALETTES[(seed_int + slot_idx) % len(_DYNAMIC_PALETTES)]
+    skin = [0.89, 0.70, 0.55] if is_female else [0.84, 0.64, 0.49]
+    hair = [0.12, 0.09, 0.08]
+    shoes = [0.12, 0.10, 0.12]
+    hair_style = "ponytail" if is_female else "short"
+    outfit_style = "formal"
+    glasses = False
+    tie = False
+    mustache = False
+    prop = "none"
+    height_scale = 0.96 if is_female else 1.00
+
+    if role_style == "robot":
+        skin = [0.76, 0.80, 0.86]
+        shirt = [0.22, 0.58, 0.78]
+        accent = [0.25, 0.90, 0.98]
+        hair = [0.35, 0.42, 0.50]
+        outfit_style = "robot"
+        hair_style = "robot"
+        glasses = True
+    elif role_style == "hr":
+        shirt = [0.96, 0.96, 0.98]
+        accent = [0.94, 0.34, 0.60]
+        outfit_style = "blazer"
+        hair_style = "bun" if is_female else "short"
+        glasses = True
+        prop = "clipboard"
+    elif role_style == "client":
+        skin = [0.93, 0.78, 0.68]
+        hair = [0.46, 0.32, 0.16]
+        shirt = [0.95, 0.96, 0.98]
+        pants = [0.14, 0.16, 0.22]
+        accent = [0.22, 0.72, 0.96]
+        outfit_style = "blazer"
+        tie = not is_female
+        glasses = True
+        prop = "laptop"
+    elif role_style == "guard":
+        shirt = [0.72, 0.62, 0.42]
+        pants = [0.42, 0.36, 0.24]
+        accent = [0.92, 0.68, 0.18]
+        outfit_style = "uniform"
+        hair_style = "cap"
+        mustache = not is_female
+        prop = "register"
+        height_scale = 1.02
+    elif role_style == "intern":
+        outfit_style = "hoodie"
+        hair_style = "long" if is_female else "spiky"
+        height_scale = 0.94
+        prop = "coffee"
+    elif role_style == "pandit":
+        shirt = [0.96, 0.56, 0.14]
+        pants = [0.94, 0.92, 0.86]
+        accent = [1.0, 0.72, 0.20]
+        outfit_style = "kurta"
+        hair_style = "bald_side"
+        mustache = True
+        prop = "register"
+    elif role_style == "manager":
+        outfit_style = "blazer"
+        tie = not is_female
+        glasses = "glasses" in ctx_lower or (seed_int % 2 == 0)
+        mustache = (not is_female) and (seed_int % 3 == 0)
+        prop = "clipboard" if is_female else "laptop"
+
+    # Voice selection with distinct pitch/rate per character slot
+    if role_style == "client" and not any(w in raw_name.lower() for w in ("sharma", "verma", "gupta", "patel")):
+        voice = "en-IN-NeerjaNeural" if is_female else "en-IN-PrabhatNeural"
+        pitch_val = (slot_idx % 3 - 1) * 4
+        rate_val = 10
+    elif is_female:
+        voice = "hi-IN-SwaraNeural"
+        pitch_val = 2 + (slot_idx % 3) * 4
+        rate_val = 12 + (slot_idx % 2) * 4
+    else:
+        voice = "hi-IN-MadhurNeural"
+        pitch_offsets = [-8, 6, -4, 10, 2]
+        pitch_val = pitch_offsets[slot_idx % len(pitch_offsets)]
+        rate_val = 12 + (slot_idx % 3) * 3
+
+    if role_style == "robot":
+        pitch_val = -14
+        rate_val = 18
+
+    office_spot, office_yaw = EXTRA_OFFICE_SPOTS[slot_idx % len(EXTRA_OFFICE_SPOTS)]
+    meeting_spot, meeting_yaw, meeting_seated = EXTRA_MEETING_SPOTS[slot_idx % len(EXTRA_MEETING_SPOTS)]
+
+    return {
+        "id": char_id,
+        "name": label,
+        "label": label,
+        "color": accent,
+        "voice": voice,
+        "rate": f"+{rate_val}%",
+        "pitch": f"{pitch_val:+d}Hz",
+        "role_style": role_style,
+        "gender": "female" if is_female else "male",
+        "accent": accent,
+        "skin": skin,
+        "shirt": shirt,
+        "pants": pants,
+        "shoes": shoes,
+        "hair": hair,
+        "hair_style": hair_style,
+        "outfit_style": outfit_style,
+        "glasses": glasses,
+        "tie": tie,
+        "mustache": mustache,
+        "prop": prop,
+        "height_scale": height_scale,
+        "office_pos": list(office_spot),
+        "office_yaw": office_yaw,
+        "meeting_pos": list(meeting_spot),
+        "meeting_yaw": meeting_yaw,
+        "meeting_seated": meeting_seated,
+    }
+
+
+def _extract_new_characters_from_prompt(prompt_text: str) -> list[str]:
+    """Detect new character names mentioned in a descriptive prompt (e.g., 'new char HR Priya')."""
+    candidates: list[str] = []
+    seen_ids: set[str] = set(SPEAKER_STYLE.keys())
+
+    patterns = [
+        r"(?:new\s+char(?:acter)?|add\s+char(?:acter)?|with\s+char(?:acter)?|char(?:acter)?)\s*[:=-]?\s*([A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)?)",
+        r"\b(HR\s+[A-Z][a-zA-Z]+|Client\s+[A-Z][a-zA-Z]+|Intern\s+[A-Z][a-zA-Z]+|Manager\s+[A-Z][a-zA-Z]+|Guard\s+[A-Z][a-zA-Z]+|Boss\s+Wife|Pandit\s+Ji|AI\s+Robot|Doctor\s+[A-Z][a-zA-Z]+|Investor\s+[A-Z][a-zA-Z]+)\b",
+    ]
+    for pat in patterns:
+        for m in re.finditer(pat, prompt_text):
+            raw = m.group(1).strip(" .,:;!?")
+            if not raw:
+                continue
+            cid = _normalize_char_id(raw)
+            if cid in seen_ids or cid in _NON_SPEAKER_PREFIXES:
+                continue
+            if raw.lower() in ("meeting", "meeting room", "office", "room"):
+                continue
+            seen_ids.add(cid)
+            candidates.append(raw)
+    return candidates[:4]
+
+
+def _get_character_cam_preset(
+    speaker_id: str,
+    location: str,
+    dynamic_chars: dict[str, dict],
+) -> dict:
+    if speaker_id == "narrator":
+        return CAMERA_PRESETS["wide_meeting" if location == "meeting_room" else "wide_office"]
+
+    if location == "meeting_room":
+        if speaker_id in CORE_MEETING_LAYOUT:
+            lay = CORE_MEETING_LAYOUT[speaker_id]
+            return _char_focus_preset(
+                lay["pos"],
+                lay["yaw"],
+                lay["height_scale"],
+                seated=bool(lay.get("seated", True)),
+            )
+        if speaker_id in dynamic_chars:
+            dc = dynamic_chars[speaker_id]
+            pos = tuple(dc["meeting_pos"])
+            return _char_focus_preset(
+                (float(pos[0]), float(pos[1]), float(pos[2])),
+                float(dc["meeting_yaw"]),
+                float(dc["height_scale"]),
+                seated=bool(dc.get("meeting_seated", True)),
+            )
+        return CAMERA_PRESETS["wide_meeting"]
+
+    if speaker_id in CORE_OFFICE_LAYOUT:
+        lay = CORE_OFFICE_LAYOUT[speaker_id]
+        return _char_focus_preset(lay["pos"], lay["yaw"], lay["height_scale"])
+    if speaker_id in dynamic_chars:
+        dc = dynamic_chars[speaker_id]
+        pos = tuple(dc["office_pos"])
+        return _char_focus_preset(
+            (float(pos[0]), float(pos[1]), float(pos[2])),
+            float(dc["office_yaw"]),
+            float(dc["height_scale"]),
+        )
+    return CAMERA_PRESETS["wide_office"]
+
+
+def _resolve_shot(
+    raw_shot: dict,
+    index: int,
+    dynamic_chars: dict[str, dict] | None = None,
+    default_location: str = "office",
+) -> dict:
+    dyn = dynamic_chars or {}
+    raw_speaker = str(raw_shot.get("speaker", "narrator")).strip()
+    speaker = raw_speaker.lower()
+    if speaker not in SPEAKER_STYLE and speaker not in dyn:
+        norm_sp = _normalize_char_id(raw_speaker)
+        if norm_sp in dyn:
+            speaker = norm_sp
+        else:
+            speaker = "narrator"
+
+    style = SPEAKER_STYLE.get(speaker) or dyn.get(speaker) or SPEAKER_STYLE["narrator"]
+    location = str(raw_shot.get("location") or default_location or "office").lower()
+    if location not in ("office", "meeting_room"):
+        location = "office"
+
+    cam_name = str(raw_shot.get("camera", "")).strip()
+    if location == "meeting_room":
+        if cam_name == "outro_wide":
+            cam = CAMERA_PRESETS["outro_meeting"]
+        elif cam_name in ("wide_office", "chaos_pan", "wide_meeting"):
+            cam = CAMERA_PRESETS["wide_meeting"]
+        elif speaker != "narrator":
+            cam = _get_character_cam_preset(speaker, "meeting_room", dyn)
+        else:
+            cam = CAMERA_PRESETS["wide_meeting"]
+    else:
+        if cam_name in CAMERA_PRESETS:
+            cam = CAMERA_PRESETS[cam_name]
+        elif speaker in dyn:
+            cam = _get_character_cam_preset(speaker, "office", dyn)
+        else:
+            cam = CAMERA_PRESETS.get(f"{speaker}_closeup", CAMERA_PRESETS["wide_office"])
 
     text = str(raw_shot.get("text", "")).strip() or "..."
     voice_text = str(raw_shot.get("voice_text", text)).strip() or text
     words = len(text.split())
     fallback_duration = max(1.8, min(4.2, 0.95 + words * 0.21))
 
+    known_ids = set(SPEAKER_STYLE.keys()) | set(dyn.keys())
     raw_expr = raw_shot.get("expr", {})
     clean_expr = {}
     if isinstance(raw_expr, dict):
         for k, v in raw_expr.items():
-            if k in SPEAKER_STYLE and str(v) in VALID_EXPRS:
+            if k in known_ids and str(v) in VALID_EXPRS:
                 clean_expr[k] = str(v)
 
     raw_actions = raw_shot.get("actions", {})
@@ -1517,7 +1866,7 @@ def _resolve_shot(raw_shot: dict, index: int) -> dict:
     if isinstance(raw_actions, dict):
         for k, v in raw_actions.items():
             act = str(v)
-            if k not in SPEAKER_STYLE or act not in VALID_ACTIONS or not act:
+            if k not in known_ids or act not in VALID_ACTIONS or not act:
                 continue
             if act == "big_head" or (k == speaker and act == "float"):
                 continue
@@ -1540,6 +1889,7 @@ def _resolve_shot(raw_shot: dict, index: int) -> dict:
 
     resolved = {
         "index": index,
+        "location": location,
         "speaker": speaker,
         "speaker_name": style["name"],
         "color": style["color"],
@@ -1685,10 +2035,14 @@ def _try_generate_ai_episode(
     )
     prompt = (
         "You write 3D YouTube Shorts scripts for 'MALIK JI PRO MAX'.\n"
-        "Cast (ONLY use these speaker IDs): malik (toxic sigma cheapskate boss Malik Ji), "
-        "mona (Malik Ji's overly dramatic personal secretary / PA who takes notes and accidentally leaks his secrets), "
+        "Core cast speaker IDs: malik (toxic sigma cheapskate boss Malik Ji), "
+        "mona (Malik Ji's overly dramatic personal secretary / PA), "
         "chintu (panicking Gen-Z employee), tanvi (savage witty colleague), "
         "chacha (chaotic samosa-loving uncle), narrator (fast meme storyteller).\n"
+        "If the user's topic/script introduces ANY new character (e.g. HR Priya, Client John, Intern Raju), "
+        "use a snake_case speaker ID like 'hr_priya' and include them in an optional `characters` list "
+        "with keys: id, label, gender ('male'|'female'), role_style ('hr'|'client'|'intern'|'guard'|'manager'|'pandit'|'robot'|'employee').\n"
+        "Allowed shot `location`: 'office' or 'meeting_room' (set 'meeting_room' whenever the script/topic involves a meeting room or conference).\n"
         f"Allowed cameras: {', '.join(CAMERA_PRESETS.keys())}.\n"
         f"Allowed expressions: {', '.join(sorted(VALID_EXPRS))}.\n"
         "Allowed character actions: panic, hype, sigma_lean (never spin backwards; keep Malik Ji calm with sigma_lean only, no speed_lines, no camera shake on Malik Ji).\n"
@@ -1699,7 +2053,8 @@ def _try_generate_ai_episode(
         f"{topic_line}\n"
         f"{recent_block}"
         "Return ONLY valid JSON with keys: title (max 34 chars), youtube_title (curiosity hook with #Shorts, max 95 chars), "
-        "and shots (list of 8-10 snappy shots including Mona as Boss's PA, each <= 15 words, "
+        "location ('office' or 'meeting_room'), optional meeting_board (short text for conference whiteboard), "
+        "optional characters (for any new characters), and shots (list of 8-10 snappy shots, each <= 15 words, "
         "opening Shot 1 with an instant 2-second scroll-stopping hook, punchy Hindi/Hinglish brainrot comedy, "
         "and ending with a loopable or comment-sparking narrator cliffhanger)."
     )
@@ -1771,6 +2126,13 @@ def _build_procedural_brainrot_episode(
     else:
         arc = _pick_non_repeating_arc(day_string, recent_titles or [])
 
+    location = _detect_location_from_text(topic or "", default="office")
+    new_char_names = _extract_new_characters_from_prompt(topic or "")
+    dynamic_chars: dict[str, dict] = {}
+    for idx, cname in enumerate(new_char_names):
+        spec = _infer_dynamic_character_spec(cname, idx, script_context=topic or "")
+        dynamic_chars[spec["id"]] = spec
+
     hook_text, hook_voice = arc["hook"]
     rule_text, rule_voice, rule_stamp = arc["malik_rule"]
     mona_text, mona_voice, mona_stamp = arc.get("mona_note") or rng.choice(MONA_SECRETARY_NOTES)
@@ -1788,22 +2150,32 @@ def _build_procedural_brainrot_episode(
 
     title = arc["title"]
     yt_title = arc["youtube_title"]
+    meeting_board = "EMERGENCY MEETING\nQ4 TARGET: +500%\nBUDGET: ₹0"
     if topic:
         clean_topic = " ".join(topic.strip().split())
         if clean_topic:
             short_topic = clean_topic[:26].upper()
             title = f"{short_topic} 💀"
             yt_title = f"{clean_topic[:55]} 😂 | Malik Ji Pro Max #Shorts"
-            hook_text = f"Breaking Brainrot ({clean_topic[:32]}): {hook_text}"
-            hook_voice = f"ब्रेकिंग ब्रेनरॉट! {hook_voice}"
+            if location == "meeting_room":
+                hook_text = f"Emergency Meeting Room mein bawal! {clean_topic[:36]}!"
+                hook_voice = f"इमरजेंसी मीटिंग रूम में बवाल! {hook_voice}"
+                meeting_board = f"MEETING AGENDA:\n{clean_topic[:28].upper()}\nBUDGET: ₹500"
+            else:
+                hook_text = f"Breaking Brainrot ({clean_topic[:32]}): {hook_text}"
+                hook_voice = f"ब्रेकिंग ब्रेनरॉट! {hook_voice}"
 
-    shots = [
+    wide_cam = "wide_meeting" if location == "meeting_room" else "wide_office"
+    outro_cam = "outro_meeting" if location == "meeting_room" else "outro_wide"
+
+    shots: list[dict] = [
         {
             "speaker": "narrator",
-            "camera": "wide_office",
+            "location": location,
+            "camera": wide_cam,
             "text": hook_text,
             "voice_text": hook_voice,
-            "stamp": "BRAINROT ALERT 🚨",
+            "stamp": "MEETING ROOM 🚨" if location == "meeting_room" else "BRAINROT ALERT 🚨",
             "stamp_color": [1.0, 0.85, 0.30],
             "sfx": "boom",
             "flash": True,
@@ -1811,6 +2183,7 @@ def _build_procedural_brainrot_episode(
         },
         {
             "speaker": "malik",
+            "location": location,
             "camera": "malik_closeup",
             "text": rule_text,
             "voice_text": rule_voice,
@@ -1820,29 +2193,62 @@ def _build_procedural_brainrot_episode(
             "expr": {"malik": "angry"},
             "actions": {"malik": malik_act} if malik_act else {},
         },
-        {
-            "speaker": "mona",
-            "camera": rng.choice(["mona_closeup", "mona_zoom"]),
-            "text": mona_text,
-            "voice_text": mona_voice,
-            "stamp": mona_stamp,
-            "stamp_color": [1.0, 0.80, 0.90],
-            "sfx": "ding",
-            "expr": {"mona": "smug"},
-            "actions": {"mona": mona_act} if mona_act else {},
-        },
-        {
-            "speaker": "chintu",
-            "camera": "chintu_walk",
-            "text": chintu_text,
-            "voice_text": chintu_voice,
-            "walk": {"char": "chintu", "from": [-1.55, 0.0, -1.35], "to": [-1.55, 0.0, 0.20]},
-            "sfx": "glitch",
-            "expr": {"chintu": "shocked"},
-            "actions": {"chintu": chintu_act} if chintu_act else {},
-        },
+    ]
+
+    if dynamic_chars:
+        for d_idx, (cid, spec) in enumerate(dynamic_chars.items()):
+            d_label = spec["label"].title()
+            if d_idx == 0:
+                d_line = f"Malik Ji, yeh {clean_topic[:24] if topic else 'naya rule'} meeting mein pass nahi ho sakta!"
+            else:
+                d_line = f"Wait... {d_label} bhi shock mein hai! Yeh company chala kaise rahe ho?!"
+            shots.append(
+                {
+                    "speaker": cid,
+                    "location": location,
+                    "camera": f"{cid}_closeup",
+                    "text": d_line,
+                    "voice_text": d_line,
+                    "stamp": f"NEW ENTRY: {spec['label'][:14]} ⚡",
+                    "stamp_color": [0.75, 0.92, 1.0],
+                    "sfx": "glitch",
+                    "expr": {cid: "shocked" if d_idx % 2 == 0 else "angry"},
+                }
+            )
+    else:
+        shots.append(
+            {
+                "speaker": "mona",
+                "location": location,
+                "camera": rng.choice(["mona_closeup", "mona_zoom"]),
+                "text": mona_text,
+                "voice_text": mona_voice,
+                "stamp": mona_stamp,
+                "stamp_color": [1.0, 0.80, 0.90],
+                "sfx": "ding",
+                "expr": {"mona": "smug"},
+                "actions": {"mona": mona_act} if mona_act else {},
+            }
+        )
+
+    chintu_shot: dict = {
+        "speaker": "chintu",
+        "location": location,
+        "camera": "chintu_closeup" if location == "meeting_room" else "chintu_walk",
+        "text": chintu_text,
+        "voice_text": chintu_voice,
+        "sfx": "glitch",
+        "expr": {"chintu": "shocked"},
+        "actions": {"chintu": chintu_act} if chintu_act else {},
+    }
+    if location != "meeting_room":
+        chintu_shot["walk"] = {"char": "chintu", "from": [-1.55, 0.0, -1.35], "to": [-1.55, 0.0, 0.20]}
+    shots.append(chintu_shot)
+
+    shots.extend([
         {
             "speaker": "tanvi",
+            "location": location,
             "camera": rng.choice(["tanvi_zoom", "tanvi_closeup"]),
             "text": tanvi_text,
             "voice_text": tanvi_voice,
@@ -1853,15 +2259,17 @@ def _build_procedural_brainrot_episode(
         },
         {
             "speaker": "narrator",
-            "camera": "wide_office",
-            "text": "Aur phir office ka dimaag poora hang ho gaya!",
-            "voice_text": "और फिर ऑफ़िस का दिमाग़ पूरा हैंग हो गया!",
+            "location": location,
+            "camera": wide_cam,
+            "text": "Aur phir poori meeting room ka system hang ho gaya!" if location == "meeting_room" else "Aur phir office ka dimaag poora hang ho gaya!",
+            "voice_text": "और फिर पूरी मीटिंग रूम का सिस्टम हैंग हो गया!" if location == "meeting_room" else "और फिर ऑफ़िस का दिमाग़ पूरा हैंग हो गया!",
             "black_card": black_card,
             "sfx": "glitch",
             "flash": True,
         },
         {
             "speaker": "malik",
+            "location": location,
             "camera": rng.choice(["malik_closeup", "malik_pan"]),
             "text": double_text,
             "voice_text": double_voice,
@@ -1874,6 +2282,7 @@ def _build_procedural_brainrot_episode(
         },
         {
             "speaker": "chacha",
+            "location": location,
             "camera": rng.choice(["chacha_zoom", "chacha_closeup"]),
             "text": chacha_text,
             "voice_text": chacha_voice,
@@ -1885,17 +2294,21 @@ def _build_procedural_brainrot_episode(
         },
         {
             "speaker": "narrator",
-            "camera": "outro_wide",
+            "location": location,
+            "camera": outro_cam,
             "text": outro_text,
             "voice_text": outro_voice,
             "stamp": outro_stamp,
             "sfx": "ding",
         },
-    ]
+    ])
 
     return {
         "title": title,
         "youtube_title": yt_title,
+        "location": location,
+        "meeting_board": meeting_board,
+        "characters": list(dynamic_chars.values()),
         "shots": shots,
     }
 
@@ -1929,14 +2342,14 @@ _SPEAKER_ALIAS_MAP = {
     "सूत्रधार": "narrator",
 }
 
-_SPEAKER_SPLIT_RE = re.compile(
-    r"(?<!\S)("
-    + "|".join(re.escape(k) for k in sorted(_SPEAKER_ALIAS_MAP.keys(), key=len, reverse=True))
-    + r")\s*:",
-    flags=re.IGNORECASE,
+_GENERIC_SPEAKER_SPLIT_RE = re.compile(
+    r"(?<!\S)([A-Za-z\u0900-\u097F][A-Za-z0-9\u0900-\u097F ._()'-]{0,28}?)\s*:",
+    flags=re.UNICODE,
 )
 _SCENE_SPLIT_RE = re.compile(r"(?<!\S)(Scene\s+\d+\b)", flags=re.IGNORECASE)
 _SCENE_LINE_RE = re.compile(r"^Scene\s+\d+\s*(?:[–—\-:]\s*(.*))?$", flags=re.IGNORECASE)
+_LOCATION_LINE_RE = re.compile(r"^(?:Location|Setting|Room|Place)\s*:\s*(.+)$", flags=re.IGNORECASE)
+_STAGE_CUE_RE = re.compile(r"\(([^)]{1,45})\)")
 _TRAILING_STAGE_RE = re.compile(
     r"\s*(?:\(?\s*(?:everyone laughs|all laugh|laughing|end scene|the end)\s*\.?!?\)?)\s*$",
     flags=re.IGNORECASE,
@@ -1946,31 +2359,44 @@ _TRAILING_STAGE_RE = re.compile(
 def _split_custom_script_lines(raw_text: str) -> list[str]:
     normalized = raw_text.replace("\r\n", "\n").replace("\r", "\n").strip()
     normalized = _SCENE_SPLIT_RE.sub(r"\n\1", normalized)
-    normalized = _SPEAKER_SPLIT_RE.sub(lambda m: f"\n{m.group(1)}:", normalized)
+
+    def _split_speaker(match: re.Match) -> str:
+        cand = match.group(1).strip()
+        cand_low = cand.lower()
+        if cand_low in _NON_SPEAKER_PREFIXES or cand_low.isdigit():
+            return match.group(0)
+        if cand_low in ("location", "setting", "room", "place"):
+            return f"\n{cand}:"
+        if cand_low in _SPEAKER_ALIAS_MAP or len(cand.split()) <= 3:
+            return f"\n{cand}:"
+        return match.group(0)
+
+    normalized = _GENERIC_SPEAKER_SPLIT_RE.sub(_split_speaker, normalized)
     return [line.strip() for line in normalized.splitlines() if line.strip()]
 
 
-def _infer_line_expr(speaker: str, line_text: str) -> dict[str, str]:
-    lowered = line_text.lower()
+def _infer_line_expr(speaker: str, line_text: str, cue_text: str = "") -> dict[str, str]:
+    combined = f"{line_text} {cue_text}".lower()
+    for expr_name in ("angry", "shocked", "tired", "smug"):
+        if expr_name in cue_text.lower():
+            return {speaker: expr_name}
     if speaker == "malik":
-        if "!" in line_text or "?" in line_text or any(w in lowered for w in ("दोगुना", "अरे", "क्या बोला", "कॉमेडी", "खत्म")):
+        if "!" in line_text or "?" in line_text or any(w in combined for w in ("दोगुना", "अरे", "क्या बोला", "कॉमेडी", "खत्म", "fired", "cut")):
             return {"malik": "angry"}
         return {"malik": "smug"}
     if speaker == "chintu":
-        if "?" in line_text or any(w in lowered for w in ("भाई", "फैमिली", "सैलरी", "दोगुनी")):
+        if "?" in line_text or any(w in combined for w in ("भाई", "फैमिली", "सैलरी", "दोगुनी", "sir", "kya")):
             return {"chintu": "shocked"}
         return {"chintu": "tired"}
-    if speaker == "tanvi":
-        return {"tanvi": "smug"}
-    if speaker == "mona":
-        return {"mona": "smug"}
-    if speaker == "chacha":
-        return {"chacha": "smug"}
-    return {}
+    if speaker in ("tanvi", "mona", "chacha"):
+        return {speaker: "smug"}
+    if "?" in line_text or "!" in line_text:
+        return {speaker: "shocked"}
+    return {speaker: "smug"}
 
 
 def _parse_custom_script_episode(script_text: str, day_string: str) -> dict | None:
-    """Parse a user-supplied multi-line or flattened Scene/Speaker script into 3D shots."""
+    """Parse a user-supplied multi-line or flattened Scene/Speaker script (with dynamic chars & rooms) into 3D shots."""
     lines = _split_custom_script_lines(script_text)
     if not lines:
         return None
@@ -1985,56 +2411,102 @@ def _parse_custom_script_episode(script_text: str, day_string: str) -> dict | No
     }
 
     parsed_shots: list[dict] = []
+    dynamic_chars: dict[str, dict] = {}
+    current_location = _detect_location_from_text(script_text, default="office")
     pending_scene_stamp = ""
     first_scene_title = ""
     saw_laugh = False
+    meeting_board = ""
 
     for line in lines:
         scene_match = _SCENE_LINE_RE.match(line)
         if scene_match:
             scene_label = (scene_match.group(1) or "").strip(" –—-:")
+            current_location = _detect_location_from_text(line, default=current_location)
             if scene_label:
                 if not first_scene_title:
                     first_scene_title = scene_label
                 pending_scene_stamp = scene_label.upper()[:24]
+                if current_location == "meeting_room" and not meeting_board:
+                    meeting_board = f"MEETING:\n{scene_label.upper()[:26]}"
+            continue
+
+        loc_match = _LOCATION_LINE_RE.match(line)
+        if loc_match:
+            loc_val = loc_match.group(1).strip()
+            current_location = _detect_location_from_text(loc_val, default=current_location)
+            if not first_scene_title:
+                first_scene_title = loc_val
+            if current_location == "meeting_room" and not meeting_board:
+                meeting_board = f"MEETING:\n{loc_val.upper()[:26]}"
             continue
 
         if _TRAILING_STAGE_RE.fullmatch(line):
             saw_laugh = True
             continue
 
-        sp_match = re.match(
-            r"^("
-            + "|".join(re.escape(k) for k in sorted(_SPEAKER_ALIAS_MAP.keys(), key=len, reverse=True))
-            + r")\s*:\s*(.+)$",
-            line,
-            flags=re.IGNORECASE,
-        )
+        # Bracketed scene/location cue like [Meeting Room]
+        if line.startswith("[") and line.endswith("]"):
+            current_location = _detect_location_from_text(line, default=current_location)
+            pending_scene_stamp = line.strip("[] ").upper()[:24]
+            continue
+
+        sp_match = re.match(r"^([A-Za-z\u0900-\u097F][A-Za-z0-9\u0900-\u097F ._()'-]{0,28}?)\s*:\s*(.+)$", line)
         if not sp_match:
+            current_location = _detect_location_from_text(line, default=current_location)
             if parsed_shots:
                 parsed_shots[-1]["text"] = f"{parsed_shots[-1]['text']} {line}".strip()
                 parsed_shots[-1]["voice_text"] = parsed_shots[-1]["text"]
             continue
 
-        alias = sp_match.group(1).strip().lower()
-        speaker = _SPEAKER_ALIAS_MAP.get(alias, "narrator")
+        raw_name = sp_match.group(1).strip()
+        alias = raw_name.lower()
+        if alias in _NON_SPEAKER_PREFIXES:
+            continue
+
+        if alias in _SPEAKER_ALIAS_MAP:
+            speaker = _SPEAKER_ALIAS_MAP[alias]
+        else:
+            speaker = _normalize_char_id(raw_name)
+            if speaker not in SPEAKER_STYLE and speaker not in dynamic_chars:
+                dynamic_chars[speaker] = _infer_dynamic_character_spec(
+                    raw_name,
+                    len(dynamic_chars),
+                    script_context=script_text,
+                )
+
         dialogue = sp_match.group(2).strip()
         if _TRAILING_STAGE_RE.search(dialogue):
             saw_laugh = True
             dialogue = _TRAILING_STAGE_RE.sub("", dialogue).strip()
+
+        cues = " ".join(_STAGE_CUE_RE.findall(dialogue))
+        if cues:
+            current_location = _detect_location_from_text(cues, default=current_location)
+            dialogue = _STAGE_CUE_RE.sub("", dialogue).strip()
         if not dialogue:
             continue
 
         words = len(dialogue.split())
-        est_duration = max(1.9, min(4.8, 0.9 + words * 0.28))
+        est_duration = max(1.8, min(4.5, 0.85 + words * 0.25))
+        actions: dict[str, str] = {}
+        if "panic" in cues.lower():
+            actions[speaker] = "panic"
+        elif "sigma" in cues.lower():
+            actions[speaker] = "sigma_lean"
+        elif "hype" in cues.lower():
+            actions[speaker] = "hype"
+
         shot: dict = {
             "speaker": speaker,
-            "camera": camera_by_speaker.get(speaker, "wide_office"),
+            "location": current_location,
+            "camera": camera_by_speaker.get(speaker, f"{speaker}_closeup"),
             "text": dialogue,
-            "voice_text": dialogue,
+            "voice_text": dialogue.replace("Malik Ji", "मालिक जी").replace("malik ji", "मालिक जी"),
             "duration": round(est_duration, 2),
-            "expr": _infer_line_expr(speaker, dialogue),
-            "sfx": "boom" if ("!" in dialogue and speaker == "malik") else ("ding" if speaker in ("tanvi", "mona", "chacha") and "?" in dialogue else ""),
+            "expr": _infer_line_expr(speaker, dialogue, cues) if speaker != "narrator" else {},
+            "actions": actions,
+            "sfx": "boom" if ("!" in dialogue and speaker == "malik") else ("ding" if "?" in dialogue else ""),
         }
         if pending_scene_stamp:
             shot["stamp"] = pending_scene_stamp
@@ -2049,12 +2521,17 @@ def _parse_custom_script_episode(script_text: str, day_string: str) -> dict | No
             parsed_shots[-1]["stamp"] = "HAHAHA 😂"
         parsed_shots[-1]["sfx"] = parsed_shots[-1].get("sfx") or "ding"
 
-    title_base = first_scene_title or "MALIK JI OFFICE DRAMA"
+    any_meeting = any(s.get("location") == "meeting_room" for s in parsed_shots)
+    dominant_location = "meeting_room" if any_meeting else "office"
+    title_base = first_scene_title or ("MEETING ROOM DRAMA" if dominant_location == "meeting_room" else "MALIK JI OFFICE DRAMA")
     title = f"{title_base[:28].upper()} 😂"
     yt_title = f"{title_base[:55]} 😂 | Malik Ji Pro Max #Shorts"
     return {
         "title": title,
         "youtube_title": yt_title,
+        "location": dominant_location,
+        "meeting_board": meeting_board or "Q4 MEETING AGENDA\n1. NO SALARY HIKE\n2. MORE CHAI",
+        "characters": list(dynamic_chars.values()),
         "shots": parsed_shots,
     }
 
@@ -2063,8 +2540,13 @@ def resolve_episode_or_topic(
     raw_episode: str | int | None,
     raw_topic: str | None = None,
 ) -> tuple[int | None, str | None]:
-    """Allow --episode to be either an integer template index or a pasted script/topic."""
+    """Allow --episode to be either an integer template index or a pasted script/topic (or .txt path)."""
     clean_topic = (raw_topic or "").strip() or None
+    if clean_topic and len(clean_topic) < 260 and "\n" not in clean_topic:
+        cand_path = Path(clean_topic)
+        if cand_path.is_file():
+            clean_topic = cand_path.read_text(encoding="utf-8").strip() or clean_topic
+
     if raw_episode is None:
         return None, clean_topic
     if isinstance(raw_episode, int):
@@ -2074,6 +2556,9 @@ def resolve_episode_or_topic(
         return None, clean_topic
     if re.fullmatch(r"[+-]?\d+", text):
         return int(text), clean_topic
+    cand_ep_path = Path(text)
+    if len(text) < 260 and "\n" not in text and cand_ep_path.is_file():
+        text = cand_ep_path.read_text(encoding="utf-8").strip() or text
     return None, (clean_topic or text)
 
 
@@ -2181,6 +2666,12 @@ def _build_discovery_metadata(
     for sp_id, sp_tag in speaker_tags.items():
         if sp_id in speakers:
             base_tags.append(sp_tag)
+    for shot in shots:
+        sp_id = str(shot.get("speaker", ""))
+        if sp_id and sp_id not in speaker_tags and sp_id != "narrator":
+            sp_label = str(shot.get("speaker_name", "")).title()
+            if sp_label and sp_label not in base_tags:
+                base_tags.append(sp_label)
 
     seen_tags: set[str] = set()
     final_tags: list[str] = []
@@ -2243,6 +2734,47 @@ def _build_discovery_metadata(
     }
 
 
+def _collect_episode_dynamic_characters(template: dict) -> dict[str, dict]:
+    """Ensure every character referenced in template['characters'] or shots has a complete dynamic spec."""
+    dynamic_chars: dict[str, dict] = {}
+    for item in template.get("characters", []) or []:
+        if not isinstance(item, dict):
+            continue
+        raw_name = str(item.get("label") or item.get("name") or item.get("id") or "").strip()
+        if not raw_name:
+            continue
+        cid = _normalize_char_id(str(item.get("id") or raw_name))
+        if cid in SPEAKER_STYLE or cid in dynamic_chars:
+            continue
+        spec = _infer_dynamic_character_spec(raw_name, len(dynamic_chars))
+        # Preserve any explicit fields already inferred or provided by AI/script parser
+        for key in (
+            "voice", "rate", "pitch", "role_style", "gender", "accent", "skin",
+            "shirt", "pants", "shoes", "hair", "hair_style", "outfit_style",
+            "glasses", "tie", "mustache", "prop", "height_scale",
+            "office_pos", "office_yaw", "meeting_pos", "meeting_yaw", "meeting_seated",
+        ):
+            if key in item and item[key] is not None:
+                spec[key] = item[key]
+        if item.get("label"):
+            spec["label"] = str(item["label"]).upper()[:22]
+            spec["name"] = spec["label"]
+        dynamic_chars[cid] = spec
+
+    for raw_shot in template.get("shots", []) or []:
+        if not isinstance(raw_shot, dict):
+            continue
+        raw_sp = str(raw_shot.get("speaker", "narrator")).strip()
+        low_sp = raw_sp.lower()
+        if low_sp in SPEAKER_STYLE or low_sp in dynamic_chars:
+            continue
+        cid = _normalize_char_id(raw_sp)
+        if cid not in SPEAKER_STYLE and cid not in dynamic_chars:
+            dynamic_chars[cid] = _infer_dynamic_character_spec(raw_sp, len(dynamic_chars))
+
+    return dynamic_chars
+
+
 def build_3d_episode(
     day_string: str | None = None,
     episode_idx: int | None = None,
@@ -2272,21 +2804,36 @@ def build_3d_episode(
             recent_titles=recent_titles,
         )
 
-    shots = [_resolve_shot(s, i) for i, s in enumerate(template["shots"], start=1)]
+    dynamic_chars = _collect_episode_dynamic_characters(template)
+    default_location = str(template.get("location") or _detect_location_from_text(topic or "", "office"))
+    if default_location not in ("office", "meeting_room"):
+        default_location = "office"
+
+    shots = [
+        _resolve_shot(s, i, dynamic_chars=dynamic_chars, default_location=default_location)
+        for i, s in enumerate(template["shots"], start=1)
+    ]
+    if any(s.get("location") == "meeting_room" for s in shots):
+        default_location = "meeting_room"
+
     yt_title = str(template.get("youtube_title") or f"Malik Ji Pro Max {day_string} #Shorts")[:100]
     ep_title = str(template.get("title") or "MALIK JI BRAINROT 💀")[:42]
     meta = _build_discovery_metadata(ep_title=ep_title, yt_title=yt_title, shots=shots, topic=topic)
 
-    return {
+    episode = {
         "series": "MALIK JI PRO MAX",
         "date": day_string,
         "title": ep_title,
+        "location": default_location,
+        "meeting_board": str(template.get("meeting_board") or "Q4 BOARD MEETING\nTargets: +500%\nBudget: ₹500"),
+        "characters": list(dynamic_chars.values()),
         "youtube_title": meta["youtube_title"],
         "youtube_description": meta["youtube_description"],
         "youtube_tags": meta["youtube_tags"],
         "instagram_caption": meta["instagram_caption"],
         "shots": shots,
     }
+    return optimize_episode_for_algorithm(episode)
 
 
 async def _synthesize_shot_voice(
@@ -2348,13 +2895,20 @@ async def generate_3d_voices(episode: dict, audio_dir: Path) -> list[Path]:
     for old_file in audio_dir.glob("shot_*.mp3"):
         old_file.unlink()
 
+    char_voice_map = {
+        str(c["id"]): c
+        for c in (episode.get("characters") or [])
+        if isinstance(c, dict) and c.get("id")
+    }
+
     generated: list[Path] = []
     for i, shot in enumerate(episode["shots"]):
         if i > 0:
             await asyncio.sleep(0.45)
         idx = int(shot["index"])
         out_path = audio_dir / f"shot_{idx:02d}.mp3"
-        style = SPEAKER_STYLE[shot["speaker"]]
+        sp_id = shot["speaker"]
+        style = SPEAKER_STYLE.get(sp_id) or char_voice_map.get(sp_id) or SPEAKER_STYLE["narrator"]
         used_voice = await _synthesize_shot_voice(
             shot["voice_text"],
             style["voice"],
@@ -2362,8 +2916,10 @@ async def generate_3d_voices(episode: dict, audio_dir: Path) -> list[Path]:
             style["pitch"],
             out_path,
         )
+        trimmed = trim_audio_dead_air(out_path)
         generated.append(out_path)
-        print(f"  [Audio] {out_path.name} -> {shot['speaker_name']} ({used_voice})")
+        trim_tag = " [trimmed]" if trimmed else ""
+        print(f"  [Audio] {out_path.name} -> {shot['speaker_name']} ({used_voice}){trim_tag}")
     return generated
 
 
@@ -2390,5 +2946,6 @@ def write_episode_for_godot(
 
     episode_path = assets_dir / "episode.json"
     episode_path.write_text(json.dumps(episode, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"  [Episode] Saved {episode_path}")
+    print(f"  [Episode] Saved {episode_path} (scene={episode.get('location')}, extra_chars={len(episode.get('characters', []))})")
+    print(format_algorithm_report(episode))
     return episode

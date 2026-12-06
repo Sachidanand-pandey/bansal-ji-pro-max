@@ -25,7 +25,19 @@ static func _add_capsule(
 	return mi
 
 
-static func build_cast(root: Node3D, ui_font: Font) -> Dictionary:
+static func _vec3_from_arr(arr: Variant, fallback: Vector3) -> Vector3:
+	if arr is Array and arr.size() >= 3:
+		return Vector3(float(arr[0]), float(arr[1]), float(arr[2]))
+	return fallback
+
+
+static func _color_from_arr(arr: Variant, fallback: Color) -> Color:
+	if arr is Array and arr.size() >= 3:
+		return Color(float(arr[0]), float(arr[1]), float(arr[2]))
+	return fallback
+
+
+static func build_cast(root: Node3D, ui_font: Font, extra_specs: Array = []) -> Dictionary:
 	var cast_root := Node3D.new()
 	cast_root.name = "Cast"
 	root.add_child(cast_root)
@@ -36,6 +48,9 @@ static func build_cast(root: Node3D, ui_font: Font) -> Dictionary:
 			"label": "MALIK JI",
 			"pos": Vector3(-0.3, 0.0, -2.05),
 			"yaw": 6.0,
+			"meeting_pos": Vector3(0.0, 0.0, -2.25),
+			"meeting_yaw": 0.0,
+			"meeting_seated": true,
 			"height_scale": 1.03,
 			"accent": Color(0.95, 0.45, 0.18),
 			"skin": Color(0.86, 0.66, 0.50),
@@ -50,6 +65,9 @@ static func build_cast(root: Node3D, ui_font: Font) -> Dictionary:
 			"label": "CHINTU",
 			"pos": Vector3(-1.55, 0.0, 0.20),
 			"yaw": 18.0,
+			"meeting_pos": Vector3(-1.35, 0.0, 0.70),
+			"meeting_yaw": 65.0,
+			"meeting_seated": true,
 			"height_scale": 0.97,
 			"accent": Color(0.28, 0.68, 0.96),
 			"skin": Color(0.88, 0.69, 0.54),
@@ -64,6 +82,9 @@ static func build_cast(root: Node3D, ui_font: Font) -> Dictionary:
 			"label": "TANVI",
 			"pos": Vector3(1.65, 0.0, 0.15),
 			"yaw": -20.0,
+			"meeting_pos": Vector3(1.35, 0.0, 0.70),
+			"meeting_yaw": -65.0,
+			"meeting_seated": true,
 			"height_scale": 0.95,
 			"accent": Color(0.72, 0.52, 0.94),
 			"skin": Color(0.90, 0.72, 0.58),
@@ -78,6 +99,9 @@ static func build_cast(root: Node3D, ui_font: Font) -> Dictionary:
 			"label": "CHACHA JI",
 			"pos": Vector3(3.65, 0.0, 0.95),
 			"yaw": -70.0,
+			"meeting_pos": Vector3(-1.35, 0.0, -0.35),
+			"meeting_yaw": 70.0,
+			"meeting_seated": true,
 			"height_scale": 0.99,
 			"accent": Color(0.24, 0.76, 0.45),
 			"skin": Color(0.75, 0.53, 0.39),
@@ -92,6 +116,9 @@ static func build_cast(root: Node3D, ui_font: Font) -> Dictionary:
 			"label": "MONA (PA)",
 			"pos": Vector3(1.15, 0.0, -2.15),
 			"yaw": -12.0,
+			"meeting_pos": Vector3(1.35, 0.0, -1.40),
+			"meeting_yaw": -55.0,
+			"meeting_seated": true,
 			"height_scale": 0.96,
 			"accent": Color(0.92, 0.28, 0.52),
 			"skin": Color(0.91, 0.74, 0.60),
@@ -102,6 +129,38 @@ static func build_cast(root: Node3D, ui_font: Font) -> Dictionary:
 			"style": "mona",
 		},
 	]
+
+	var core_ids := {"malik": true, "chintu": true, "tanvi": true, "chacha": true, "mona": true}
+	for raw_extra in extra_specs:
+		if not (raw_extra is Dictionary):
+			continue
+		var d := raw_extra as Dictionary
+		var eid := str(d.get("id", "")).strip_edges().to_lower()
+		if eid.is_empty() or core_ids.has(eid):
+			continue
+		specs.append({
+			"id": eid,
+			"label": str(d.get("label", eid.to_upper())),
+			"pos": _vec3_from_arr(d.get("office_pos"), Vector3(0.0, 0.0, 0.6)),
+			"yaw": float(d.get("office_yaw", 0.0)),
+			"meeting_pos": _vec3_from_arr(d.get("meeting_pos"), Vector3(1.35, 0.0, -0.35)),
+			"meeting_yaw": float(d.get("meeting_yaw", -70.0)),
+			"meeting_seated": bool(d.get("meeting_seated", true)),
+			"height_scale": float(d.get("height_scale", 0.98)),
+			"accent": _color_from_arr(d.get("accent"), Color(0.30, 0.72, 0.92)),
+			"skin": _color_from_arr(d.get("skin"), Color(0.86, 0.67, 0.52)),
+			"shirt": _color_from_arr(d.get("shirt"), Color(0.28, 0.55, 0.85)),
+			"pants": _color_from_arr(d.get("pants"), Color(0.15, 0.16, 0.22)),
+			"shoes": _color_from_arr(d.get("shoes"), Color(0.12, 0.10, 0.12)),
+			"hair": _color_from_arr(d.get("hair"), Color(0.12, 0.09, 0.08)),
+			"style": "dynamic",
+			"outfit_style": str(d.get("outfit_style", "formal")),
+			"hair_style": str(d.get("hair_style", "short")),
+			"glasses": bool(d.get("glasses", false)),
+			"tie": bool(d.get("tie", false)),
+			"mustache": bool(d.get("mustache", false)),
+			"prop": str(d.get("prop", "none")),
+		})
 
 	var result := {}
 	for spec in specs:
@@ -164,6 +223,27 @@ static func _build_character(parent: Node3D, spec: Dictionary, ui_font: Font) ->
 	elif style == "chintu":
 		OB.add_cylinder(body_pivot, Vector3(0.0, 1.31, 0.02), 0.09, 0.10, 0.05, shirt_mat)
 		OB.add_box(body_pivot, Vector3(0.09, 1.15, 0.185), Vector3(0.08, 0.09, 0.02), OB.make_mat(Color(0.28, 0.60, 0.86)))
+	elif style == "dynamic":
+		var outfit: String = str(spec.get("outfit_style", "formal"))
+		var accent_mat := OB.make_mat(spec["accent"], 0.62)
+		if outfit == "blazer":
+			OB.add_box(body_pivot, Vector3(-0.140, 1.06, 0.02), Vector3(0.125, 0.49, 0.32), accent_mat)
+			OB.add_box(body_pivot, Vector3(0.140, 1.06, 0.02), Vector3(0.125, 0.49, 0.32), accent_mat)
+			OB.add_box(body_pivot, Vector3(0.0, 1.06, -0.088), Vector3(0.37, 0.49, 0.18), accent_mat)
+		elif outfit == "hoodie":
+			OB.add_box(body_pivot, Vector3(0.0, 1.24, -0.14), Vector3(0.28, 0.18, 0.14), accent_mat)
+			OB.add_box(body_pivot, Vector3(0.0, 0.92, 0.175), Vector3(0.22, 0.13, 0.04), accent_mat)
+		elif outfit == "kurta":
+			OB.add_cylinder(body_pivot, Vector3(0.0, 0.76, 0.0), 0.20, 0.22, 0.34, shirt_mat)
+			OB.add_box(body_pivot, Vector3(0.0, 1.18, 0.195), Vector3(0.04, 0.16, 0.02), accent_mat)
+		elif outfit == "uniform":
+			OB.add_box(body_pivot, Vector3(-0.15, 1.32, 0.0), Vector3(0.12, 0.03, 0.12), accent_mat)
+			OB.add_box(body_pivot, Vector3(0.15, 1.32, 0.0), Vector3(0.12, 0.03, 0.12), accent_mat)
+			OB.add_box(body_pivot, Vector3(0.10, 1.14, 0.192), Vector3(0.065, 0.075, 0.018), OB.make_mat(Color(0.95, 0.80, 0.20), 0.25, 0.8))
+		elif outfit == "robot":
+			OB.add_box(body_pivot, Vector3(0.0, 1.12, 0.188), Vector3(0.14, 0.14, 0.02), accent_mat)
+		if bool(spec.get("tie", false)):
+			OB.add_box(body_pivot, Vector3(0.0, 1.14, 0.198), Vector3(0.045, 0.26, 0.018), accent_mat)
 
 	# Neck
 	OB.add_cylinder(body_pivot, Vector3(0.0, 1.37, 0.0), 0.065, 0.075, 0.12, skin_mat)
@@ -174,8 +254,11 @@ static func _build_character(parent: Node3D, spec: Dictionary, ui_font: Font) ->
 		sleeve_mat = OB.make_mat(Color(0.84, 0.34, 0.18), 0.72)
 	elif style == "mona":
 		sleeve_mat = OB.make_mat(Color(0.76, 0.20, 0.42), 0.65)
-	var left_arm := _build_arm(body_pivot, Vector3(-0.24, 1.28, 0.0), sleeve_mat, skin_mat, style == "chintu", false, style == "mona")
-	var right_arm := _build_arm(body_pivot, Vector3(0.24, 1.28, 0.0), sleeve_mat, skin_mat, false, style == "chacha", false)
+	elif style == "dynamic" and str(spec.get("outfit_style", "")) == "blazer":
+		sleeve_mat = OB.make_mat(spec["accent"], 0.62)
+	var prop_str := str(spec.get("prop", "none"))
+	var left_arm := _build_arm(body_pivot, Vector3(-0.24, 1.28, 0.0), sleeve_mat, skin_mat, style == "chintu", false, style == "mona" or prop_str == "clipboard")
+	var right_arm := _build_arm(body_pivot, Vector3(0.24, 1.28, 0.0), sleeve_mat, skin_mat, false, style == "chacha" or prop_str == "register", false)
 
 	# Head & Expressive Face
 	var face := _build_head(body_pivot, spec, skin_mat, hair_mat)
@@ -191,7 +274,7 @@ static func _build_character(parent: Node3D, spec: Dictionary, ui_font: Font) ->
 	name_lbl.outline_modulate = Color(0.08, 0.08, 0.10)
 	name_lbl.outline_size = 8
 	name_lbl.position = Vector3(0.0, 2.02, 0.0)
-	char_root.add_child(name_lbl)
+	body_pivot.add_child(name_lbl)
 
 	return {
 		"id": id_str,
@@ -211,6 +294,9 @@ static func _build_character(parent: Node3D, spec: Dictionary, ui_font: Font) ->
 		"name_lbl": name_lbl,
 		"base_pos": spec["pos"],
 		"base_yaw": float(spec["yaw"]),
+		"meeting_pos": spec.get("meeting_pos", spec["pos"]),
+		"meeting_yaw": float(spec.get("meeting_yaw", spec["yaw"])),
+		"meeting_seated": bool(spec.get("meeting_seated", true)),
 		"accent": spec["accent"],
 	}
 
@@ -333,6 +419,44 @@ static func _build_head(
 		OB.add_box(head_pivot, Vector3(0.0, 0.20, 0.178), Vector3(0.032, 0.008, 0.010), glass_mat)
 		# Bluetooth secretary earpiece
 		OB.add_box(head_pivot, Vector3(0.185, 0.155, 0.035), Vector3(0.022, 0.030, 0.065), OB.make_mat(Color(0.10, 0.10, 0.12), 0.3, 0.6))
+	elif style == "dynamic":
+		var h_style := str(spec.get("hair_style", "short"))
+		if h_style == "spiky":
+			OB.add_sphere(head_pivot, Vector3(0.0, 0.305, -0.015), 0.180, hair_mat, Vector3(1.05, 0.68, 1.06))
+			OB.add_sphere(head_pivot, Vector3(-0.07, 0.34, 0.05), 0.082, hair_mat)
+			OB.add_sphere(head_pivot, Vector3(0.06, 0.35, 0.04), 0.086, hair_mat)
+		elif h_style == "long":
+			OB.add_sphere(head_pivot, Vector3(0.0, 0.295, -0.025), 0.192, hair_mat, Vector3(1.12, 0.72, 1.08))
+			OB.add_sphere(head_pivot, Vector3(-0.155, 0.14, -0.04), 0.102, hair_mat, Vector3(0.75, 1.55, 0.95))
+			OB.add_sphere(head_pivot, Vector3(0.155, 0.14, -0.04), 0.102, hair_mat, Vector3(0.75, 1.55, 0.95))
+			OB.add_sphere(head_pivot, Vector3(0.0, 0.13, -0.14), 0.155, hair_mat, Vector3(1.15, 1.45, 0.68))
+		elif h_style == "bun" or h_style == "ponytail":
+			OB.add_sphere(head_pivot, Vector3(0.0, 0.295, -0.015), 0.184, hair_mat, Vector3(1.06, 0.68, 1.05))
+			OB.add_sphere(head_pivot, Vector3(0.0, 0.355 if h_style == "bun" else 0.22, -0.135), 0.092, hair_mat)
+		elif h_style == "cap":
+			var cap_mat := OB.make_mat(Color(0.14, 0.20, 0.36), 0.6)
+			OB.add_sphere(head_pivot, Vector3(0.0, 0.295, -0.01), 0.182, cap_mat, Vector3(1.05, 0.58, 1.05))
+			OB.add_box(head_pivot, Vector3(0.0, 0.275, 0.155), Vector3(0.22, 0.024, 0.16), cap_mat)
+		elif h_style == "bald_side":
+			OB.add_sphere(head_pivot, Vector3(-0.14, 0.21, -0.03), 0.068, hair_mat, Vector3(0.65, 1.1, 1.0))
+			OB.add_sphere(head_pivot, Vector3(0.14, 0.21, -0.03), 0.068, hair_mat, Vector3(0.65, 1.1, 1.0))
+		elif h_style == "robot":
+			var visor_mat := OB.make_mat(spec["accent"], 0.15, 0.5)
+			OB.add_box(head_pivot, Vector3(0.0, 0.195, 0.172), Vector3(0.22, 0.055, 0.03), visor_mat)
+			OB.add_cylinder(head_pivot, Vector3(0.0, 0.40, 0.0), 0.012, 0.016, 0.14, visor_mat)
+			OB.add_sphere(head_pivot, Vector3(0.0, 0.48, 0.0), 0.032, visor_mat)
+		else:
+			OB.add_sphere(head_pivot, Vector3(0.0, 0.295, -0.02), 0.172, hair_mat, Vector3(1.02, 0.64, 1.04))
+
+		if bool(spec.get("glasses", false)) and h_style != "robot":
+			var glass_mat := OB.make_mat(Color(0.14, 0.14, 0.18), 0.3, 0.4)
+			for ex in [left_eye_x, right_eye_x]:
+				OB.add_box(head_pivot, Vector3(ex, 0.195, 0.176), Vector3(0.072, 0.044, 0.010), glass_mat)
+				OB.add_box(head_pivot, Vector3(ex, 0.195, 0.177), Vector3(0.056, 0.030, 0.012), OB.make_mat(Color(0.90, 0.96, 1.0), 0.1, 0.1, 0.28))
+			OB.add_box(head_pivot, Vector3(0.0, 0.20, 0.178), Vector3(0.032, 0.008, 0.010), glass_mat)
+
+		if bool(spec.get("mustache", false)):
+			OB.add_box(head_pivot, Vector3(0.0, 0.125, 0.172), Vector3(0.088, 0.024, 0.024), hair_mat)
 
 	return {
 		"head_pivot": head_pivot,
@@ -352,7 +476,8 @@ static func animate_character(
 		is_walking: bool,
 		expression: String,
 		phase: float,
-		action: String = ""
+		action: String = "",
+		is_seated: bool = false
 ) -> void:
 	var body_pivot: Node3D = c["body_pivot"]
 	var head_pivot: Node3D = c["head_pivot"]
@@ -410,11 +535,13 @@ static func animate_character(
 		right_arm.rotation_degrees.x = -12.0
 		head_pivot.rotation_degrees.y = sin(elapsed * 1.8) * 6.0
 	else:
-		left_leg.rotation_degrees.x = lerpf(left_leg.rotation_degrees.x, 0.0, blend)
-		right_leg.rotation_degrees.x = lerpf(right_leg.rotation_degrees.x, 0.0, blend)
+		var target_leg_x := -86.0 if is_seated else 0.0
+		var seat_y := -0.28 if is_seated else 0.0
+		left_leg.rotation_degrees.x = lerpf(left_leg.rotation_degrees.x, target_leg_x, blend)
+		right_leg.rotation_degrees.x = lerpf(right_leg.rotation_degrees.x, target_leg_x, blend)
 		if is_speaking and is_malik:
 			# Extra calm/low-shake speaking animation for Malik Ji
-			body_pivot.position.y = (0.5 + 0.5 * sin(elapsed * 1.5 + phase)) * 0.002
+			body_pivot.position.y = seat_y + (0.5 + 0.5 * sin(elapsed * 1.5 + phase)) * 0.002
 			head_pivot.rotation_degrees.x = lerpf(head_pivot.rotation_degrees.x, sin(elapsed * 1.6 + phase) * 1.0, blend)
 			head_pivot.rotation_degrees.y = lerpf(head_pivot.rotation_degrees.y, sin(elapsed * 1.0 + phase) * 1.0, blend)
 			left_arm.rotation_degrees.x = lerpf(left_arm.rotation_degrees.x, sin(elapsed * 1.8 + phase) * 3.0 - 10.0, blend)
@@ -422,7 +549,7 @@ static func animate_character(
 			left_arm.rotation_degrees.z = lerpf(left_arm.rotation_degrees.z, -9.0, blend)
 			right_arm.rotation_degrees.z = lerpf(right_arm.rotation_degrees.z, 9.0, blend)
 		elif is_speaking:
-			body_pivot.position.y = (0.5 + 0.5 * sin(elapsed * 1.8 + phase)) * 0.008
+			body_pivot.position.y = seat_y + (0.5 + 0.5 * sin(elapsed * 1.8 + phase)) * 0.008
 			head_pivot.rotation_degrees.x = lerpf(head_pivot.rotation_degrees.x, sin(elapsed * 2.0 + phase) * 3.0, blend)
 			head_pivot.rotation_degrees.y = lerpf(head_pivot.rotation_degrees.y, sin(elapsed * 1.2 + phase) * 4.0, blend)
 			left_arm.rotation_degrees.x = lerpf(left_arm.rotation_degrees.x, sin(elapsed * 2.2 + phase) * 6.0 - 12.0, blend)
@@ -430,7 +557,7 @@ static func animate_character(
 			left_arm.rotation_degrees.z = lerpf(left_arm.rotation_degrees.z, -10.0, blend)
 			right_arm.rotation_degrees.z = lerpf(right_arm.rotation_degrees.z, 10.0, blend)
 		else:
-			body_pivot.position.y = (0.5 + 0.5 * sin(elapsed * 1.8 + phase)) * 0.004
+			body_pivot.position.y = seat_y + (0.5 + 0.5 * sin(elapsed * 1.8 + phase)) * 0.004
 			head_pivot.rotation_degrees.x = lerpf(head_pivot.rotation_degrees.x, 0.0, blend)
 			head_pivot.rotation_degrees.y = lerpf(head_pivot.rotation_degrees.y, 0.0, blend)
 			left_arm.rotation_degrees.x = lerpf(left_arm.rotation_degrees.x, 0.0, blend)

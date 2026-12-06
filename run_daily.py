@@ -21,12 +21,16 @@ def main() -> None:
     parser.add_argument("--date", default=_today_ist(), help="Episode date YYYY-MM-DD (default: today IST)")
     parser.add_argument("--episode", default=None, help="Optional episode index or custom script")
     parser.add_argument("--topic", default=None, help="Optional topic or custom Hindi/Hinglish script")
+    parser.add_argument("--script", default=None, help="Optional custom script text or path to .txt script file")
     parser.add_argument(
         "--privacy",
         choices=["private", "unlisted", "public"],
         default="public",
         help="YouTube privacy status (default: public)",
     )
+    parser.add_argument("--schedule-peak", action="store_true", help="Schedule YouTube upload for next peak IST Shorts slot")
+    parser.add_argument("--pin-comment", action="store_true", help="Auto-post engagement poll comment on YouTube after upload")
+    parser.add_argument("--playlist", action="store_true", help="Add uploaded Short to series playlist for session watch time")
     parser.add_argument("--skip-upload", action="store_true", help="Only generate & render MP4")
     parser.add_argument("--skip-youtube", action="store_true", help="Skip YouTube Shorts upload")
     parser.add_argument("--skip-instagram", action="store_true", help="Skip Instagram Reels upload")
@@ -43,7 +47,7 @@ def main() -> None:
     parser.add_argument("--force", action="store_true", help="Re-render even if today's MP4 exists")
     args = parser.parse_args()
 
-    episode_idx, topic = resolve_episode_or_topic(args.episode, args.topic)
+    episode_idx, topic = resolve_episode_or_topic(args.episode, args.script or args.topic)
     mp4_path = ROOT / "output" / f"episode_3d_{args.date}.mp4"
     skip_youtube = args.skip_youtube
     skip_instagram = args.skip_instagram
@@ -70,7 +74,13 @@ def main() -> None:
             return
 
         if not skip_youtube:
-            upload_video(video_path=mp4_path, privacy=args.privacy)
+            upload_video(
+                video_path=mp4_path,
+                privacy=args.privacy,
+                schedule_peak=args.schedule_peak,
+                pin_comment=args.pin_comment,
+                add_to_playlist=args.playlist,
+            )
         else:
             print("Skipping YouTube upload (--skip-youtube).")
 

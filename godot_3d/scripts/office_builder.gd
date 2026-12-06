@@ -85,11 +85,15 @@ static func add_sphere(
 
 
 static func build_office(root: Node3D, ui_font: Font) -> Dictionary:
+	var lighting := Node3D.new()
+	lighting.name = "StudioLighting"
+	root.add_child(lighting)
+	_build_lighting(lighting)
+
 	var office := Node3D.new()
 	office.name = "IndianOffice"
 	root.add_child(office)
 
-	_build_lighting(office)
 	_build_room_shell(office)
 	_build_wall_decor(office, ui_font)
 	_build_boss_zone(office, ui_font)
@@ -103,7 +107,17 @@ static func build_office(root: Node3D, ui_font: Font) -> Dictionary:
 		_build_ceiling_fan(office, Vector3(-1.4, 3.62, -1.2)),
 		_build_ceiling_fan(office, Vector3(1.8, 3.62, 1.2)),
 	]
-	return {"fans": fans}
+
+	var meeting_refs := _build_meeting_room(root, ui_font)
+	var meeting_room: Node3D = meeting_refs["meeting_root"]
+	meeting_room.visible = false
+
+	return {
+		"fans": fans,
+		"office_root": office,
+		"meeting_root": meeting_room,
+		"meeting_board_lbl": meeting_refs["board_lbl"],
+	}
 
 
 static func _build_lighting(parent: Node3D) -> void:
@@ -410,3 +424,159 @@ static func _build_ceiling_fan(parent: Node3D, pos: Vector3) -> Node3D:
 		add_box(blade_holder, Vector3(0.48, 0.0, 0.0), Vector3(0.72, 0.015, 0.15), blade_mat, Vector3(8.0, 0.0, 0.0))
 
 	return spinner
+
+
+static func _build_meeting_room(root: Node3D, ui_font: Font) -> Dictionary:
+	var room := Node3D.new()
+	room.name = "MeetingRoom"
+	root.add_child(room)
+
+	var carpet_a := make_mat(Color(0.24, 0.27, 0.34), 0.92)
+	var carpet_b := make_mat(Color(0.20, 0.23, 0.29), 0.94)
+	var wall_mat := make_mat(Color(0.93, 0.92, 0.89), 0.85)
+	var slat_wood := make_mat(Color(0.46, 0.27, 0.15), 0.58)
+	var glass_mat := make_mat(Color(0.66, 0.86, 0.96), 0.08, 0.1, 0.32)
+	var alu_frame := make_mat(Color(0.20, 0.22, 0.26), 0.35, 0.65)
+	var ceiling_mat := make_mat(Color(0.97, 0.97, 0.96), 0.90)
+
+	# Carpeted floor (10.6m x 9.6m)
+	add_box(room, Vector3(0.0, -0.06, 0.0), Vector3(10.6, 0.1, 9.6), carpet_b, Vector3.ZERO, "MeetingFloor")
+	for gx in range(-5, 5):
+		for gz in range(-4, 5):
+			if (gx + gz) % 2 == 0:
+				add_box(room, Vector3(gx + 0.5, 0.002, gz + 0.5), Vector3(0.97, 0.008, 0.97), carpet_a)
+
+	# Ceiling & modern LED strip grid
+	add_box(room, Vector3(0.0, 3.85, 0.0), Vector3(10.6, 0.1, 9.6), ceiling_mat)
+	var led_mat := make_mat(Color(0.98, 0.99, 1.0), 0.2)
+	led_mat.emission_enabled = true
+	led_mat.emission = Color(0.95, 0.98, 1.0)
+	led_mat.emission_energy_multiplier = 1.5
+	for px in [-2.2, 2.2]:
+		for pz in [-2.0, 0.5]:
+			add_box(room, Vector3(px, 3.78, pz), Vector3(0.22, 0.04, 1.85), led_mat)
+
+	# Back wall + acoustic wood slats
+	add_box(room, Vector3(0.0, 1.9, -4.50), Vector3(10.6, 3.8, 0.14), wall_mat)
+	for sx in [-4.2, -3.85, -3.5, -3.15, 3.15, 3.5, 3.85, 4.2]:
+		add_box(room, Vector3(sx, 1.85, -4.40), Vector3(0.14, 3.4, 0.05), slat_wood)
+
+	# Left & right walls (right wall is sleek corporate glass conference partition)
+	add_box(room, Vector3(-5.05, 1.9, 0.0), Vector3(0.14, 3.8, 9.6), wall_mat)
+	add_box(room, Vector3(-4.97, 2.1, -0.8), Vector3(0.05, 1.8, 3.0), glass_mat)
+	add_box(room, Vector3(-4.95, 2.1, -0.8), Vector3(0.06, 1.84, 0.07), alu_frame)
+
+	add_box(room, Vector3(5.05, 1.9, 0.0), Vector3(0.10, 3.8, 9.6), glass_mat)
+	add_box(room, Vector3(5.00, 0.35, 0.0), Vector3(0.12, 0.70, 9.6), alu_frame)
+	add_box(room, Vector3(5.00, 3.65, 0.0), Vector3(0.12, 0.30, 9.6), alu_frame)
+	for mz in [-3.2, -1.0, 1.2, 3.4]:
+		add_box(room, Vector3(5.00, 1.9, mz), Vector3(0.12, 3.6, 0.08), alu_frame)
+
+	# Presentation / Projector Screen on back wall behind Malik Ji
+	var screen_frame := make_mat(Color(0.12, 0.13, 0.16), 0.35, 0.4)
+	var screen_face := make_mat(Color(0.98, 0.99, 1.0), 0.45)
+	screen_face.emission_enabled = true
+	screen_face.emission = Color(0.92, 0.96, 1.0)
+	screen_face.emission_energy_multiplier = 0.25
+	add_box(room, Vector3(0.0, 2.38, -4.38), Vector3(3.15, 1.55, 0.06), screen_frame)
+	add_box(room, Vector3(0.0, 2.38, -4.34), Vector3(2.96, 1.36, 0.02), screen_face)
+
+	var board_lbl := Label3D.new()
+	board_lbl.text = "Q4 BOARD MEETING\nTargets: +500%\nBudget: ₹500"
+	board_lbl.font = ui_font
+	board_lbl.font_size = 36
+	board_lbl.pixel_size = 0.0042
+	board_lbl.modulate = Color(0.12, 0.24, 0.56)
+	board_lbl.outline_size = 0
+	board_lbl.position = Vector3(0.0, 2.40, -4.31)
+	room.add_child(board_lbl)
+
+	# Conference Room Header Sign & Split AC
+	add_box(room, Vector3(0.0, 3.40, -4.38), Vector3(2.8, 0.38, 0.05), make_mat(Color(0.76, 0.16, 0.14), 0.4))
+	var room_sign := Label3D.new()
+	room_sign.text = "CONFERENCE ROOM • WAR ROOM"
+	room_sign.font = ui_font
+	room_sign.font_size = 26
+	room_sign.pixel_size = 0.0038
+	room_sign.modulate = Color(1.0, 0.94, 0.72)
+	room_sign.outline_size = 0
+	room_sign.position = Vector3(0.0, 3.40, -4.34)
+	room.add_child(room_sign)
+
+	add_box(room, Vector3(3.55, 3.20, -4.30), Vector3(1.35, 0.34, 0.28), make_mat(Color(0.95, 0.96, 0.98), 0.35))
+
+	# Large Walnut Conference Table
+	var walnut := make_mat(Color(0.40, 0.22, 0.12), 0.40)
+	var chrome := make_mat(Color(0.76, 0.78, 0.82), 0.22, 0.85)
+	var dark_inlay := make_mat(Color(0.14, 0.15, 0.18), 0.4)
+	add_box(room, Vector3(0.0, 0.74, -0.50), Vector3(1.80, 0.07, 3.30), walnut, Vector3.ZERO, "ConferenceTable")
+	add_box(room, Vector3(0.0, 0.78, -0.50), Vector3(0.32, 0.015, 2.30), dark_inlay)
+	add_cylinder(room, Vector3(0.0, 0.36, -1.35), 0.16, 0.22, 0.70, chrome)
+	add_cylinder(room, Vector3(0.0, 0.36, 0.35), 0.16, 0.22, 0.70, chrome)
+
+	# Speakerphone, laptops, folders, and chai/water on conference table
+	add_cylinder(room, Vector3(0.0, 0.80, -0.50), 0.14, 0.16, 0.04, make_mat(Color(0.12, 0.14, 0.18), 0.3))
+	_add_meeting_laptop(room, Vector3(-0.55, 0.78, 0.65), 65.0, chrome, dark_inlay)
+	_add_meeting_laptop(room, Vector3(0.55, 0.78, 0.65), -65.0, chrome, dark_inlay)
+	_add_meeting_laptop(room, Vector3(0.0, 0.78, -1.65), 0.0, chrome, dark_inlay)
+	_add_chai_cup(room, Vector3(-0.42, 0.78, -0.35))
+	_add_chai_cup(room, Vector3(0.42, 0.78, -0.35))
+	_add_chai_cup(room, Vector3(0.35, 0.78, -1.55))
+
+	# Conference Chairs matching CORE_MEETING_LAYOUT & EXTRA_MEETING_SPOTS
+	var leather := make_mat(Color(0.15, 0.14, 0.16), 0.48)
+	var chair_seats := [
+		{"pos": Vector3(0.0, 0.0, -2.25), "yaw": 0.0, "boss": true},
+		{"pos": Vector3(-1.35, 0.0, -1.40), "yaw": 55.0, "boss": false},
+		{"pos": Vector3(1.35, 0.0, -1.40), "yaw": -55.0, "boss": false},
+		{"pos": Vector3(-1.35, 0.0, -0.35), "yaw": 70.0, "boss": false},
+		{"pos": Vector3(1.35, 0.0, -0.35), "yaw": -70.0, "boss": false},
+		{"pos": Vector3(-1.35, 0.0, 0.70), "yaw": 65.0, "boss": false},
+		{"pos": Vector3(1.35, 0.0, 0.70), "yaw": -65.0, "boss": false},
+	]
+	for ch in chair_seats:
+		_add_conference_chair(room, ch["pos"], float(ch["yaw"]), bool(ch["boss"]), leather, chrome)
+
+	_build_potted_plant(room, Vector3(-4.1, 0.0, -3.7))
+	_build_potted_plant(room, Vector3(4.1, 0.0, -3.7))
+
+	return {
+		"meeting_root": room,
+		"board_lbl": board_lbl,
+	}
+
+
+static func _add_conference_chair(
+		parent: Node3D,
+		pos: Vector3,
+		yaw_deg: float,
+		is_boss: bool,
+		seat_mat: Material,
+		chrome_mat: Material
+) -> void:
+	var c := Node3D.new()
+	c.position = pos
+	c.rotation_degrees = Vector3(0.0, yaw_deg, 0.0)
+	parent.add_child(c)
+
+	var w := 0.56 if is_boss else 0.48
+	var back_h := 0.78 if is_boss else 0.56
+	add_box(c, Vector3(0.0, 0.44, 0.0), Vector3(w, 0.08, 0.46), seat_mat)
+	add_box(c, Vector3(0.0, 0.44 + back_h * 0.5, -0.21), Vector3(w - 0.04, back_h, 0.08), seat_mat)
+	add_cylinder(c, Vector3(0.0, 0.22, 0.0), 0.035, 0.035, 0.40, chrome_mat)
+	add_cylinder(c, Vector3(0.0, 0.03, 0.0), 0.24, 0.26, 0.04, chrome_mat)
+
+
+static func _add_meeting_laptop(
+		parent: Node3D,
+		pos: Vector3,
+		yaw_deg: float,
+		body_mat: Material,
+		screen_mat: Material
+) -> void:
+	var lap := Node3D.new()
+	lap.position = pos
+	lap.rotation_degrees = Vector3(0.0, yaw_deg, 0.0)
+	parent.add_child(lap)
+	add_box(lap, Vector3(0.0, 0.012, 0.0), Vector3(0.32, 0.02, 0.22), body_mat)
+	add_box(lap, Vector3(0.0, 0.11, -0.10), Vector3(0.32, 0.20, 0.016), screen_mat, Vector3(-16.0, 0.0, 0.0))

@@ -10,6 +10,10 @@ var audio_player: AudioStreamPlayer
 var sfx_player: AudioStreamPlayer
 var fans: Array[Node3D] = []
 var cast: Dictionary = {}
+var office_root: Node3D
+var meeting_root: Node3D
+var meeting_board_lbl: Label3D
+var default_location: String = "office"
 
 # UI elements
 var flash_rect: ColorRect
@@ -47,7 +51,12 @@ func _ready() -> void:
 	var raw_fans = office_refs.get("fans", [])
 	for f in raw_fans:
 		fans.append(f)
-	cast = CharacterBuilder.build_cast(self, ui_font)
+	office_root = office_refs.get("office_root")
+	meeting_root = office_refs.get("meeting_root")
+	meeting_board_lbl = office_refs.get("meeting_board_lbl")
+
+	var extra_chars := _read_extra_characters("res://assets/episode.json")
+	cast = CharacterBuilder.build_cast(self, ui_font, extra_chars)
 
 	camera = Camera3D.new()
 	camera.name = "DirectorCamera"
@@ -83,6 +92,17 @@ func _color_from_arr(arr: Variant, fallback: Color) -> Color:
 	return fallback
 
 
+func _read_extra_characters(path: String) -> Array:
+	if not FileAccess.file_exists(path):
+		return []
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if parsed is Dictionary:
+		var chars: Variant = (parsed as Dictionary).get("characters", [])
+		if chars is Array:
+			return chars
+	return []
+
+
 func _load_episode_from_json(path: String) -> bool:
 	if not FileAccess.file_exists(path):
 		return false
@@ -91,6 +111,9 @@ func _load_episode_from_json(path: String) -> bool:
 	if not (parsed is Dictionary):
 		return false
 	var data := parsed as Dictionary
+	default_location = str(data.get("location", "office"))
+	if meeting_board_lbl and data.has("meeting_board"):
+		meeting_board_lbl.text = str(data["meeting_board"])
 	var raw_shots: Variant = data.get("shots", [])
 	if not (raw_shots is Array) or raw_shots.is_empty():
 		return false
@@ -106,6 +129,7 @@ func _load_episode_from_json(path: String) -> bool:
 		var shot_dict := {
 			"speaker": str(s.get("speaker", "narrator")),
 			"speaker_name": str(s.get("speaker_name", "NARRATOR")),
+			"location": str(s.get("location", default_location)),
 			"color": _color_from_arr(s.get("color"), Color.WHITE),
 			"text": str(s.get("text", "")),
 			"duration": float(s.get("duration", 3.2)),
@@ -466,15 +490,21 @@ func _start_shot(idx: int) -> void:
 	shot_time = 0.0
 	var s: Dictionary = shots[shot_index]
 	shot_duration = float(s.get("duration", 3.2))
+	var loc: String = str(s.get("location", default_location))
+	var in_meeting := (loc == "meeting_room")
+	if office_root:
+		office_root.visible = not in_meeting
+	if meeting_root:
+		meeting_root.visible = in_meeting
 
-	# Reset all characters to base positions and poses before applying any shot walk
+	# Reset all characters to office or meeting room positions and poses before applying any shot walk
 	for cid in cast.keys():
 		var c: Dictionary = cast[cid]
 		var r: Node3D = c["root"]
-		r.position = c["base_pos"]
-		r.rotation_degrees = Vector3(0.0, c["base_yaw"], 0.0)
+		r.position = c["meeting_pos"] if in_meeting else c["base_pos"]
+		r.rotation_degrees = Vector3(0.0, float(c["meeting_yaw"]) if in_meeting else float(c["base_yaw"]), 0.0)
 		var bp: Node3D = c["body_pivot"]
-		bp.position = Vector3.ZERO
+		bp.position = Vector3(0.0, -0.28, 0.0) if (in_meeting and bool(c.get("meeting_seated", true))) else Vector3.ZERO
 		bp.rotation_degrees = Vector3.ZERO
 		var hp: Node3D = c["head_pivot"]
 		hp.scale = Vector3.ONE
@@ -644,6 +674,7 @@ func _process(delta: float) -> void:
 	var action_map: Dictionary = s.get("actions", {})
 	var phase := 0.0
 
+	var in_meeting_now := (str(s.get("location", default_location)) == "meeting_room")
 	for cid in cast.keys():
 		var c: Dictionary = cast[cid]
 		var is_walking := false
@@ -653,9 +684,10 @@ func _process(delta: float) -> void:
 			c_root.position = (walk_info["from"] as Vector3).lerp(walk_info["to"] as Vector3, walk_t)
 			is_walking = walk_t < 0.98
 		var is_speaking: bool = (cid == active_speaker and not paused)
+		var is_seated: bool = (in_meeting_now and bool(c.get("meeting_seated", true)) and not is_walking)
 		var expr: String = expr_map.get(cid, "normal")
 		var act: String = action_map.get(cid, "")
-		CharacterBuilder.animate_character(c, delta, total_time, is_speaking, is_walking, expr, phase, act)
+		CharacterBuilder.animate_character(c, delta, total_time, is_speaking, is_walking, expr, phase, act, is_seated)
 		phase += 1.4
 
 

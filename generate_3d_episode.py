@@ -12,10 +12,11 @@ def main() -> None:
     parser.add_argument("--date", default=date.today().isoformat(), help="Episode date YYYY-MM-DD")
     parser.add_argument("--episode", default=None, help="Optional episode template index or custom script")
     parser.add_argument("--topic", default=None, help="Optional topic or custom Hindi/Hinglish script")
+    parser.add_argument("--script", default=None, help="Optional custom script text or path to .txt script file")
     parser.add_argument("--no-voice", action="store_true", help="Skip Edge-TTS generation")
     args = parser.parse_args()
 
-    episode_idx, topic = resolve_episode_or_topic(args.episode, args.topic)
+    episode_idx, topic = resolve_episode_or_topic(args.episode, args.script or args.topic)
     print(f"Generating Malik Ji Pro Max 3D episode for {args.date}...")
     episode = write_episode_for_godot(
         ROOT,

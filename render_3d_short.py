@@ -14,12 +14,12 @@ ROOT = Path(__file__).resolve().parent
 
 def find_godot() -> str:
     env_path = os.environ.get("GODOT_PATH")
-    if env_path and Path(env_path).exists():
+    if env_path and Path(env_path).is_file():
         return env_path
 
     for name in ("godot", "godot4", "Godot_v4.7.2-stable_win64_console.exe"):
         found = shutil.which(name)
-        if found:
+        if found and Path(found).is_file():
             return found
 
     # Check common Windows download/install locations
@@ -33,7 +33,8 @@ def find_godot() -> str:
         if not base.exists():
             continue
         for exe in base.rglob("*godot*console*.exe"):
-            return str(exe)
+            if exe.is_file():
+                return str(exe)
         for exe in base.rglob("*godot*.exe"):
             if exe.is_file():
                 return str(exe)
@@ -164,12 +165,13 @@ def main() -> None:
     parser.add_argument("--date", default=date.today().isoformat(), help="Episode date YYYY-MM-DD")
     parser.add_argument("--episode", default=None, help="Optional episode template index or custom script")
     parser.add_argument("--topic", default=None, help="Optional topic or custom script")
+    parser.add_argument("--script", default=None, help="Optional custom script text or path to .txt script file")
     parser.add_argument("--skip-story", action="store_true", help="Reuse existing episode.json & audio")
     parser.add_argument("--no-voice", action="store_true", help="Skip Edge-TTS generation")
     parser.add_argument("--fps", type=int, default=30, help="Output video FPS")
     args = parser.parse_args()
 
-    episode_idx, topic = resolve_episode_or_topic(args.episode, args.topic)
+    episode_idx, topic = resolve_episode_or_topic(args.episode, args.script or args.topic)
     try:
         render_short(
             day_string=args.date,

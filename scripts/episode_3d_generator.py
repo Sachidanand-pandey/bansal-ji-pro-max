@@ -2841,6 +2841,7 @@ def _build_discovery_metadata(
         f"{clean_reel_title} 😂\n"
         f"{cta_line}\n\n"
         "Like ❤️ karo aur apne office group mein Share karo! 🔥\n"
+        "📺 Follow on YouTube for more videos: https://youtube.com/@malikjipromax (Link in bio 🔗)\n"
         "🏢 Follow @malik_jipromax — Roz subah 8 baje naya 3D Hindi office drama!\n"
         "Cast: Malik Ji (Boss) | Mona (PA) | Chintu | Tanvi | Chacha Ji\n\n"
         f"{' '.join(ig_hashtags)}"

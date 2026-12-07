@@ -15,6 +15,9 @@ DEFAULT_WEB_SESSION_PATH = ROOT / "ig_web_session.json"
 DEFAULT_IG_GRAPH_VERSION = "v26.0"
 
 
+YOUTUBE_CHANNEL_URL = "https://youtube.com/@malikjipromax"
+
+
 def load_episode_metadata(episode_json: Path) -> dict:
     if episode_json.exists():
         return json.loads(episode_json.read_text(encoding="utf-8"))
@@ -35,6 +38,7 @@ def build_reel_caption(
         f"{clean_title}\n\n"
         "Aapke office mein bhi aisa Malik Ji hai kya? Apne office bestie ko tag karo! 😂👇\n"
         "Save & Share karo apne office group mein! 🔥\n\n"
+        f"📺 Follow on YouTube for more videos: {YOUTUBE_CHANNEL_URL} (Link in bio 🔗)\n"
         "🏢 Malik Ji Pro Max Pvt. Ltd. — Roz subah 8 baje naya 3D Hindi office drama!\n"
         "Cast: Malik Ji (Boss) | Mona (PA) | Chintu | Tanvi | Chacha Ji\n\n"
         "#MalikJiProMax #HindiReels #OfficeComedy #CorporateMemes #DesiComedy #ReelsIndia"

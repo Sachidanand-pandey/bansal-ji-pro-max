@@ -4,21 +4,48 @@ const OfficeBuilder = preload("res://scripts/office_builder.gd")
 const CharacterBuilder = preload("res://scripts/character_builder.gd")
 
 
+class SpeedLinesOverlay extends Control:
+	var phase: float = 0.0
+
+	func _draw() -> void:
+		var sz := size
+		if sz.x <= 1.0 or sz.y <= 1.0:
+			return
+		var center := Vector2(sz.x * 0.5, sz.y * 0.46)
+		var outer_r := sz.length() * 0.65
+		var count := 38
+		for i in range(count):
+			var ang := (TAU * float(i) / float(count)) + sin(phase * 1.7 + float(i) * 1.3) * 0.045
+			var inner_r := lerpf(sz.x * 0.34, sz.x * 0.54, 0.5 + 0.5 * sin(float(i) * 2.9 + phase * 3.5))
+			var dir := Vector2(cos(ang), sin(ang))
+			var p1 := center + dir * inner_r
+			var p2 := center + dir * outer_r
+			var w := lerpf(1.8, 5.0, 0.5 + 0.5 * cos(float(i) * 1.7 + phase * 4.0))
+			draw_line(p1, p2, Color(1.0, 1.0, 1.0, 0.72), w, true)
+
+
 var ui_font: Font
 var camera: Camera3D
 var audio_player: AudioStreamPlayer
 var sfx_player: AudioStreamPlayer
+var bgm_player: AudioStreamPlayer
 var fans: Array[Node3D] = []
 var cast: Dictionary = {}
 var office_root: Node3D
 var meeting_root: Node3D
 var meeting_board_lbl: Label3D
+var notice_lbl: Label3D
+var lighting_refs: Dictionary = {}
+var insert_laptop_refs: Dictionary = {}
 var default_location: String = "office"
 
 # UI elements
+var speed_lines_overlay: SpeedLinesOverlay
 var flash_rect: ColorRect
-var black_card: ColorRect
-var black_card_lbl: Label
+var time_card_box: VBoxContainer
+var time_card_top_lbl: Label
+var time_card_sub_panel: PanelContainer
+var time_card_sub_lbl: Label
 var stamp_panel: PanelContainer
 var stamp_lbl: Label
 var speaker_badge: PanelContainer
@@ -36,6 +63,11 @@ var total_time: float = 0.0
 var paused: bool = false
 var free_cam: bool = false
 var auto_quit: bool = false
+var cur_shot_poses: Dictionary = {}
+var cur_shot_vfx: Dictionary = {}
+var cur_shot_look: Dictionary = {}
+var cur_shot_walks: Array = []
+var cur_mouth_env: Array = []
 
 # Free camera controls
 var free_target := Vector3(0.0, 1.1, -0.5)
@@ -54,6 +86,9 @@ func _ready() -> void:
 	office_root = office_refs.get("office_root")
 	meeting_root = office_refs.get("meeting_root")
 	meeting_board_lbl = office_refs.get("meeting_board_lbl")
+	notice_lbl = office_refs.get("notice_lbl")
+	lighting_refs = office_refs.get("lighting", {})
+	insert_laptop_refs = office_refs.get("insert_laptop", {})
 
 	var extra_chars := _read_extra_characters("res://assets/episode.json")
 	cast = CharacterBuilder.build_cast(self, ui_font, extra_chars)
@@ -68,15 +103,22 @@ func _ready() -> void:
 	add_child(audio_player)
 
 	sfx_player = AudioStreamPlayer.new()
-	sfx_player.volume_db = -5.0
+	sfx_player.volume_db = -4.0
 	add_child(sfx_player)
+
+	bgm_player = AudioStreamPlayer.new()
+	bgm_player.volume_db = -20.0
+	add_child(bgm_player)
 
 	if "--auto-quit" in OS.get_cmdline_user_args():
 		auto_quit = true
 
 	_build_shorts_hud()
-	if not _load_episode_from_json("res://assets/episode.json"):
+	var ep_data := _load_episode_from_json("res://assets/episode.json")
+	if ep_data.is_empty():
 		_init_episode_shots()
+	else:
+		_start_bgm(str(ep_data.get("bgm_mood", "quirky")))
 	_start_shot(0)
 
 
@@ -103,23 +145,33 @@ func _read_extra_characters(path: String) -> Array:
 	return []
 
 
-func _load_episode_from_json(path: String) -> bool:
+func _load_episode_from_json(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
-		return false
+		return {}
 	var raw_text := FileAccess.get_file_as_string(path)
 	var parsed: Variant = JSON.parse_string(raw_text)
 	if not (parsed is Dictionary):
-		return false
+		return {}
 	var data := parsed as Dictionary
 	default_location = str(data.get("location", "office"))
 	if meeting_board_lbl and data.has("meeting_board"):
 		meeting_board_lbl.text = str(data["meeting_board"])
+	if notice_lbl and data.has("notice_board"):
+		notice_lbl.text = str(data["notice_board"])
+	if not insert_laptop_refs.is_empty() and data.has("laptop_chat") and data["laptop_chat"] is Dictionary:
+		var lc: Dictionary = data["laptop_chat"]
+		OfficeBuilder.update_insert_laptop_chat(
+			insert_laptop_refs,
+			str(lc.get("header", "Office Family (48)")),
+			lc.get("messages", [])
+		)
+
 	var raw_shots: Variant = data.get("shots", [])
 	if not (raw_shots is Array) or raw_shots.is_empty():
-		return false
+		return {}
 
 	if title_lbl and data.has("title"):
-		title_lbl.text = str(data["title"])
+		title_lbl.text = str(data["title"]).to_upper()
 
 	shots.clear()
 	for item in raw_shots:
@@ -132,31 +184,61 @@ func _load_episode_from_json(path: String) -> bool:
 			"location": str(s.get("location", default_location)),
 			"color": _color_from_arr(s.get("color"), Color.WHITE),
 			"text": str(s.get("text", "")),
-			"duration": float(s.get("duration", 3.2)),
+			"duration": float(s.get("duration", 2.8)),
 			"cam_from": _vec3_from_arr(s.get("cam_from"), Vector3(0.0, 2.2, 4.0)),
 			"cam_to": _vec3_from_arr(s.get("cam_to"), Vector3(0.0, 2.2, 4.0)),
 			"look_from": _vec3_from_arr(s.get("look_from"), Vector3(0.0, 1.2, -1.5)),
 			"look_to": _vec3_from_arr(s.get("look_to"), Vector3(0.0, 1.2, -1.5)),
+			"fov_from": float(s.get("fov_from", 48.0)),
+			"fov_to": float(s.get("fov_to", 48.0)),
+			"fov_punch": float(s.get("fov_punch", 0.0)),
 			"speed_lines": bool(s.get("speed_lines", false)),
+			"lights_dim": bool(s.get("lights_dim", false)),
 			"stamp": str(s.get("stamp", "")),
-			"stamp_color": _color_from_arr(s.get("stamp_color"), Color(1.0, 0.92, 0.65)),
+			"stamp_color": _color_from_arr(s.get("stamp_color"), Color(1.0, 0.92, 0.58)),
 			"black_card": str(s.get("black_card", "")),
 			"expr": s.get("expr", {}) if s.get("expr") is Dictionary else {},
 			"actions": s.get("actions", {}) if s.get("actions") is Dictionary else {},
+			"poses": s.get("poses", {}) if s.get("poses") is Dictionary else {},
+			"vfx": s.get("vfx", {}) if s.get("vfx") is Dictionary else {},
+			"placements": s.get("placements", {}) if s.get("placements") is Dictionary else {},
+			"look_targets": s.get("look_targets", {}) if s.get("look_targets") is Dictionary else {},
+			"mouth_env": s.get("mouth_env", []) if s.get("mouth_env") is Array else [],
+			"track_char": str(s.get("track_char", "")),
+			"track_offset": _vec3_from_arr(s.get("track_offset"), Vector3.ZERO),
+			"track_look_y": float(s.get("track_look_y", 1.38)),
 			"shake": float(s.get("shake", 0.0)),
-			"fov_punch": float(s.get("fov_punch", 0.0)),
 			"tilt": float(s.get("tilt", 0.0)),
 			"flash": bool(s.get("flash", false)),
+			"laptop_chat": s.get("laptop_chat", {}) if s.get("laptop_chat") is Dictionary else {},
 		}
-		if s.has("walk") and s["walk"] is Dictionary:
+		var parsed_walks: Array = []
+		if s.has("walks") and s["walks"] is Array:
+			for rw in s["walks"]:
+				if rw is Dictionary:
+					var wd := rw as Dictionary
+					parsed_walks.append({
+						"char": str(wd.get("char", "")),
+						"from": _vec3_from_arr(wd.get("from"), Vector3.ZERO),
+						"to": _vec3_from_arr(wd.get("to"), Vector3.ZERO),
+						"speed": float(wd.get("speed", 1.0)),
+						"face_cam": bool(wd.get("face_cam", false)),
+					})
+		elif s.has("walk") and s["walk"] is Dictionary:
 			var w: Dictionary = s["walk"]
-			shot_dict["walk"] = {
+			parsed_walks.append({
 				"char": str(w.get("char", "")),
 				"from": _vec3_from_arr(w.get("from"), Vector3.ZERO),
 				"to": _vec3_from_arr(w.get("to"), Vector3.ZERO),
-			}
+				"speed": float(w.get("speed", 1.0)),
+				"face_cam": bool(w.get("face_cam", false)),
+			})
+		shot_dict["walks"] = parsed_walks
 		shots.append(shot_dict)
-	return not shots.is_empty()
+
+	if shots.is_empty():
+		return {}
+	return data
 
 
 func _create_font() -> Font:
@@ -164,10 +246,11 @@ func _create_font() -> Font:
 	f.font_names = PackedStringArray([
 		"Segoe UI",
 		"Nirmala UI",
+		"Noto Sans",
 		"Noto Sans Devanagari",
 		"Lohit Devanagari",
 		"Arial",
-		"Noto Sans",
+		"Segoe UI Emoji",
 		"Noto Color Emoji",
 		"DejaVu Sans",
 	])
@@ -181,150 +264,13 @@ func _init_episode_shots() -> void:
 			"speaker_name": "NARRATOR",
 			"color": Color(0.95, 0.95, 0.98),
 			"text": "Har company mein rules hote hain... Malik Ji ki company mein sirf chaos hota hai!",
-			"duration": 4.2,
-			"cam_from": Vector3(-2.8, 2.35, 3.9),
-			"cam_to": Vector3(2.2, 2.25, 3.6),
-			"look_from": Vector3(-0.6, 1.15, -1.6),
+			"duration": 3.4,
+			"cam_from": Vector3(-2.6, 2.25, 3.8),
+			"cam_to": Vector3(2.0, 2.15, 3.5),
+			"look_from": Vector3(-0.5, 1.15, -1.6),
 			"look_to": Vector3(0.4, 1.15, -1.4),
 			"expr": {"tanvi": "tired"},
-		},
-		{
-			"speaker": "malik",
-			"speaker_name": "MALIK JI",
-			"color": Color(0.96, 0.56, 0.24),
-			"text": "9 baj ke 1 minute! Half day!",
-			"duration": 2.8,
-			"cam_from": Vector3(-0.10, 1.52, -0.16),
-			"cam_to": Vector3(-0.11, 1.52, -0.28),
-			"look_from": Vector3(-0.3, 1.46, -2.05),
-			"look_to": Vector3(-0.3, 1.46, -2.05),
-			"stamp": "HALF DAY!",
-			"expr": {"malik": "angry"},
-		},
-		{
-			"speaker": "mona",
-			"speaker_name": "MONA (PA)",
-			"color": Color(0.96, 0.40, 0.62),
-			"text": "Yes Sir! Chintu ka half day register mein note ho gaya!",
-			"duration": 3.0,
-			"cam_from": Vector3(0.75, 1.42, -0.29),
-			"cam_to": Vector3(0.78, 1.42, -0.41),
-			"look_from": Vector3(1.15, 1.36, -2.15),
-			"look_to": Vector3(1.15, 1.36, -2.15),
-			"stamp": "NOTED SIR! 📋",
-			"expr": {"mona": "smug"},
-		},
-		{
-			"speaker": "chintu",
-			"speaker_name": "CHINTU",
-			"color": Color(0.36, 0.76, 1.0),
-			"text": "Sir, lift band thi! 8 floor seedhi chadh ke aaya hoon!",
-			"duration": 3.6,
-			"cam_from": Vector3(-0.96, 1.44, 0.46),
-			"cam_to": Vector3(-1.00, 1.44, 1.89),
-			"look_from": Vector3(-1.55, 1.38, -1.35),
-			"look_to": Vector3(-1.55, 1.38, 0.20),
-			"walk": {"char": "chintu", "from": Vector3(-1.55, 0.0, -1.35), "to": Vector3(-1.55, 0.0, 0.20)},
-			"expr": {"chintu": "shocked"},
-		},
-		{
-			"speaker": "malik",
-			"speaker_name": "MALIK JI",
-			"color": Color(0.96, 0.56, 0.24),
-			"text": "Achha? Toh exercise bhi ho gayi! Gym ka paisa bacha. Quarter day!",
-			"duration": 3.8,
-			"cam_from": Vector3(-0.10, 1.52, -0.16),
-			"cam_to": Vector3(-0.11, 1.52, -0.28),
-			"look_from": Vector3(-0.3, 1.46, -2.05),
-			"look_to": Vector3(-0.3, 1.46, -2.05),
-			"stamp": "QUARTER DAY",
-			"expr": {"malik": "angry"},
-		},
-		{
-			"speaker": "tanvi",
-			"speaker_name": "TANVI",
-			"color": Color(0.76, 0.58, 0.98),
-			"text": "Chacha Ji, chai mein ek chammach cheeni...",
-			"duration": 3.0,
-			"cam_from": Vector3(1.00, 1.41, 1.94),
-			"cam_to": Vector3(1.04, 1.41, 1.82),
-			"look_from": Vector3(1.65, 1.35, 0.15),
-			"look_to": Vector3(1.65, 1.35, 0.15),
-			"expr": {"tanvi": "tired"},
-		},
-		{
-			"speaker": "chacha",
-			"speaker_name": "CHACHA JI",
-			"color": Color(0.32, 0.86, 0.52),
-			"text": "Naam, Employee ID aur reason likho! Zindagi kadwi hai, chai bhi kadwi piyo!",
-			"duration": 4.2,
-			"cam_from": Vector3(1.86, 1.47, 1.60),
-			"cam_to": Vector3(1.98, 1.47, 1.56),
-			"look_from": Vector3(3.65, 1.41, 0.95),
-			"look_to": Vector3(3.65, 1.41, 0.95),
-			"stamp": "REJECTED!",
-			"expr": {"chacha": "angry"},
-		},
-		{
-			"speaker": "narrator",
-			"speaker_name": "NARRATOR",
-			"color": Color(0.95, 0.95, 0.98),
-			"text": "5 minute ki meeting... 3 ghante baad!",
-			"duration": 2.4,
-			"cam_from": Vector3(0.0, 2.1, 3.6),
-			"cam_to": Vector3(0.0, 2.1, 3.6),
-			"look_from": Vector3(0.0, 1.2, -1.5),
-			"look_to": Vector3(0.0, 1.2, -1.5),
-			"black_card": "5 MINUTE KI MEETING\n...\n3 GHANTE BAAD ⏰",
-		},
-		{
-			"speaker": "malik",
-			"speaker_name": "MALIK JI",
-			"color": Color(0.96, 0.56, 0.24),
-			"text": "Kal subah 10 baje... is office mein se EK aadmi ki naukri jaayegi!",
-			"duration": 4.2,
-			"cam_from": Vector3(-0.10, 1.52, -0.16),
-			"cam_to": Vector3(-0.11, 1.52, -0.28),
-			"look_from": Vector3(-0.3, 1.46, -2.05),
-			"look_to": Vector3(-0.3, 1.46, -2.05),
-			"stamp": "DUN DUN DUN.",
-			"expr": {"malik": "shocked"},
-		},
-		{
-			"speaker": "malik",
-			"speaker_name": "MALIK JI",
-			"color": Color(0.96, 0.56, 0.24),
-			"text": "Wo aadmi jo sabse kam kaam karta hai, aur din bhar sirf garam hawa phenkta hai!",
-			"duration": 4.4,
-			"cam_from": Vector3(-0.10, 1.52, -0.16),
-			"cam_to": Vector3(-0.11, 1.52, -0.28),
-			"look_from": Vector3(-0.3, 1.46, -2.05),
-			"look_to": Vector3(-0.3, 1.46, -2.05),
-			"expr": {"malik": "angry"},
-		},
-		{
-			"speaker": "chacha",
-			"speaker_name": "CHACHA JI",
-			"color": Color(0.32, 0.86, 0.52),
-			"text": "Mujhe kyun dekh rahe ho? Main toh sirf samosa khata hoon!",
-			"duration": 3.6,
-			"cam_from": Vector3(1.86, 1.47, 1.60),
-			"cam_to": Vector3(1.98, 1.47, 1.56),
-			"look_from": Vector3(3.65, 1.41, 0.95),
-			"look_to": Vector3(3.65, 1.41, 0.95),
-			"expr": {"chacha": "shocked", "chintu": "shocked"},
-		},
-		{
-			"speaker": "narrator",
-			"speaker_name": "NARRATOR",
-			"color": Color(0.95, 0.95, 0.98),
-			"text": "Ab kya hoga? Jaanne ke liye dekhiye Part 2!",
-			"duration": 3.6,
-			"cam_from": Vector3(0.0, 2.45, 4.4),
-			"cam_to": Vector3(0.4, 2.65, 5.2),
-			"look_from": Vector3(0.0, 1.15, -1.2),
-			"look_to": Vector3(0.0, 1.15, -1.2),
-			"stamp": "PART 2 KAL 8 BAJE!",
+			"poses": {"chintu": "typing", "tanvi": "typing"},
 		},
 	]
 
@@ -333,7 +279,14 @@ func _build_shorts_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 
-	# Quick white/impact flash overlay for brainrot cuts
+	# Radial Manga Speed Lines overlay (animated behind HUD pills)
+	speed_lines_overlay = SpeedLinesOverlay.new()
+	speed_lines_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	speed_lines_overlay.visible = false
+	speed_lines_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(speed_lines_overlay)
+
+	# Quick impact flash overlay
 	flash_rect = ColorRect.new()
 	flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	flash_rect.color = Color(1.0, 1.0, 1.0, 0.0)
@@ -341,55 +294,97 @@ func _build_shorts_hud() -> void:
 	flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(flash_rect)
 
-	# Black time-skip card
-	black_card = ColorRect.new()
-	black_card.set_anchors_preset(Control.PRESET_FULL_RECT)
-	black_card.color = Color(0.03, 0.03, 0.05, 0.96)
-	black_card.visible = false
-	black_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(black_card)
-
-	black_card_lbl = Label.new()
-	black_card_lbl.set_anchors_preset(Control.PRESET_CENTER)
-	black_card_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	black_card_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	black_card_lbl.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	black_card_lbl.grow_vertical = Control.GROW_DIRECTION_BOTH
-	black_card_lbl.add_theme_font_override("font", ui_font)
-	black_card_lbl.add_theme_font_size_override("font_size", 32)
-	black_card_lbl.modulate = Color(1.0, 0.90, 0.35)
-	black_card.add_child(black_card_lbl)
-
-	# Top Shorts Header Pills (kept inside Shorts/Reels top safe zone)
+	# Top Shorts Header: Sleek dark indigo brand pill + clean outlined episode title
 	var top_box := VBoxContainer.new()
 	top_box.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top_box.offset_top = 54
+	top_box.offset_top = 46
 	top_box.offset_left = 20
 	top_box.offset_right = -20
 	top_box.add_theme_constant_override("separation", 6)
 	top_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(top_box)
 
-	var brand_pill := _make_pill_label("MALIK JI PRO MAX", Color(0.95, 0.45, 0.14), Color.WHITE, 18)
+	var brand_pill := _make_pill_label("MALIK JI PRO MAX", Color(0.11, 0.12, 0.25), Color(1.0, 0.88, 0.42), 16)
 	top_box.add_child(brand_pill)
 
-	var title_pill := _make_pill_label("OFFICE KA NAYA NIYAM • PART 1 😱", Color(1.0, 1.0, 1.0, 0.96), Color(0.10, 0.10, 0.14), 19)
-	top_box.add_child(title_pill)
-	title_lbl = title_pill.get_child(0).get_child(0) as Label
+	title_lbl = Label.new()
+	title_lbl.text = "OFFICE KA NAYA NIYAM"
+	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title_lbl.add_theme_font_override("font", ui_font)
+	title_lbl.add_theme_font_size_override("font_size", 19)
+	title_lbl.add_theme_color_override("font_color", Color.WHITE)
+	title_lbl.add_theme_color_override("font_outline_color", Color(0.06, 0.06, 0.10))
+	title_lbl.add_theme_constant_override("outline_size", 7)
+	top_box.add_child(title_lbl)
 
-	# Reaction Stamp Badge (upper-center, clear of character faces)
+	# Floating Time-Skip / Context Double-Pill over live 3D scene (replaces full-screen blackout)
+	time_card_box = VBoxContainer.new()
+	time_card_box.set_anchors_preset(Control.PRESET_CENTER)
+	time_card_box.offset_top = 56
+	time_card_box.offset_bottom = 160
+	time_card_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	time_card_box.add_theme_constant_override("separation", 8)
+	time_card_box.visible = false
+	time_card_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(time_card_box)
+
+	var tc_top_center := CenterContainer.new()
+	time_card_box.add_child(tc_top_center)
+	var tc_top_panel := PanelContainer.new()
+	var tc_top_style := StyleBoxFlat.new()
+	tc_top_style.bg_color = Color(0.97, 0.97, 0.98)
+	tc_top_style.border_color = Color(0.18, 0.19, 0.25)
+	tc_top_style.set_border_width_all(3)
+	tc_top_style.set_corner_radius_all(16)
+	tc_top_style.content_margin_left = 18
+	tc_top_style.content_margin_right = 18
+	tc_top_style.content_margin_top = 6
+	tc_top_style.content_margin_bottom = 6
+	tc_top_panel.add_theme_stylebox_override("panel", tc_top_style)
+	tc_top_center.add_child(tc_top_panel)
+
+	time_card_top_lbl = Label.new()
+	time_card_top_lbl.add_theme_font_override("font", ui_font)
+	time_card_top_lbl.add_theme_font_size_override("font_size", 19)
+	time_card_top_lbl.modulate = Color(0.14, 0.15, 0.22)
+	tc_top_panel.add_child(time_card_top_lbl)
+
+	var tc_sub_center := CenterContainer.new()
+	time_card_box.add_child(tc_sub_center)
+	time_card_sub_panel = PanelContainer.new()
+	var tc_sub_style := StyleBoxFlat.new()
+	tc_sub_style.bg_color = Color(1.0, 0.91, 0.56)
+	tc_sub_style.border_color = Color(0.24, 0.22, 0.28)
+	tc_sub_style.set_border_width_all(3)
+	tc_sub_style.set_corner_radius_all(14)
+	tc_sub_style.content_margin_left = 20
+	tc_sub_style.content_margin_right = 20
+	tc_sub_style.content_margin_top = 8
+	tc_sub_style.content_margin_bottom = 8
+	time_card_sub_panel.add_theme_stylebox_override("panel", tc_sub_style)
+	tc_sub_center.add_child(time_card_sub_panel)
+
+	time_card_sub_lbl = Label.new()
+	time_card_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	time_card_sub_lbl.add_theme_font_override("font", ui_font)
+	time_card_sub_lbl.add_theme_font_size_override("font_size", 18)
+	time_card_sub_lbl.modulate = Color(0.14, 0.14, 0.20)
+	time_card_sub_panel.add_child(time_card_sub_lbl)
+
+	# Tilted Reaction Stamp Pill (placed cleanly above speaker pill, clear of faces!)
 	stamp_panel = PanelContainer.new()
-	stamp_panel.set_anchors_preset(Control.PRESET_CENTER)
-	stamp_panel.offset_top = -310
-	stamp_panel.offset_bottom = -258
+	stamp_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	stamp_panel.offset_top = -315
+	stamp_panel.offset_bottom = -265
 	stamp_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	var st_style := StyleBoxFlat.new()
-	st_style.bg_color = Color(1.0, 0.92, 0.65)
-	st_style.border_color = Color(0.15, 0.10, 0.08)
+	st_style.bg_color = Color(1.0, 0.93, 0.58)
+	st_style.border_color = Color(0.14, 0.14, 0.20)
 	st_style.set_border_width_all(3)
 	st_style.set_corner_radius_all(14)
-	st_style.content_margin_left = 18
-	st_style.content_margin_right = 18
+	st_style.content_margin_left = 20
+	st_style.content_margin_right = 20
 	st_style.content_margin_top = 6
 	st_style.content_margin_bottom = 6
 	stamp_panel.add_theme_stylebox_override("panel", st_style)
@@ -398,18 +393,18 @@ func _build_shorts_hud() -> void:
 
 	stamp_lbl = Label.new()
 	stamp_lbl.add_theme_font_override("font", ui_font)
-	stamp_lbl.add_theme_font_size_override("font_size", 24)
-	stamp_lbl.modulate = Color(0.75, 0.10, 0.10)
+	stamp_lbl.add_theme_font_size_override("font_size", 21)
+	stamp_lbl.modulate = Color(0.14, 0.12, 0.18)
 	stamp_panel.add_child(stamp_lbl)
 
-	# Bottom Karaoke Subtitle Area (kept clear of Shorts/Reels bottom & right UI overlays)
+	# Bottom Karaoke Subtitle Area (dead-center inside Shorts/Reels safe zone)
 	var sub_box := VBoxContainer.new()
 	sub_box.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	sub_box.offset_top = -305
-	sub_box.offset_bottom = -125
+	sub_box.offset_top = -255
+	sub_box.offset_bottom = -132
 	sub_box.offset_left = 24
-	sub_box.offset_right = -78
-	sub_box.add_theme_constant_override("separation", 8)
+	sub_box.offset_right = -24
+	sub_box.add_theme_constant_override("separation", 6)
 	sub_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(sub_box)
 
@@ -419,20 +414,20 @@ func _build_shorts_hud() -> void:
 	speaker_badge = PanelContainer.new()
 	var sp_style := StyleBoxFlat.new()
 	sp_style.bg_color = Color(0.95, 0.94, 0.90)
-	sp_style.border_color = Color(0.12, 0.12, 0.14)
+	sp_style.border_color = Color(0.12, 0.12, 0.16)
 	sp_style.set_border_width_all(2)
-	sp_style.set_corner_radius_all(12)
+	sp_style.set_corner_radius_all(14)
 	sp_style.content_margin_left = 14
 	sp_style.content_margin_right = 14
-	sp_style.content_margin_top = 4
-	sp_style.content_margin_bottom = 4
+	sp_style.content_margin_top = 3
+	sp_style.content_margin_bottom = 3
 	speaker_badge.add_theme_stylebox_override("panel", sp_style)
 	badge_center.add_child(speaker_badge)
 
 	speaker_lbl = Label.new()
 	speaker_lbl.add_theme_font_override("font", ui_font)
-	speaker_lbl.add_theme_font_size_override("font_size", 16)
-	speaker_lbl.modulate = Color(0.10, 0.10, 0.12)
+	speaker_lbl.add_theme_font_size_override("font_size", 14)
+	speaker_lbl.modulate = Color(0.08, 0.08, 0.12)
 	speaker_badge.add_child(speaker_lbl)
 
 	subtitle_rtl = RichTextLabel.new()
@@ -441,14 +436,14 @@ func _build_shorts_hud() -> void:
 	subtitle_rtl.scroll_active = false
 	subtitle_rtl.add_theme_font_override("normal_font", ui_font)
 	subtitle_rtl.add_theme_font_override("bold_font", ui_font)
-	subtitle_rtl.add_theme_font_size_override("normal_font_size", 28)
-	subtitle_rtl.add_theme_font_size_override("bold_font_size", 28)
+	subtitle_rtl.add_theme_font_size_override("normal_font_size", 30)
+	subtitle_rtl.add_theme_font_size_override("bold_font_size", 30)
 	subtitle_rtl.add_theme_color_override("default_color", Color.WHITE)
 	subtitle_rtl.add_theme_color_override("font_outline_color", Color(0.04, 0.04, 0.06))
-	subtitle_rtl.add_theme_constant_override("outline_size", 10)
+	subtitle_rtl.add_theme_constant_override("outline_size", 11)
 	sub_box.add_child(subtitle_rtl)
 
-	# Tiny bottom control hint
+	# Tiny bottom control hint (hidden in Movie Maker)
 	status_lbl = Label.new()
 	status_lbl.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	status_lbl.offset_top = -28
@@ -467,13 +462,13 @@ func _make_pill_label(txt: String, bg: Color, fg: Color, fsize: int) -> CenterCo
 	var p := PanelContainer.new()
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
-	s.border_color = Color(0.12, 0.12, 0.16, 0.85)
+	s.border_color = Color(0.08, 0.09, 0.16, 0.92)
 	s.set_border_width_all(2)
-	s.set_corner_radius_all(16)
-	s.content_margin_left = 16
-	s.content_margin_right = 16
-	s.content_margin_top = 4
-	s.content_margin_bottom = 4
+	s.set_corner_radius_all(18)
+	s.content_margin_left = 18
+	s.content_margin_right = 18
+	s.content_margin_top = 5
+	s.content_margin_bottom = 5
 	p.add_theme_stylebox_override("panel", s)
 	var l := Label.new()
 	l.text = txt
@@ -485,11 +480,30 @@ func _make_pill_label(txt: String, bg: Color, fg: Color, fsize: int) -> CenterCo
 	return cc
 
 
+func _start_bgm(mood: String) -> void:
+	var candidates := [
+		"res://assets/audio/bgm_%s.wav" % mood,
+		"res://assets/audio/bgm_quirky.wav",
+		"res://assets/audio/bgm.wav",
+	]
+	for path in candidates:
+		if FileAccess.file_exists(path):
+			var wav := _load_wav_stream(path)
+			if wav != null:
+				wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+				wav.loop_begin = 0
+				if wav.data.size() >= 2:
+					wav.loop_end = wav.data.size() / 2
+				bgm_player.stream = wav
+				bgm_player.play()
+				return
+
+
 func _start_shot(idx: int) -> void:
 	shot_index = wrapi(idx, 0, shots.size())
 	shot_time = 0.0
 	var s: Dictionary = shots[shot_index]
-	shot_duration = float(s.get("duration", 3.2))
+	shot_duration = float(s.get("duration", 2.8))
 	var loc: String = str(s.get("location", default_location))
 	var in_meeting := (loc == "meeting_room")
 	if office_root:
@@ -497,19 +511,66 @@ func _start_shot(idx: int) -> void:
 	if meeting_root:
 		meeting_root.visible = in_meeting
 
-	# Reset all characters to office or meeting room positions and poses before applying any shot walk
+	OfficeBuilder.set_lighting_dim(lighting_refs, bool(s.get("lights_dim", false)))
+
+	var lc: Dictionary = s.get("laptop_chat", {})
+	if not lc.is_empty() and not insert_laptop_refs.is_empty():
+		OfficeBuilder.update_insert_laptop_chat(
+			insert_laptop_refs,
+			str(lc.get("header", "Office Family (48)")),
+			lc.get("messages", [])
+		)
+
+	# Reset characters to office or meeting room defaults, then apply custom per-shot placements
+	var placements: Dictionary = s.get("placements", {})
 	for cid in cast.keys():
 		var c: Dictionary = cast[cid]
 		var r: Node3D = c["root"]
-		r.position = c["meeting_pos"] if in_meeting else c["base_pos"]
-		r.rotation_degrees = Vector3(0.0, float(c["meeting_yaw"]) if in_meeting else float(c["base_yaw"]), 0.0)
+		var target_pos: Vector3 = c["meeting_pos"] if in_meeting else c["base_pos"]
+		var target_yaw: float = float(c["meeting_yaw"]) if in_meeting else float(c["base_yaw"])
+		var seated: bool = in_meeting and bool(c.get("meeting_seated", true))
+
+		if placements.has(cid) and placements[cid] is Dictionary:
+			var pl: Dictionary = placements[cid]
+			if pl.has("pos"):
+				target_pos = _vec3_from_arr(pl["pos"], target_pos)
+			if pl.has("yaw"):
+				target_yaw = float(pl["yaw"])
+			if pl.has("seated"):
+				seated = bool(pl["seated"])
+
+		r.position = target_pos
+		r.rotation_degrees = Vector3(0.0, target_yaw, 0.0)
+		c["_shot_seated"] = seated
+
 		var bp: Node3D = c["body_pivot"]
-		bp.position = Vector3(0.0, -0.28, 0.0) if (in_meeting and bool(c.get("meeting_seated", true))) else Vector3.ZERO
+		bp.position = Vector3(0.0, -0.28, 0.0) if seated else Vector3.ZERO
 		bp.rotation_degrees = Vector3.ZERO
 		var hp: Node3D = c["head_pivot"]
 		hp.scale = Vector3.ONE
 
-	# Optional pre-generated MP3 audio in res://assets/audio/shot_01.mp3 ...
+	cur_shot_poses = s.get("poses", {})
+	cur_shot_vfx = s.get("vfx", {})
+	cur_shot_look = s.get("look_targets", {})
+	cur_shot_walks = s.get("walks", [])
+	cur_mouth_env = s.get("mouth_env", [])
+
+	# Pre-orient walking characters along their travel vector unless face_cam is set
+	for w in cur_shot_walks:
+		if not (w is Dictionary):
+			continue
+		var wcid := str(w.get("char", ""))
+		if cast.has(wcid):
+			var c: Dictionary = cast[wcid]
+			c["_shot_seated"] = false
+			var p_from: Vector3 = w["from"]
+			var p_to: Vector3 = w["to"]
+			var delta_p := p_to - p_from
+			if not bool(w.get("face_cam", false)) and delta_p.length() > 0.05:
+				var move_yaw := rad_to_deg(atan2(delta_p.x, delta_p.z))
+				(c["root"] as Node3D).rotation_degrees = Vector3(0.0, move_yaw, 0.0)
+
+	# Audio playback
 	audio_player.stop()
 	var audio_path := "res://assets/audio/shot_%02d.mp3" % (shot_index + 1)
 	if FileAccess.file_exists(audio_path):
@@ -518,10 +579,10 @@ func _start_shot(idx: int) -> void:
 		audio_player.stream = mp3
 		audio_player.play()
 		var len_sec := mp3.get_length()
-		if len_sec > 0.4:
-			shot_duration = maxf(len_sec + 0.18, 1.35)
+		if len_sec > 0.35:
+			shot_duration = maxf(len_sec + 0.14, 1.20)
 
-	# Optional synthesized meme SFX in res://assets/audio/sfx_01.wav ...
+	# Synthesized comedy SFX
 	sfx_player.stop()
 	var sfx_path := "res://assets/audio/sfx_%02d.wav" % (shot_index + 1)
 	if FileAccess.file_exists(sfx_path):
@@ -531,25 +592,40 @@ func _start_shot(idx: int) -> void:
 			sfx_player.play()
 
 	speaker_lbl.text = s["speaker_name"]
-	var style := speaker_badge.get_theme_stylebox("panel") as StyleBoxFlat
-	style.bg_color = s.get("color", Color.WHITE)
+	var sp_style := speaker_badge.get_theme_stylebox("panel") as StyleBoxFlat
+	sp_style.bg_color = s.get("color", Color.WHITE)
+	var bg_col: Color = sp_style.bg_color
+	var lum := bg_col.r * 0.299 + bg_col.g * 0.587 + bg_col.b * 0.114
+	speaker_lbl.modulate = Color(0.08, 0.08, 0.12) if lum > 0.55 else Color.WHITE
+
+	speed_lines_overlay.visible = bool(s.get("speed_lines", false))
 
 	if bool(s.get("flash", false)):
 		flash_rect.visible = true
-		flash_rect.color = Color(1.0, 0.98, 0.92, 0.72)
+		flash_rect.color = Color(1.0, 0.98, 0.92, 0.65)
 	else:
 		flash_rect.visible = false
 
-	var bc_text: String = s.get("black_card", "")
-	black_card.visible = not bc_text.is_empty()
-	black_card_lbl.text = bc_text
+	# Floating Time-Skip / Context Card
+	var bc_text: String = str(s.get("black_card", "")).strip_edges()
+	if bc_text.is_empty():
+		time_card_box.visible = false
+	else:
+		time_card_box.visible = true
+		var lines := bc_text.split("\n", false)
+		time_card_top_lbl.text = lines[0]
+		if lines.size() >= 2:
+			time_card_sub_panel.visible = true
+			time_card_sub_lbl.text = " ".join(lines.slice(1))
+		else:
+			time_card_sub_panel.visible = false
 
 	var st_text: String = s.get("stamp", "")
 	stamp_panel.visible = not st_text.is_empty()
 	stamp_lbl.text = st_text
 	var st_style := stamp_panel.get_theme_stylebox("panel") as StyleBoxFlat
-	st_style.bg_color = s.get("stamp_color", Color(1.0, 0.92, 0.65))
-	stamp_panel.scale = Vector2(0.4, 0.4)
+	st_style.bg_color = s.get("stamp_color", Color(1.0, 0.93, 0.58))
+	stamp_panel.scale = Vector2(0.35, 0.35)
 
 
 func _load_wav_stream(path: String) -> AudioStreamWAV:
@@ -561,7 +637,6 @@ func _load_wav_stream(path: String) -> AudioStreamWAV:
 	var bits_per_sample := bytes.decode_u16(34)
 	if bits_per_sample != 16 or sample_rate <= 0:
 		return null
-	# Locate "data" chunk cleanly in case extra subchunks exist
 	var pos := 12
 	while pos + 8 <= bytes.size():
 		var chunk_id := bytes.slice(pos, pos + 4).get_string_from_ascii()
@@ -625,69 +700,142 @@ func _process(delta: float) -> void:
 	var s: Dictionary = shots[shot_index]
 	var progress := clampf(shot_time / maxf(shot_duration, 0.1), 0.0, 1.0)
 
-	# Fade out impact flash overlay
+	# Duck BGM subtly while dialogue plays, loud enough to give energetic bounce
+	var target_bgm_db := -18.5 if audio_player.playing else -14.5
+	bgm_player.volume_db = lerpf(bgm_player.volume_db, target_bgm_db, clampf(delta * 6.0, 0.0, 1.0))
+
+	if speed_lines_overlay.visible:
+		speed_lines_overlay.phase = total_time
+		speed_lines_overlay.queue_redraw()
+
 	if flash_rect.visible:
-		var flash_alpha := clampf(1.0 - (shot_time / 0.18), 0.0, 1.0) * 0.72
+		var flash_alpha := clampf(1.0 - (shot_time / 0.16), 0.0, 1.0) * 0.65
 		flash_rect.color.a = flash_alpha
 		if flash_alpha <= 0.01:
 			flash_rect.visible = false
 
-	# Animate stamp pop bounce
+	# Elastic overshoot bounce for reaction stamps
 	if stamp_panel.visible:
 		stamp_panel.pivot_offset = stamp_panel.size * 0.5
-		var bounce := clampf(shot_time * 7.5, 0.0, 1.0)
-		var sc := lerpf(0.4, 1.0, ease(bounce, 0.35))
+		var t_pop := clampf(shot_time * 6.5, 0.0, 1.0)
+		var sc := lerpf(0.35, 1.08, ease(minf(t_pop * 1.4, 1.0), 0.35))
+		if t_pop > 0.7:
+			sc = lerpf(1.08, 1.0, (t_pop - 0.7) / 0.3)
 		stamp_panel.scale = Vector2(sc, sc)
-		stamp_panel.rotation_degrees = -6.0
+		stamp_panel.rotation_degrees = -4.5
 
-	# Update karaoke yellow-highlighted subtitles
 	_update_karaoke_subtitle(s["text"], progress)
 
-	# Camera update (Auto-Director with consistent character focus OR Free Cam)
+	# Update character walking positions BEFORE computing camera tracking & gaze!
 	var active_speaker: String = s["speaker"]
+	var walking_set: Dictionary = {}
+	for w in cur_shot_walks:
+		if not (w is Dictionary):
+			continue
+		var wcid := str(w.get("char", ""))
+		if cast.has(wcid):
+			var c_root: Node3D = cast[wcid]["root"]
+			c_root.position = (w["from"] as Vector3).lerp(w["to"] as Vector3, progress)
+			walking_set[wcid] = float(w.get("speed", 1.0))
+
+	# Camera update (Auto-Director with tracking, FOV punch, handheld drift & whip ease)
 	if free_cam:
 		camera.fov = 50.0
 		_process_free_camera(delta)
 	else:
-		var cam_p := (s["cam_from"] as Vector3).lerp(s["cam_to"] as Vector3, progress)
-		var look_p := (s["look_from"] as Vector3).lerp(s["look_to"] as Vector3, progress)
+		var cam_p := Vector3.ZERO
+		var look_p := Vector3.ZERO
+		var track_cid := str(s.get("track_char", ""))
+		if not track_cid.is_empty() and cast.has(track_cid):
+			var tracked_pos: Vector3 = (cast[track_cid]["root"] as Node3D).position
+			var offset: Vector3 = s.get("track_offset", Vector3(0.35, 1.50, 2.05))
+			cam_p = tracked_pos + offset
+			look_p = tracked_pos + Vector3(0.0, float(s.get("track_look_y", 1.38)), 0.0)
+		else:
+			var eased_t := ease(progress, -1.6) if progress < 0.25 else progress
+			cam_p = (s["cam_from"] as Vector3).lerp(s["cam_to"] as Vector3, eased_t)
+			look_p = (s["look_from"] as Vector3).lerp(s["look_to"] as Vector3, eased_t)
+
+		# Subtle organic handheld sway
+		cam_p += Vector3(sin(total_time * 1.9) * 0.012, cos(total_time * 2.4) * 0.008, 0.0)
+
 		var shake_amp := float(s.get("shake", 0.0))
-		if active_speaker == "malik":
-			shake_amp = 0.0
 		if shake_amp > 0.0:
-			var decay := lerpf(1.0, 0.35, progress)
+			var decay := lerpf(1.0, 0.30, progress)
 			var sx := sin(total_time * 47.0) * shake_amp * decay
 			var sy := cos(total_time * 53.0) * shake_amp * decay
 			cam_p += Vector3(sx, sy, 0.0)
 			look_p += Vector3(sx * 0.4, sy * 0.4, 0.0)
+
 		camera.position = cam_p
 		camera.look_at(look_p, Vector3.UP)
 		var tilt_deg := float(s.get("tilt", 0.0))
-		if absf(tilt_deg) > 0.01 and active_speaker == "narrator":
+		if absf(tilt_deg) > 0.01:
 			camera.rotate_z(deg_to_rad(tilt_deg))
-		camera.fov = 50.0
 
-	# Character walking & facial animation
-	var walk_info: Dictionary = s.get("walk", {})
-	var walk_char: String = walk_info.get("char", "")
+		var fov_from := float(s.get("fov_from", 48.0))
+		var fov_to := float(s.get("fov_to", fov_from))
+		var fov_punch := float(s.get("fov_punch", 0.0))
+		if absf(fov_punch) > 0.05 and absf(fov_to - fov_from) < 0.05:
+			fov_to = clampf(fov_from - fov_punch, 32.0, 68.0)
+		var fov_t := clampf(shot_time / maxf(shot_duration * 0.45, 0.25), 0.0, 1.0)
+		camera.fov = lerpf(fov_from, fov_to, ease(fov_t, 0.35))
+
+	# Sample real speech audio RMS envelope for speaker mouth
+	var sampled_mouth := -1.0
+	if not cur_mouth_env.is_empty():
+		var env_idx := clampi(int(shot_time * 20.0), 0, cur_mouth_env.size() - 1)
+		sampled_mouth = float(cur_mouth_env[env_idx])
+
+	# Animate every character with poses, gaze tracking, and comic VFX
 	var expr_map: Dictionary = s.get("expr", {})
 	var action_map: Dictionary = s.get("actions", {})
 	var phase := 0.0
 
-	var in_meeting_now := (str(s.get("location", default_location)) == "meeting_room")
 	for cid in cast.keys():
 		var c: Dictionary = cast[cid]
-		var is_walking := false
-		if cid == walk_char:
-			var walk_t := progress
-			var c_root: Node3D = c["root"]
-			c_root.position = (walk_info["from"] as Vector3).lerp(walk_info["to"] as Vector3, walk_t)
-			is_walking = walk_t < 0.98
+		var is_walking := walking_set.has(cid) and progress < 0.98
+		var walk_spd := float(walking_set.get(cid, 1.0))
 		var is_speaking: bool = (cid == active_speaker and not paused)
-		var is_seated: bool = (in_meeting_now and bool(c.get("meeting_seated", true)) and not is_walking)
+		var is_seated: bool = bool(c.get("_shot_seated", false)) and not is_walking
 		var expr: String = expr_map.get(cid, "normal")
 		var act: String = action_map.get(cid, "")
-		CharacterBuilder.animate_character(c, delta, total_time, is_speaking, is_walking, expr, phase, act, is_seated)
+		var pose: String = str(cur_shot_poses.get(cid, ""))
+		var vfx_kind: String = str(cur_shot_vfx.get(cid, ""))
+
+		var look_yaw := 0.0
+		var look_pitch := 0.0
+		var target_id: String = str(cur_shot_look.get(cid, ""))
+		if target_id == "camera":
+			var c_root: Node3D = c["root"]
+			var to_cam := camera.position - (c_root.position + Vector3(0.0, 1.55, 0.0))
+			var world_yaw := atan2(to_cam.x, to_cam.z)
+			look_yaw = clampf(rad_to_deg(wrapf(world_yaw - deg_to_rad(c_root.rotation_degrees.y), -PI, PI)), -34.0, 34.0)
+		elif not target_id.is_empty() and cast.has(target_id) and target_id != cid:
+			var c_root: Node3D = c["root"]
+			var t_root: Node3D = cast[target_id]["root"]
+			var to_t := t_root.position - c_root.position
+			if to_t.length() > 0.1:
+				var world_yaw := atan2(to_t.x, to_t.z)
+				look_yaw = clampf(rad_to_deg(wrapf(world_yaw - deg_to_rad(c_root.rotation_degrees.y), -PI, PI)), -36.0, 36.0)
+
+		CharacterBuilder.animate_character(
+			c,
+			delta,
+			total_time,
+			is_speaking,
+			is_walking,
+			expr,
+			phase,
+			act,
+			is_seated,
+			pose,
+			vfx_kind,
+			sampled_mouth if is_speaking else -1.0,
+			look_yaw,
+			look_pitch,
+			walk_spd
+		)
 		phase += 1.4
 
 
@@ -696,10 +844,17 @@ func _update_karaoke_subtitle(full_text: String, progress: float) -> void:
 	if words.is_empty():
 		subtitle_rtl.text = ""
 		return
-	var active_word := mini(int(progress * float(words.size())), words.size() - 1)
+
+	# Show short, punchy 4-5 word subtitle chunks (matching viral Shorts pacing)
+	var chunk_size := 5
+	var active_global := mini(int(progress * float(words.size())), words.size() - 1)
+	var chunk_idx := active_global / chunk_size
+	var start_i := chunk_idx * chunk_size
+	var end_i := mini(start_i + chunk_size, words.size())
+
 	var out := PackedStringArray()
-	for i in range(words.size()):
-		if i == active_word:
+	for i in range(start_i, end_i):
+		if i == active_global:
 			out.append("[color=#FFD93D]%s[/color]" % words[i])
 		else:
 			out.append(words[i])

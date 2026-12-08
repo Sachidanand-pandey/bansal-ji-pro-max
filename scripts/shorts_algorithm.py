@@ -302,25 +302,18 @@ def optimize_episode_for_algorithm(episode: dict) -> dict:
     total_dur = sum(float(s.get("duration", 3.0)) for s in shots)
     if shots:
         first = shots[0]
-        # Strong 0-1.5s pattern interrupt lowers swipe-away rate
-        first["flash"] = True
         if not first.get("sfx"):
-            first["sfx"] = "boom"
-        if not first.get("stamp") and not first.get("black_card"):
-            first["stamp"] = "WAIT FOR THE END 👀"
-            first.setdefault("stamp_color", [1.0, 0.85, 0.30])
+            first["sfx"] = "whoosh"
 
         # Never truncate long Shot 1 lines; only tighten short opening hooks
         first_words = len(str(first.get("text", "")).split())
         if first_words <= 14 and total_dur <= 60.0 and float(first.get("duration", 3.2)) > 3.8:
             first["duration"] = 3.8
 
-        # Ensure final shot has a punchy sound/stamp to trigger replays/comments
+        # Keep ending clean; only ensure a subtle chime if no SFX was chosen
         last = shots[-1]
         if not last.get("sfx"):
             last["sfx"] = "ding"
-        if not last.get("stamp"):
-            last["stamp"] = "COMMENT PART 2 👇"
 
     location = str(episode.get("location", "office"))
     ep_title = str(episode.get("title", "MALIK JI PRO MAX"))

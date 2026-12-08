@@ -12,48 +12,58 @@ from pathlib import Path
 
 import edge_tts
 
-from scripts.sfx_generator import generate_shot_sfx
-from scripts.shorts_algorithm import format_algorithm_report, optimize_episode_for_algorithm, trim_audio_dead_air
+from scripts.cinematic_episodes import (
+    CINEMATIC_CAMERA_PRESETS,
+    char_focus_preset as _cinematic_char_focus_preset,
+    pick_cinematic_episode,
+)
+from scripts.sfx_generator import extract_mouth_envelope, generate_shot_sfx
+from scripts.shorts_algorithm import (
+    _find_ffmpeg_optional,
+    format_algorithm_report,
+    optimize_episode_for_algorithm,
+    trim_audio_dead_air,
+)
 
 SPEAKER_STYLE = {
     "narrator": {
         "name": "NARRATOR",
-        "color": [0.95, 0.95, 0.98],
+        "color": [0.97, 0.97, 0.98],
         "voice": "hi-IN-MadhurNeural",
         "rate": "+16%",
         "pitch": "-6Hz",
     },
     "malik": {
         "name": "MALIK JI",
-        "color": [0.96, 0.56, 0.24],
+        "color": [0.96, 0.78, 0.34],
         "voice": "hi-IN-MadhurNeural",
-        "rate": "+10%",
+        "rate": "+12%",
         "pitch": "-2Hz",
     },
     "chintu": {
         "name": "CHINTU",
-        "color": [0.36, 0.76, 1.0],
+        "color": [0.58, 0.92, 0.72],
         "voice": "hi-IN-MadhurNeural",
         "rate": "+18%",
         "pitch": "+12Hz",
     },
     "tanvi": {
         "name": "TANVI",
-        "color": [0.76, 0.58, 0.98],
+        "color": [0.76, 0.68, 0.98],
         "voice": "hi-IN-SwaraNeural",
-        "rate": "+12%",
+        "rate": "+14%",
         "pitch": "+4Hz",
     },
     "chacha": {
         "name": "CHACHA JI",
-        "color": [0.32, 0.86, 0.52],
+        "color": [0.88, 0.68, 0.44],
         "voice": "hi-IN-MadhurNeural",
-        "rate": "+6%",
+        "rate": "+8%",
         "pitch": "-12Hz",
     },
     "mona": {
         "name": "MONA (PA)",
-        "color": [0.96, 0.40, 0.62],
+        "color": [0.96, 0.56, 0.74],
         "voice": "hi-IN-SwaraNeural",
         "rate": "+16%",
         "pitch": "+10Hz",
@@ -64,38 +74,28 @@ def _char_focus_preset(
     pos: tuple[float, float, float],
     yaw_deg: float,
     height_scale: float,
-    dist_from: float = 1.90,
-    dist_to: float = 1.78,
+    dist_from: float = 1.88,
+    dist_to: float = 1.72,
     walk_from: tuple[float, float, float] | None = None,
     seated: bool = False,
+    angle_offset_deg: float = 18.0,
 ) -> dict:
-    """Compute uniform medium-closeup framing along a character's facing direction."""
-    rad = math.radians(yaw_deg)
-    fx, fz = math.sin(rad), math.cos(rad)
-    start_pos = walk_from if walk_from is not None else pos
-    seat_drop = 0.28 if seated else 0.0
-    cam_y = round(1.48 * height_scale - seat_drop, 2)
-    look_y = round(1.42 * height_scale - seat_drop, 2)
-    return {
-        "cam_from": [
-            round(start_pos[0] + fx * dist_from, 2),
-            cam_y,
-            round(start_pos[2] + fz * dist_from, 2),
-        ],
-        "cam_to": [
-            round(pos[0] + fx * dist_to, 2),
-            cam_y,
-            round(pos[2] + fz * dist_to, 2),
-        ],
-        "look_from": [round(start_pos[0], 2), look_y, round(start_pos[2], 2)],
-        "look_to": [round(pos[0], 2), look_y, round(pos[2], 2)],
-    }
+    return _cinematic_char_focus_preset(
+        pos=pos,
+        yaw_deg=yaw_deg,
+        height_scale=height_scale,
+        dist_from=dist_from,
+        dist_to=dist_to,
+        walk_from=walk_from,
+        seated=seated,
+        angle_offset_deg=angle_offset_deg,
+    )
 
 
 CORE_OFFICE_LAYOUT = {
-    "malik": {"pos": (-0.3, 0.0, -2.05), "yaw": 6.0, "height_scale": 1.03},
+    "malik": {"pos": (-0.3, 0.0, -2.90), "yaw": 6.0, "height_scale": 1.03},
     "chintu": {"pos": (-1.55, 0.0, 0.20), "yaw": 18.0, "height_scale": 0.97},
-    "tanvi": {"pos": (1.65, 0.0, 0.15), "yaw": -20.0, "height_scale": 0.95},
+    "tanvi": {"pos": (1.65, 0.0, 0.15), "yaw": -20.0, "height_scale": 0.96},
     "chacha": {"pos": (3.65, 0.0, 0.95), "yaw": -70.0, "height_scale": 0.99},
     "mona": {"pos": (1.15, 0.0, -2.15), "yaw": -12.0, "height_scale": 0.96},
 }
@@ -127,63 +127,18 @@ EXTRA_MEETING_SPOTS: list[tuple[tuple[float, float, float], float, bool]] = [
 ]
 
 
-_MALIK_FOCUS = _char_focus_preset((-0.3, 0.0, -2.05), 6.0, 1.03)
-_CHINTU_FOCUS = _char_focus_preset((-1.55, 0.0, 0.20), 18.0, 0.97)
-_CHINTU_WALK_FOCUS = _char_focus_preset(
-    (-1.55, 0.0, 0.20), 18.0, 0.97, walk_from=(-1.55, 0.0, -1.35)
-)
-_TANVI_FOCUS = _char_focus_preset((1.65, 0.0, 0.15), -20.0, 0.95)
-_CHACHA_FOCUS = _char_focus_preset((3.65, 0.0, 0.95), -70.0, 0.99)
-_MONA_FOCUS = _char_focus_preset((1.15, 0.0, -2.15), -12.0, 0.96)
-
-CAMERA_PRESETS = {
-    "wide_office": {
-        "cam_from": [-2.8, 2.35, 3.9],
-        "cam_to": [2.2, 2.25, 3.6],
-        "look_from": [-0.6, 1.15, -1.6],
-        "look_to": [0.4, 1.15, -1.4],
-    },
-    "chaos_pan": {
-        "cam_from": [2.8, 2.15, 3.7],
-        "cam_to": [-2.6, 2.05, 3.1],
-        "look_from": [0.4, 1.20, -1.2],
-        "look_to": [-0.5, 1.20, -1.4],
-    },
-    "malik_closeup": _MALIK_FOCUS,
-    "malik_sigma_low": _MALIK_FOCUS,
-    "malik_pan": _MALIK_FOCUS,
-    "chintu_walk": _CHINTU_WALK_FOCUS,
-    "chintu_closeup": _CHINTU_FOCUS,
-    "chintu_zoom": _CHINTU_FOCUS,
-    "tanvi_closeup": _TANVI_FOCUS,
-    "tanvi_zoom": _TANVI_FOCUS,
-    "chacha_closeup": _CHACHA_FOCUS,
-    "chacha_zoom": _CHACHA_FOCUS,
-    "mona_closeup": _MONA_FOCUS,
-    "mona_zoom": _MONA_FOCUS,
-    "outro_wide": {
-        "cam_from": [0.0, 2.45, 4.4],
-        "cam_to": [0.4, 2.65, 5.2],
-        "look_from": [0.0, 1.15, -1.2],
-        "look_to": [0.0, 1.15, -1.2],
-    },
-    "wide_meeting": {
-        "cam_from": [-2.4, 2.30, 3.45],
-        "cam_to": [2.2, 2.20, 3.25],
-        "look_from": [-0.2, 1.08, -0.8],
-        "look_to": [0.2, 1.08, -0.8],
-    },
-    "outro_meeting": {
-        "cam_from": [0.0, 2.40, 3.85],
-        "cam_to": [0.35, 2.60, 4.45],
-        "look_from": [0.0, 1.05, -0.8],
-        "look_to": [0.0, 1.05, -0.8],
-    },
-}
+CAMERA_PRESETS = CINEMATIC_CAMERA_PRESETS
 
 VALID_EXPRS = {"normal", "angry", "tired", "shocked", "smug"}
 VALID_ACTIONS = {"", "panic", "hype", "big_head", "sigma_lean", "float"}
-VALID_SFX = {"", "boom", "glitch", "ding", "chaos"}
+VALID_POSES = {
+    "", "explain", "talk_hands", "plead", "shrug", "point", "scold",
+    "raise_hand", "wave", "angry_fist", "desk_slam", "hold_register",
+    "hold_phone", "typing", "facepalm", "head_shake", "crossed_arms",
+    "sigma_lean", "hype", "panic",
+}
+VALID_VFX = {"", "raincloud", "sweatdrop", "anger_vein"}
+VALID_SFX = {"", "boom", "whoosh", "pop", "notif", "thunder", "sad", "glitch", "ding", "chaos"}
 
 # Style reference shown to the optional AI writer so daily scripts match the vibe.
 REFERENCE_EXAMPLE = {
@@ -1788,18 +1743,24 @@ def _get_character_cam_preset(
     speaker_id: str,
     location: str,
     dynamic_chars: dict[str, dict],
+    shot_index: int = 1,
 ) -> dict:
     if speaker_id == "narrator":
         return CAMERA_PRESETS["wide_meeting" if location == "meeting_room" else "wide_office"]
 
+    angle = 20.0 if (shot_index % 2 == 1) else -20.0
     if location == "meeting_room":
+        meet_angle = 24.0 if (shot_index % 2 == 1) else -24.0
         if speaker_id in CORE_MEETING_LAYOUT:
             lay = CORE_MEETING_LAYOUT[speaker_id]
             return _char_focus_preset(
                 lay["pos"],
                 lay["yaw"],
                 lay["height_scale"],
+                dist_from=1.78,
+                dist_to=1.60,
                 seated=bool(lay.get("seated", True)),
+                angle_offset_deg=meet_angle,
             )
         if speaker_id in dynamic_chars:
             dc = dynamic_chars[speaker_id]
@@ -1808,13 +1769,21 @@ def _get_character_cam_preset(
                 (float(pos[0]), float(pos[1]), float(pos[2])),
                 float(dc["meeting_yaw"]),
                 float(dc["height_scale"]),
+                dist_from=1.78,
+                dist_to=1.60,
                 seated=bool(dc.get("meeting_seated", True)),
+                angle_offset_deg=meet_angle,
             )
         return CAMERA_PRESETS["wide_meeting"]
 
     if speaker_id in CORE_OFFICE_LAYOUT:
         lay = CORE_OFFICE_LAYOUT[speaker_id]
-        return _char_focus_preset(lay["pos"], lay["yaw"], lay["height_scale"])
+        return _char_focus_preset(
+            lay["pos"],
+            lay["yaw"],
+            lay["height_scale"],
+            angle_offset_deg=angle,
+        )
     if speaker_id in dynamic_chars:
         dc = dynamic_chars[speaker_id]
         pos = tuple(dc["office_pos"])
@@ -1822,8 +1791,29 @@ def _get_character_cam_preset(
             (float(pos[0]), float(pos[1]), float(pos[2])),
             float(dc["office_yaw"]),
             float(dc["height_scale"]),
+            angle_offset_deg=angle,
         )
     return CAMERA_PRESETS["wide_office"]
+
+
+def _infer_auto_poses(speaker: str, text: str, expr: dict, index: int) -> dict[str, str]:
+    """Choose natural comedic poses for speaker & background cast when none were explicitly specified."""
+    poses: dict[str, str] = {}
+    if speaker != "narrator":
+        sp_expr = expr.get(speaker, "")
+        if sp_expr == "angry" or ("!" in text and speaker == "malik"):
+            poses[speaker] = "point" if index % 2 == 0 else "scold"
+        elif "?" in text or sp_expr in ("tired", "shocked"):
+            poses[speaker] = "plead" if speaker == "chintu" else "shrug"
+        elif speaker == "chacha":
+            poses[speaker] = "hold_register"
+        else:
+            poses[speaker] = "explain" if index % 2 == 0 else "talk_hands"
+
+    for bg_id, default_pose in (("chintu", "typing"), ("tanvi", "typing"), ("mona", "hold_register")):
+        if bg_id != speaker and bg_id not in poses:
+            poses[bg_id] = default_pose
+    return poses
 
 
 def _resolve_shot(
@@ -1854,57 +1844,96 @@ def _resolve_shot(
         elif cam_name in ("wide_office", "chaos_pan", "wide_meeting"):
             cam = CAMERA_PRESETS["wide_meeting"]
         elif speaker != "narrator":
-            cam = _get_character_cam_preset(speaker, "meeting_room", dyn)
+            cam = _get_character_cam_preset(speaker, "meeting_room", dyn, shot_index=index)
         else:
             cam = CAMERA_PRESETS["wide_meeting"]
     else:
-        if cam_name in CAMERA_PRESETS:
+        placements = raw_shot.get("placements", {})
+        is_special_cam = (
+            cam_name.startswith(("wide_", "chaos_", "outro_", "ots_", "fg_", "insert_", "cubicle_"))
+            or bool(raw_shot.get("track_char"))
+        )
+        if not is_special_cam and isinstance(placements, dict) and speaker in placements and isinstance(placements[speaker], dict):
+            pl = placements[speaker]
+            pos_arr = pl.get("pos") or list(CORE_OFFICE_LAYOUT.get(speaker, {}).get("pos", (0.0, 0.0, 0.0)))
+            yaw_val = float(pl.get("yaw", CORE_OFFICE_LAYOUT.get(speaker, {}).get("yaw", 0.0)))
+            h_scale = float(CORE_OFFICE_LAYOUT.get(speaker, dyn.get(speaker, {})).get("height_scale", 1.0))
+            seated_val = bool(pl.get("seated", False))
+            cam = _cinematic_char_focus_preset(
+                (float(pos_arr[0]), float(pos_arr[1]), float(pos_arr[2])),
+                yaw_val,
+                h_scale,
+                seated=seated_val,
+                angle_offset_deg=(16.0 if index % 2 == 1 else -16.0),
+                cam_y_offset=(-0.14 if "low" in cam_name else 0.0),
+            )
+        elif cam_name in CAMERA_PRESETS and (cam_name != f"{speaker}_closeup" or index % 2 == 1):
             cam = CAMERA_PRESETS[cam_name]
-        elif speaker in dyn:
-            cam = _get_character_cam_preset(speaker, "office", dyn)
+        elif speaker in dyn or speaker in CORE_OFFICE_LAYOUT:
+            cam = _get_character_cam_preset(speaker, "office", dyn, shot_index=index)
         else:
-            cam = CAMERA_PRESETS.get(f"{speaker}_closeup", CAMERA_PRESETS["wide_office"])
+            cam = CAMERA_PRESETS.get(cam_name, CAMERA_PRESETS["wide_office"])
 
     text = str(raw_shot.get("text", "")).strip() or "..."
     voice_text = str(raw_shot.get("voice_text", text)).strip() or text
     words = len(text.split())
-    fallback_duration = max(1.8, min(4.2, 0.95 + words * 0.21))
+    fallback_duration = max(1.6, min(4.0, 0.85 + words * 0.21))
 
     known_ids = set(SPEAKER_STYLE.keys()) | set(dyn.keys())
     raw_expr = raw_shot.get("expr", {})
-    clean_expr = {}
+    clean_expr: dict[str, str] = {}
     if isinstance(raw_expr, dict):
         for k, v in raw_expr.items():
             if k in known_ids and str(v) in VALID_EXPRS:
                 clean_expr[k] = str(v)
 
     raw_actions = raw_shot.get("actions", {})
-    clean_actions = {}
+    clean_actions: dict[str, str] = {}
     if isinstance(raw_actions, dict):
         for k, v in raw_actions.items():
             act = str(v)
-            if k not in known_ids or act not in VALID_ACTIONS or not act:
-                continue
-            if act == "big_head" or (k == speaker and act == "float"):
-                continue
-            if k == "malik" and act in {"hype", "panic", "float"}:
-                continue
-            clean_actions[k] = act
+            if k in known_ids and act in VALID_ACTIONS and act:
+                clean_actions[k] = act
+
+    raw_poses = raw_shot.get("poses", {})
+    clean_poses: dict[str, str] = {}
+    if isinstance(raw_poses, dict) and raw_poses:
+        for k, v in raw_poses.items():
+            ps = str(v)
+            if k in known_ids and ps in VALID_POSES and ps:
+                clean_poses[k] = ps
+    else:
+        clean_poses = _infer_auto_poses(speaker, text, clean_expr, index)
+
+    raw_vfx = raw_shot.get("vfx", {})
+    clean_vfx: dict[str, str] = {}
+    if isinstance(raw_vfx, dict):
+        for k, v in raw_vfx.items():
+            vf = str(v)
+            if k in known_ids and vf in VALID_VFX and vf:
+                clean_vfx[k] = vf
+
+    raw_look = raw_shot.get("look_targets", {})
+    clean_look: dict[str, str] = {}
+    if isinstance(raw_look, dict):
+        for k, v in raw_look.items():
+            tgt = str(v)
+            if k in known_ids and (tgt == "camera" or tgt in known_ids):
+                clean_look[k] = tgt
+    if speaker != "narrator" and speaker not in clean_look and not cam_name.startswith("ots_"):
+        clean_look[speaker] = "camera"
 
     sfx = str(raw_shot.get("sfx", "")).strip().lower()
     if sfx not in VALID_SFX:
         sfx = ""
 
-    is_char_shot = speaker != "narrator"
-    shake = 0.0 if speaker == "malik" else float(raw_shot.get("shake", 0.0))
-    if is_char_shot:
-        fov_punch = 0.0
-        tilt = 0.0
-    else:
-        fov_punch = float(raw_shot.get("fov_punch", 0.0))
-        tilt = float(raw_shot.get("tilt", 0.0))
+    shake = float(raw_shot.get("shake", 0.0))
+    fov_from = float(raw_shot.get("fov_from", cam.get("fov_from", 48.0)))
+    fov_to = float(raw_shot.get("fov_to", cam.get("fov_to", fov_from)))
+    fov_punch = float(raw_shot.get("fov_punch", 0.0))
+    tilt = float(raw_shot.get("tilt", 0.0))
 
-    resolved = {
+    resolved: dict = {
         "index": index,
         "location": location,
         "speaker": speaker,
@@ -1917,21 +1946,39 @@ def _resolve_shot(
         "cam_to": cam["cam_to"],
         "look_from": cam["look_from"],
         "look_to": cam["look_to"],
-        "speed_lines": False,
+        "fov_from": fov_from,
+        "fov_to": fov_to,
+        "fov_punch": fov_punch,
+        "speed_lines": bool(raw_shot.get("speed_lines", False)),
+        "lights_dim": bool(raw_shot.get("lights_dim", False)),
         "stamp": str(raw_shot.get("stamp", "")),
         "black_card": str(raw_shot.get("black_card", "")),
         "expr": clean_expr,
         "actions": clean_actions,
+        "poses": clean_poses,
+        "vfx": clean_vfx,
+        "look_targets": clean_look,
         "shake": shake,
-        "fov_punch": fov_punch,
         "tilt": tilt,
         "flash": bool(raw_shot.get("flash", False)),
         "sfx": sfx,
     }
     if isinstance(raw_shot.get("stamp_color"), list) and len(raw_shot["stamp_color"]) >= 3:
         resolved["stamp_color"] = raw_shot["stamp_color"][:3]
-    if "walk" in raw_shot and isinstance(raw_shot["walk"], dict):
+    if isinstance(raw_shot.get("placements"), dict) and raw_shot["placements"]:
+        resolved["placements"] = raw_shot["placements"]
+    if isinstance(raw_shot.get("walks"), list) and raw_shot["walks"]:
+        resolved["walks"] = raw_shot["walks"]
+    elif "walk" in raw_shot and isinstance(raw_shot["walk"], dict):
         resolved["walk"] = raw_shot["walk"]
+    if raw_shot.get("track_char"):
+        resolved["track_char"] = str(raw_shot["track_char"])
+        if isinstance(raw_shot.get("track_offset"), list):
+            resolved["track_offset"] = raw_shot["track_offset"]
+        if "track_look_y" in raw_shot:
+            resolved["track_look_y"] = float(raw_shot["track_look_y"])
+    if isinstance(raw_shot.get("laptop_chat"), dict) and raw_shot["laptop_chat"]:
+        resolved["laptop_chat"] = raw_shot["laptop_chat"]
     return resolved
 
 
@@ -2051,29 +2098,25 @@ def _try_generate_ai_episode(
         )
     )
     prompt = (
-        "You write 3D YouTube Shorts scripts for 'MALIK JI PRO MAX'.\n"
-        "Core cast speaker IDs: malik (toxic sigma cheapskate boss Malik Ji), "
-        "mona (Malik Ji's overly dramatic personal secretary / PA), "
-        "chintu (panicking Gen-Z employee), tanvi (savage witty colleague), "
-        "chacha (chaotic samosa-loving uncle), narrator (fast meme storyteller).\n"
-        "If the user's topic/script introduces ANY new character (e.g. HR Priya, Client John, Intern Raju), "
-        "use a snake_case speaker ID like 'hr_priya' and include them in an optional `characters` list "
-        "with keys: id, label, gender ('male'|'female'), role_style ('hr'|'client'|'intern'|'guard'|'manager'|'pandit'|'robot'|'employee').\n"
-        "Allowed shot `location`: 'office' or 'meeting_room' (set 'meeting_room' whenever the script/topic involves a meeting room or conference).\n"
+        "You write cinematic 3D Hindi/Hinglish office comedy Shorts scripts for 'MALIK JI PRO MAX'.\n"
+        "Alternate between two viral formats:\n"
+        "1) Walk-and-Talk Relatable Satire Listicle ('5 Types of ...', '5 Signs ...', '5 Rules ...') where Tanvi or Chintu walks down the office aisle past cubicles with quick cutaway skits, OTS boss confrontations, and a comment CTA.\n"
+        "2) Fast Multi-Gag Episodic Office Drama ('... • PART 1') with absurd Malik Ji rules, Chintu/Tanvi struggles, Chacha Ji register twists, WhatsApp laptop screen gags (camera='insert_laptop'), floating time-skip cards (black_card='3 GHANTE BAAD\\nMalik Ji: Urgent meeting hai.'), and a chaotic Part 2 cliffhanger.\n\n"
+        "Core cast speaker IDs: malik (cheapskate boss Malik Ji), mona (dramatic PA), chintu (Gen-Z employee), tanvi (witty colleague), chacha (wise/chaotic uncle), narrator.\n"
+        "If the topic/script introduces ANY new character (e.g. HR Priya, Client John), use snake_case speaker ID and include them in optional `characters` list.\n"
         f"Allowed cameras: {', '.join(CAMERA_PRESETS.keys())}.\n"
         f"Allowed expressions: {', '.join(sorted(VALID_EXPRS))}.\n"
-        "Allowed character actions: panic, hype, sigma_lean (never spin backwards; keep Malik Ji calm with sigma_lean only, no speed_lines, no camera shake on Malik Ji).\n"
-        f"Allowed sfx: boom, glitch, ding, chaos.\n"
+        f"Allowed poses (per character dict): {', '.join(sorted(p for p in VALID_POSES if p))}.\n"
+        "Allowed vfx (per character dict): raincloud, sweatdrop, anger_vein.\n"
+        f"Allowed sfx: {', '.join(sorted(s for s in VALID_SFX if s))}.\n"
         "Always write Malik Ji in Devanagari voice_text as 'मालिक जी' and Mona as 'मोना'.\n"
-        f"Style reference JSON (match structure, fast Hinglish on-screen `text` + Devanagari `voice_text`):\n"
-        f"{json.dumps(REFERENCE_EXAMPLE, ensure_ascii=False)}\n\n"
         f"{topic_line}\n"
         f"{recent_block}"
-        "Return ONLY valid JSON with keys: title (max 34 chars), youtube_title (curiosity hook with #Shorts, max 95 chars), "
-        "location ('office' or 'meeting_room'), optional meeting_board (short text for conference whiteboard), "
-        "optional characters (for any new characters), and shots (list of 8-10 snappy shots, each <= 15 words, "
-        "opening Shot 1 with an instant 2-second scroll-stopping hook, punchy Hindi/Hinglish brainrot comedy, "
-        "and ending with a loopable or comment-sparking narrator cliffhanger)."
+        "Return ONLY valid JSON with keys: title (max 34 chars), youtube_title (with #Shorts, max 95 chars), "
+        "bgm_mood ('quirky'|'suspense'|'chaos'), location ('office'|'meeting_room'), "
+        "optional notice_board, optional laptop_chat ({header, messages:[{text, mine}]}), "
+        "optional characters, and shots (10-14 snappy shots, each 6-14 words, varied cameras including ots_* and insert_laptop, "
+        "poses, vfx, speed_lines on dramatic beats, and zero copied jokes)."
     )
 
     try:
@@ -2135,6 +2178,18 @@ def _build_procedural_brainrot_episode(
     topic: str | None = None,
     recent_titles: list[str] | None = None,
 ) -> dict:
+    location = _detect_location_from_text(topic or "", default="office")
+    new_char_names = _extract_new_characters_from_prompt(topic or "")
+
+    # For standard daily episodes & general topics, serve the full cinematic multi-shot Format A / B library
+    if location != "meeting_room" and not new_char_names:
+        return pick_cinematic_episode(
+            day_string=day_string,
+            episode_idx=episode_idx,
+            recent_titles=recent_titles,
+            topic=topic,
+        )
+
     seed_hex = hashlib.sha256(f"{day_string}:{topic or ''}".encode("utf-8")).hexdigest()
     rng = random.Random(int(seed_hex[:16], 16))
 
@@ -2143,8 +2198,6 @@ def _build_procedural_brainrot_episode(
     else:
         arc = _pick_non_repeating_arc(day_string, recent_titles or [])
 
-    location = _detect_location_from_text(topic or "", default="office")
-    new_char_names = _extract_new_characters_from_prompt(topic or "")
     dynamic_chars: dict[str, dict] = {}
     for idx, cname in enumerate(new_char_names):
         spec = _infer_dynamic_character_spec(cname, idx, script_context=topic or "")
@@ -2945,8 +2998,10 @@ def build_3d_episode(
         "series": "MALIK JI PRO MAX",
         "date": day_string,
         "title": ep_title,
+        "bgm_mood": str(template.get("bgm_mood") or "quirky"),
         "location": default_location,
         "meeting_board": str(template.get("meeting_board") or "Q4 BOARD MEETING\nTargets: +500%\nBudget: ₹500"),
+        "notice_board": str(template.get("notice_board") or "NOTICE\nLeave = Half Day\nNo Excuses!"),
         "characters": list(dynamic_chars.values()),
         "youtube_title": meta["youtube_title"],
         "youtube_description": meta["youtube_description"],
@@ -2954,6 +3009,8 @@ def build_3d_episode(
         "instagram_caption": meta["instagram_caption"],
         "shots": shots,
     }
+    if isinstance(template.get("laptop_chat"), dict):
+        episode["laptop_chat"] = template["laptop_chat"]
     return optimize_episode_for_algorithm(episode)
 
 
@@ -3062,7 +3119,13 @@ def write_episode_for_godot(
     assets_dir.mkdir(parents=True, exist_ok=True)
 
     if with_voice:
-        asyncio.run(generate_3d_voices(episode, audio_dir))
+        voice_files = asyncio.run(generate_3d_voices(episode, audio_dir))
+        ffmpeg_exe = _find_ffmpeg_optional()
+        if ffmpeg_exe:
+            for shot, mp3_path in zip(episode["shots"], voice_files):
+                env = extract_mouth_envelope(mp3_path, ffmpeg_exe=ffmpeg_exe, fps=20)
+                if env:
+                    shot["mouth_env"] = env
     generate_shot_sfx(episode, audio_dir)
 
     episode_path = assets_dir / "episode.json"

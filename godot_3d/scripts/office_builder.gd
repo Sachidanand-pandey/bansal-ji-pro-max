@@ -337,7 +337,7 @@ static func _build_wall_decor(parent: Node3D, ui_font: Font) -> Label3D:
 	add_box(parent, Vector3(-1.85, 1.92, -5.08), Vector3(1.14, 0.80, 0.02), cork_mat)
 	add_box(parent, Vector3(-1.85, 1.95, -5.065), Vector3(0.62, 0.46, 0.01), white_card)
 	var notice_lbl := Label3D.new()
-	notice_lbl.text = "NOTICE\nLeave = Half Day\nNo Excuses!"
+	notice_lbl.text = "NOTICE\nStandup at 9 AM\nCamera Must Be ON"
 	notice_lbl.font = ui_font
 	notice_lbl.font_size = 25
 	notice_lbl.pixel_size = 0.0031
@@ -360,7 +360,7 @@ static func _build_wall_decor(parent: Node3D, ui_font: Font) -> Label3D:
 
 	add_box(parent, Vector3(-5.05, 2.10, -5.11), Vector3(0.92, 0.72, 0.04), make_mat(Color(0.86, 0.20, 0.36)))
 	var fam_lbl := Label3D.new()
-	fam_lbl.text = "WE ARE\nFAMILY ❤️"
+	fam_lbl.text = "TEAM WORK\nNO BREAK ☕"
 	fam_lbl.font = ui_font
 	fam_lbl.font_size = 34
 	fam_lbl.pixel_size = 0.0036
@@ -524,7 +524,7 @@ static func _build_cubicle_cluster(parent: Node3D, ui_font: Font) -> void:
 
 
 static func _build_insert_laptop(parent: Node3D, ui_font: Font) -> Dictionary:
-	# Dedicated corner desk 3D laptop displaying live WhatsApp-style Office Family chat!
+	# Dedicated corner desk 3D laptop displaying live WhatsApp-style Malik Ji Squad chat!
 	var rig := Node3D.new()
 	rig.name = "InsertLaptopRig"
 	rig.position = Vector3(4.95, 0.0, 2.65)
@@ -578,7 +578,7 @@ static func _build_insert_laptop(parent: Node3D, ui_font: Font) -> Dictionary:
 	vbox.add_child(hdr)
 
 	var hdr_lbl := Label.new()
-	hdr_lbl.text = "Office Family  (48)"
+	hdr_lbl.text = "Malik Ji Squad (32)"
 	hdr_lbl.add_theme_font_override("font", ui_font)
 	hdr_lbl.add_theme_font_size_override("font_size", 24)
 	hdr_lbl.modulate = Color.WHITE
@@ -613,11 +613,11 @@ static func _build_insert_laptop(parent: Node3D, ui_font: Font) -> Dictionary:
 		"msg_list": msg_list,
 		"ui_font": ui_font,
 	}
-	update_insert_laptop_chat(refs, "Office Family (48)", [
-		{"text": "Sir salary kab?", "mine": false},
-		{"text": "Team lunch cancel", "mine": true},
-		{"text": "Meeting at 9 pm", "mine": true},
-		{"text": "Good morning", "mine": false},
+	update_insert_laptop_chat(refs, "Malik Ji Squad (32)", [
+		{"text": "Client demo in 5 min!", "mine": False},
+		{"text": "Deck abhi blank hai 😭", "mine": True},
+		{"text": "Chacha chai bhejo jaldi", "mine": False},
+		{"text": "Camera on karo sab!", "mine": True},
 	])
 	return refs
 

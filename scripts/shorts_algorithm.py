@@ -161,7 +161,7 @@ def build_boost_metadata_for_title(title: str, duration_sec: float = 45.0) -> di
         "Hindi Office Comedy",
         "Indian Corporate Memes",
         "Hindi 3D Animation",
-        "Lala Company Comedy",
+        "Malik Ji Office Comedy",
         "Desi Office Jokes",
         "Hindi Comedy Shorts",
         "Funny Hindi Shorts",
@@ -170,7 +170,7 @@ def build_boost_metadata_for_title(title: str, duration_sec: float = 45.0) -> di
     poll = "Aapke office mein bhi aisa boss hai kya? 😂 Comment mein batao aur office bestie ko tag karo! 👇"
     if any(w in low for w in ("salary", "appraisal", "hike", "bonus", "tareekh")):
         extra_tags = ["Salary Memes", "Appraisal Comedy", "Indian Boss Memes", "Office Salary Joke"]
-        poll = "Aapki salary kis tareekh ko aati hai? 25, 1, 7 ya Lala Company? Comment mein likho! 😂👇"
+        poll = "Malik Ji ka naya plan dekh ke aapko apna appraisal yaad aaya kya? 😂 YES ya NO likho! 👇"
     elif any(w in low for w in ("chhutti", "leave", "half day", "naukri", "9:01", "late")):
         extra_tags = ["Office Leave Memes", "Half Day Jokes", "Corporate Life India", "Toxic Boss Comedy"]
         poll = "Aapne kabhi aisa bahana maara hai kya? 😂 YES ya NO comment mein batao! 👇"

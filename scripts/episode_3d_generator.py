@@ -149,7 +149,7 @@ REFERENCE_EXAMPLE = {
             "camera": "chaos_pan",
             "text": "POV: Malik Ji ne subah subah LinkedIn dekh ke dimaag kharab kar liya!",
             "voice_text": "पीओवी: मालिक जी ने सुबह सुबह लिंक्डइन देखकर दिमाग़ ख़राब कर लिया!",
-            "stamp": "OHIO OFFICE 💀",
+            "stamp": "CORPORATE HUSTLE 💀",
             "sfx": "boom",
             "flash": True,
         },
@@ -228,7 +228,7 @@ BRAINROT_ARCS = [
         "malik_double": (
             "Error 404 nahi chalega! Chintu, tu AI ka backup ban ke keyboard pe haath chala!",
             "एरर चार सौ चार नहीं चलेगा! चिंटू, तू एआई का बैकअप बनकर कीबोर्ड पर हाथ चला!",
-            "DELULU PRO MAX",
+            "OVERCONFIDENT BOSS",
         ),
         "chacha_twist": (
             "Maine toh ChatGPT se samosa talne ki recipe poochh ke printer mein tel daal diya!",
@@ -270,17 +270,17 @@ BRAINROT_ARCS = [
         ),
     },
     {
-        "slug": "ohio_client_call",
-        "title": "OHIO CLIENT KI CALL 📞",
-        "youtube_title": "Jab client Zoom call pe Malik Ji ka scam pakad le 💀 | Malik Ji Pro Max #Shorts",
+        "slug": "fake_accent_client_call",
+        "title": "US CLIENT KI FAKE CALL 📞",
+        "youtube_title": "Jab client Zoom call pe Malik Ji ka scam pakad le 😂 | Malik Ji Pro Max #Shorts",
         "hook": (
             "Alert! US client ke saamne Malik Ji ka fake accent glitch hone wala hai!",
             "अलर्ट! यूएस क्लाइंट के सामने मालिक जी का फ़ेक एक्सेंट ग्लिच होने वाला है!",
         ),
         "malik_rule": (
-            "Hello broskie! Our 500-engineer team is coding in Ohio... Chintu, camera pe mask pehen ke baith!",
-            "हेलो ब्रोस्की! आवर फाइव हंड्रेड इंजीनियर टीम इज़ कोडिंग इन ओहायो... चिंटू, कैमरा पर मास्क पहन के बैठ!",
-            "OHIO MODE ON",
+            "Hello sir! Hamari 500 engineers ki team Silicon Valley mein coding kar rahi hai... Chintu, mask pehen ke baith!",
+            "हेलो सर! हमारी पाँच सौ इंजीनियर्स की टीम सिलिकॉन वैली में कोडिंग कर रही है... चिंटू, मास्क पहनकर बैठ!",
+            "FAKE ACCENT ON",
         ),
         "chintu_reply": (
             "Sir, galti se meri screen share ho gayi... client ne mera Ludo King leaderboard dekh liya!",
@@ -448,13 +448,13 @@ BRAINROT_ARCS = [
             "INFINITE SHIFT ♾️",
         ),
         "chintu_reply": (
-            "Sir, main pichhle 47 ghante se same Monday mein baitha hoon... mera dimaag skibidi ho gaya!",
-            "सर, मैं पिछले सैंतालीस घंटे से सेम मंडे में बैठा हूँ... मेरा दिमाग़ स्किबिडी हो गया!",
+            "Sir, main pichhle 47 ghante se same Monday mein baitha hoon... mera dimaag hang ho gaya!",
+            "सर, मैं पिछले सैंतालीस घंटे से सेम मंडे में बैठा हूँ... मेरा दिमाग़ हैंग हो गया!",
         ),
         "tanvi_burn": (
             "Weekend cancel karne ke liye Malik Ji ne universe ka code hi edit kar diya!",
             "वीकेंड कैंसल करने के लिए मालिक जी ने यूनिवर्स का कोड ही एडिट कर दिया!",
-            "SKIBIDI MONDAY",
+            "ENDLESS MONDAY",
         ),
         "malik_double": (
             "Kaam karo! Jab tak Q4 target hit nahi hota, Tuesday unlock nahi hoga!",
@@ -841,7 +841,7 @@ BRAINROT_ARCS = [
         "malik_rule": (
             "Sharks! Humara valuation 500 crore hai... 1% equity ke liye 5 crore aur ek iPhone do!",
             "शार्क्स! हमारा वैल्यूएशन पाँच सौ करोड़ है... एक परसेंट इक्विटी के लिए पाँच करोड़ और एक आईफ़ोन दो!",
-            "500 CRORE DELULU",
+            "500 CRORE SAPNA",
         ),
         "chintu_reply": (
             "Sir, pitch deck mein aapne revenue ke aage 'Coming Soon' aur emoji laga rakha hai!",
@@ -855,7 +855,7 @@ BRAINROT_ARCS = [
         "malik_double": (
             "Unko vision samajh nahi aaya! Chalo wapas office, aaj raat sab pitch deck redesign karenge!",
             "उनको विज़न समझ नहीं आया! चलो वापस ऑफ़िस, आज रात सब पिच डेक रिडिज़ाइन करेंगे!",
-            "DELUSION MAX 🤡",
+            "OVERCONFIDENCE MAX 🤡",
         ),
         "chacha_twist": (
             "Sharks ne mera samosa taste kiya aur meri chutney mein 2 crore invest kar diye!",
@@ -2125,17 +2125,38 @@ def _norm_title_tokens(text: str) -> str:
     return re.sub(r"[^a-z0-9\s]", "", cleaned).strip()
 
 
+_ARC_STOPWORDS = {
+    "malik", "chintu", "tanvi", "chacha", "mona", "office", "shorts", "part", "mein",
+    "liye", "naam", "aur", "bhi", "par", "toh", "hai", "nahi", "kar", "kiya", "diya",
+    "gaya", "gaye", "bana", "wale", "comedy", "kaand", "max", "pro", "lala",
+}
+
+
+def _arc_keywords(text: str) -> set[str]:
+    clean = re.sub(r"#shorts\b", "", (text or "").lower())
+    return {
+        w for w in re.findall(r"[a-z0-9]+", clean)
+        if (len(w) >= 4 or w.isdigit()) and w not in _ARC_STOPWORDS
+    }
+
+
 def _is_already_uploaded(arc: dict, recent_titles: list[str]) -> bool:
-    if not recent_titles:
-        return False
     arc_yt = _norm_title_tokens(arc.get("youtube_title", ""))
     arc_title = _norm_title_tokens(arc.get("title", ""))
     arc_slug = _norm_title_tokens(str(arc.get("slug", "")).replace("_", " "))
+    blob_low = f"{arc_yt} {arc_title} {arc_slug}".lower()
+    if "lala" in blob_low:
+        return True
+    if not recent_titles:
+        return False
+    cand_kw = _arc_keywords(f"{arc.get('title', '')} {arc.get('youtube_title', '')}")
     for uploaded in recent_titles:
         up = _norm_title_tokens(uploaded)
         if not up:
             continue
         if (arc_yt and arc_yt == up) or (arc_title and arc_title in up) or (arc_slug and arc_slug in up):
+            return True
+        if len(cand_kw) >= 2 and len(cand_kw & _arc_keywords(uploaded)) >= 2:
             return True
     return False
 
@@ -2152,6 +2173,24 @@ def _pick_non_repeating_arc(day_string: str, recent_titles: list[str]) -> dict:
         if not _is_already_uploaded(candidate, recent_titles):
             return candidate
     return BRAINROT_ARCS[ordered[0]]
+
+
+def _sanitize_malik_branding(obj):
+    """Replace any Lala / Lala Ji / Lala company wording with Malik Ji."""
+    if isinstance(obj, str):
+        out = re.sub(r"\blala\s*ji\b", "Malik Ji", obj, flags=re.IGNORECASE)
+        out = re.sub(r"\blalaji\b", "Malik Ji", out, flags=re.IGNORECASE)
+        out = re.sub(r"\blala\s+company\b", "Malik Ji Pvt. Ltd.", out, flags=re.IGNORECASE)
+        out = re.sub(r"\blala\b", "Malik", out, flags=re.IGNORECASE)
+        out = re.sub(r"लाला\s*जी", "मालिक जी", out)
+        out = re.sub(r"लालाजी", "मालिक जी", out)
+        out = re.sub(r"लाला\s*कंपनी", "मालिक जी कंपनी", out)
+        return out
+    if isinstance(obj, list):
+        return [_sanitize_malik_branding(x) for x in obj]
+    if isinstance(obj, dict):
+        return {k: _sanitize_malik_branding(v) for k, v in obj.items()}
+    return obj
 
 
 def _try_generate_ai_episode(
@@ -2186,8 +2225,9 @@ def _try_generate_ai_episode(
     prompt = (
         "You write grounded, high-retention 3D Hindi/Hinglish Indian corporate comedy Shorts scripts for 'MALIK JI PRO MAX'.\n"
         "Match these two proven viral styles:\n"
-        "1) Walk-and-Talk Relatable Office Satire Listicle ('5 Types of ...', '5 Stages of ...', '5 Rules ...') where Tanvi or Chintu walks down the central aisle past an employee sitting area of cubicles, cutting to seated coworkers with deadpan 1-liners (like 'Sir, passion se ghar ka kiraya nahi bharta') and ending with a comment-number CTA + funny follow line.\n"
-        "2) Fast Multi-Gag Episodic Office Drama ('... • PART 1') with authentic Lala-company absurdities (strict attendance/AC/chai/leave/overtime rules), seated employees reacting at their cubicle desks, Chacha Ji register twists, WhatsApp laptop screen gags (camera='insert_laptop'), floating time-skip cards (black_card='3 GHANTE BAAD\\nMalik Ji: Urgent meeting hai.'), and a cliffhanger Part 2 ending.\n"
+        "1) Walk-and-Talk Relatable Office Satire Listicle ('5 Types of ...', '5 Stages of ...', '5 Scams of ...') where Tanvi or Chintu walks down the central aisle past an employee sitting area of cubicles, cutting to seated coworkers with deadpan 1-liners (e.g. 'Sir, 5 minute ki call 2 ghante se chal rahi hai!') and ending with a comment-number CTA + funny follow line.\n"
+        "2) Fast Multi-Gag Episodic Office Drama ('... • PART 1') with original Malik Ji Pvt. Ltd. corporate/startup comedy (Malik Ji's bizarre office policies, PA Mona's dramatic memos, LinkedIn hustle stunts, client call chaos, WFH mixups, HR gimmicks), seated employees reacting at their cubicle desks, Chacha Ji register twists, WhatsApp laptop screen gags (camera='insert_laptop', unique group name like 'Malik Ji Squad'), floating time-skip cards (black_card='15 MINUTE BAAD\\nHR: Report bhejo!'), and a cliffhanger Part 2 ending.\n"
+        "BRAND & COPYRIGHT RULE: NEVER copy or mention 'Lala', 'Lala Ji', or 'Lala company', and NEVER reuse reference phrases/jokes ('Office Family (48)', '9:01', 'Ek Naukri Jaayegi', 'Salary Ki Tareekh', '3 Ghante Baad', 'Passion se ghar') — create 100% original Malik Ji / Malik Ji Pro Max Pvt. Ltd. storylines inspired only by the pacing and editing style.\n"
         "Keep humor relatable, conversational, and sharp in Indian corporate Hinglish — avoid forced slang like 'skibidi', 'ohio', 'delulu', or 'rizz'.\n\n"
         "Core cast speaker IDs: malik (cheapskate boss Malik Ji, seated behind boss desk), mona (dramatic PA at her desk), chintu (Gen-Z employee seated in left cubicle), tanvi (witty colleague seated in right cubicle), chacha (chai/samosa-loving senior uncle at his desk), narrator.\n"
         "Characters sit at their cubicle desks by default in the employee sitting area — only use walks when Tanvi/Chintu walks down the central aisle (`x = -0.5..0.5`).\n"
@@ -2253,6 +2293,10 @@ def _try_generate_ai_episode(
 
         parsed = _extract_json_block(raw_content)
         if not parsed or not isinstance(parsed.get("shots"), list) or len(parsed["shots"]) < 5:
+            return None
+        parsed = _sanitize_malik_branding(parsed)
+        if not topic and _is_already_uploaded(parsed, recent_titles or []):
+            print("  [Story] AI script overlapped existing channel topic; selecting unused catalog episode.")
             return None
         return parsed
     except (urllib.error.URLError, KeyError, IndexError, TimeoutError, ValueError) as exc:
@@ -2331,8 +2375,8 @@ def _build_procedural_brainrot_episode(
                 hook_voice = f"इमरजेंसी मीटिंग रूम में बवाल! {hook_voice}"
                 meeting_board = f"MEETING AGENDA:\n{clean_topic[:28].upper()}\nBUDGET: ₹500"
             else:
-                hook_text = f"Breaking Brainrot ({clean_topic[:32]}): {hook_text}"
-                hook_voice = f"ब्रेकिंग ब्रेनरॉट! {hook_voice}"
+                hook_text = f"Breaking Story ({clean_topic[:32]}): {hook_text}"
+                hook_voice = f"ब्रेकिंग स्टोरी! {hook_voice}"
 
     wide_cam = "wide_meeting" if location == "meeting_room" else "wide_office"
     outro_cam = "outro_meeting" if location == "meeting_room" else "outro_wide"
@@ -3055,6 +3099,8 @@ def build_3d_episode(
     root: Path | None = None,
 ) -> dict:
     day_string = day_string or date.today().isoformat()
+    if topic:
+        topic = _sanitize_malik_branding(topic)
     repo_root = root or Path(__file__).resolve().parent.parent
     if recent_titles is None and episode_idx is None:
         recent_titles = _get_recent_youtube_titles(repo_root)
@@ -3075,6 +3121,7 @@ def build_3d_episode(
             topic=topic,
             recent_titles=recent_titles,
         )
+    template = _sanitize_malik_branding(template)
 
     dynamic_chars = _collect_episode_dynamic_characters(template)
     default_location = str(template.get("location") or _detect_location_from_text(topic or "", "office"))

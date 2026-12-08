@@ -165,7 +165,7 @@ func _load_episode_from_json(path: String) -> Dictionary:
 		var lc: Dictionary = data["laptop_chat"]
 		OfficeBuilder.update_insert_laptop_chat(
 			insert_laptop_refs,
-			str(lc.get("header", "Office Family (48)")),
+			str(lc.get("header", "Malik Ji Squad (32)")),
 			lc.get("messages", [])
 		)
 
@@ -520,7 +520,7 @@ func _start_shot(idx: int) -> void:
 	if not lc.is_empty() and not insert_laptop_refs.is_empty():
 		OfficeBuilder.update_insert_laptop_chat(
 			insert_laptop_refs,
-			str(lc.get("header", "Office Family (48)")),
+			str(lc.get("header", "Malik Ji Squad (32)")),
 			lc.get("messages", [])
 		)
 

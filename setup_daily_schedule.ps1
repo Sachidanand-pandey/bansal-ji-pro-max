@@ -16,7 +16,7 @@ if (-not (Test-Path $PythonExe)) {
 $TaskName = "MalikJiProMaxDaily"
 $Action = New-ScheduledTaskAction `
     -Execute $PythonExe `
-    -Argument "`"$ScriptPath`" --privacy $Privacy" `
+    -Argument "`"$ScriptPath`" --privacy $Privacy --skip-if-uploaded-today --pin-comment --playlist" `
     -WorkingDirectory $ProjectRoot
 
 $Trigger = New-ScheduledTaskTrigger -Daily -At $Time

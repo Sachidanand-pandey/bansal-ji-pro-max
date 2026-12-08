@@ -3,6 +3,7 @@ import http.client
 import json
 import os
 import random
+import re
 import ssl
 import sys
 import time
@@ -18,7 +19,9 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload, build_http
 
+from scripts.episode_3d_generator import record_upload_history
 from scripts.shorts_algorithm import (
+    build_boost_metadata_for_title,
     build_pinned_comment,
     compute_next_ist_peak_publish_at,
     format_algorithm_report,
@@ -77,7 +80,7 @@ def get_youtube_service(
         try:
             raw_tok = json.loads(token_path.read_text(encoding="utf-8"))
             if isinstance(raw_tok.get("scopes"), list) and raw_tok["scopes"]:
-                token_scopes = list(dict.fromkeys([*raw_tok["scopes"], *SCOPES]))
+                token_scopes = list(dict.fromkeys(raw_tok["scopes"]))
         except Exception:
             pass
         creds = Credentials.from_authorized_user_file(str(token_path), token_scopes)
@@ -169,7 +172,87 @@ def _sanitize_youtube_tags(raw_tags: list[str] | None) -> list[str]:
 
 def _has_boost_scope(youtube) -> bool:
     scopes = getattr(youtube, "_active_scopes", set())
+    return (
+        "https://www.googleapis.com/auth/youtube.force-ssl" in scopes
+        or "https://www.googleapis.com/auth/youtube" in scopes
+    )
+
+
+def _has_comment_scope(youtube) -> bool:
+    # commentThreads.insert requires youtube.force-ssl (plain youtube scope gets 403 insufficientPermissions).
+    scopes = getattr(youtube, "_active_scopes", set())
     return "https://www.googleapis.com/auth/youtube.force-ssl" in scopes
+
+
+def _get_boost_youtube_service(primary_yt, prefer_comment_scope: bool = False):
+    """Return a YouTube service with boost permissions (token.json or fallback token_channel.json)."""
+    checker = _has_comment_scope if prefer_comment_scope else _has_boost_scope
+    if checker(primary_yt):
+        return primary_yt
+    ch_tok = ROOT / "token_channel.json"
+    if ch_tok.exists():
+        try:
+            ch_yt = get_youtube_service(token_path=ch_tok, boost_auth=True)
+            if checker(ch_yt):
+                return ch_yt
+        except Exception:
+            pass
+    if prefer_comment_scope:
+        return _get_boost_youtube_service(primary_yt, prefer_comment_scope=False)
+    return primary_yt
+
+
+def _normalize_title_key(title: str) -> str:
+    cleaned = re.sub(r"#shorts\b", "", (title or "").lower())
+    return re.sub(r"[^a-z0-9\u0900-\u097f]+", " ", cleaned).strip()
+
+
+def _fetch_channel_videos(youtube, max_results: int = 150) -> list[dict]:
+    """Fetch recent uploaded videos (id, title, publishedAt) across pages."""
+    ch = youtube.channels().list(part="id,contentDetails", mine=True).execute()
+    items = ch.get("items", [])
+    if not items:
+        return []
+    uploads_id = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    videos: list[dict] = []
+    page_token = None
+    while len(videos) < max_results:
+        pl = youtube.playlistItems().list(
+            part="snippet",
+            playlistId=uploads_id,
+            maxResults=min(50, max_results - len(videos)),
+            pageToken=page_token,
+        ).execute()
+        batch = pl.get("items", [])
+        for it in batch:
+            sn = it.get("snippet", {})
+            vid = str(sn.get("resourceId", {}).get("videoId", "")).strip()
+            if vid:
+                videos.append({
+                    "video_id": vid,
+                    "title": str(sn.get("title", "")).strip(),
+                    "publishedAt": str(sn.get("publishedAt", "")).strip(),
+                })
+        page_token = pl.get("nextPageToken")
+        if not page_token or not batch:
+            break
+    return videos
+
+
+def _find_duplicate_channel_video(youtube, candidate_title: str, ep_title: str = "") -> dict | None:
+    cand_key = _normalize_title_key(candidate_title)
+    ep_key = _normalize_title_key(ep_title)
+    try:
+        existing = _fetch_channel_videos(youtube, max_results=200)
+    except Exception:
+        return None
+    for item in existing:
+        ex_key = _normalize_title_key(item.get("title", ""))
+        if not ex_key:
+            continue
+        if (cand_key and ex_key == cand_key) or (ep_key and len(ep_key) >= 12 and ep_key in ex_key):
+            return item
+    return None
 
 
 def _ensure_series_playlist(youtube, playlist_title: str) -> str | None:
@@ -184,7 +267,7 @@ def _ensure_series_playlist(youtube, playlist_title: str) -> str | None:
             "snippet": {
                 "title": playlist_title[:150],
                 "description": (
-                    "Malik Ji Pro Max — Daily 3D Hindi Office Comedy & Corporate Brainrot Shorts! "
+                    "Malik Ji Pro Max — Daily 3D Hindi Office Comedy Shorts! "
                     "Binge all parts in order!"
                 ),
                 "defaultLanguage": "hi",
@@ -192,33 +275,73 @@ def _ensure_series_playlist(youtube, playlist_title: str) -> str | None:
             "status": {"privacyStatus": "public"},
         },
     ).execute()
-    return str(created.get("id", "")) or None
+    created_id = str(created.get("id", "")) or None
+    if created_id:
+        # Allow YouTube API propagation before inserting the first playlist item.
+        time.sleep(2.0)
+    return created_id
 
 
-def _add_video_to_series_playlist(youtube, video_id: str, playlist_title: str) -> None:
+def _playlist_has_video(youtube, playlist_id: str, video_id: str) -> bool:
+    resp = youtube.playlistItems().list(part="id", playlistId=playlist_id, videoId=video_id, maxResults=1).execute()
+    return bool(resp.get("items"))
+
+
+def _add_video_to_series_playlist(youtube, video_id: str, playlist_title: str) -> bool:
     playlist_id = _ensure_series_playlist(youtube, playlist_title)
     if not playlist_id:
-        return
-    youtube.playlistItems().insert(
-        part="snippet",
-        body={
-            "snippet": {
-                "playlistId": playlist_id,
-                "resourceId": {"kind": "youtube#video", "videoId": video_id},
-            }
-        },
-    ).execute()
-    print(f"  [Boost] Added Short to series playlist: '{playlist_title}' ({playlist_id})")
+        return False
+    for attempt in range(2):
+        try:
+            if _playlist_has_video(youtube, playlist_id, video_id):
+                return False
+            youtube.playlistItems().insert(
+                part="snippet",
+                body={
+                    "snippet": {
+                        "playlistId": playlist_id,
+                        "resourceId": {"kind": "youtube#video", "videoId": video_id},
+                    }
+                },
+            ).execute()
+            print(f"  [Boost] Added Short to series playlist: '{playlist_title}' ({playlist_id})")
+            return True
+        except HttpError as exc:
+            if exc.resp.status == 404 and attempt == 0:
+                time.sleep(2.0)
+                continue
+            raise
+    return False
 
 
-def _post_engagement_comment(youtube, video_id: str, comment_text: str) -> None:
+def _channel_already_commented(youtube, video_id: str, channel_id: str) -> bool:
+    try:
+        threads = youtube.commentThreads().list(part="snippet", videoId=video_id, maxResults=25).execute()
+        for th in threads.get("items", []):
+            author_id = (
+                th.get("snippet", {})
+                .get("topLevelComment", {})
+                .get("snippet", {})
+                .get("authorChannelId", {})
+                .get("value", "")
+            )
+            if author_id == channel_id:
+                return True
+    except Exception:
+        pass
+    return False
+
+
+def _post_engagement_comment(youtube, video_id: str, comment_text: str) -> bool:
     if not comment_text.strip():
-        return
+        return False
     ch = youtube.channels().list(part="id", mine=True).execute()
     items = ch.get("items", [])
     if not items:
-        return
+        return False
     channel_id = items[0]["id"]
+    if _channel_already_commented(youtube, video_id, channel_id):
+        return False
     youtube.commentThreads().insert(
         part="snippet",
         body={
@@ -230,6 +353,102 @@ def _post_engagement_comment(youtube, video_id: str, comment_text: str) -> None:
         },
     ).execute()
     print(f"  [Boost] Posted engagement comment poll on {video_id}!")
+    return True
+
+
+def _parse_iso_duration_sec(raw_dur: str) -> float:
+    m = re.match(r"^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$", raw_dur or "")
+    if not m:
+        return 45.0
+    h = int(m.group(1) or 0)
+    mi = int(m.group(2) or 0)
+    s = int(m.group(3) or 0)
+    return float(h * 3600 + mi * 60 + s)
+
+
+def boost_existing_videos(
+    video_id: str | None = None,
+    max_videos: int = 10,
+    playlist_title: str = "Malik Ji Pro Max — Office Comedy Shorts",
+) -> list[str]:
+    """Optimize metadata, tags, series playlist, and engagement poll comments on existing channel videos."""
+    yt = _get_boost_youtube_service(get_youtube_service(boost_auth=True))
+    if not _has_boost_scope(yt):
+        raise RuntimeError(
+            "Boost requires youtube.force-ssl or youtube manage scope. "
+            "Run `python upload_youtube.py --reauth --boost-auth` once in Chrome."
+        )
+    comment_yt = _get_boost_youtube_service(yt, prefer_comment_scope=True)
+    can_comment = _has_comment_scope(comment_yt)
+    if not can_comment:
+        print(
+            "  [Boost] Note: Engagement poll comments need `youtube.force-ssl` scope — "
+            "run `python upload_youtube.py --reauth --boost-auth` once in Chrome to unlock auto-comments."
+        )
+
+    if video_id:
+        target_ids = [video_id.strip()]
+    else:
+        recent = _fetch_channel_videos(yt, max_results=max_videos)
+        target_ids = [r["video_id"] for r in recent]
+
+    if not target_ids:
+        print("No channel videos found to boost.")
+        return []
+
+    v_resp = yt.videos().list(part="id,snippet,status,contentDetails", id=",".join(target_ids[:50])).execute()
+    boosted_ids: list[str] = []
+    for v in v_resp.get("items", []):
+        vid = v["id"]
+        snip = v.get("snippet", {})
+        status = v.get("status", {})
+        dur_sec = _parse_iso_duration_sec(v.get("contentDetails", {}).get("duration", ""))
+        if status.get("privacyStatus") == "private" and not video_id and not status.get("publishAt"):
+            print(f"  [Boost] Skipping private video {vid} ({snip.get('title', '')})")
+            continue
+
+        raw_title = str(snip.get("title", "Malik Ji Pro Max #Shorts"))
+        clean_raw_title = re.sub(r"\s*\|\s*Malik Ji Pro\.{3}\s*", " ", raw_title).strip()
+        boost_meta = build_boost_metadata_for_title(clean_raw_title, duration_sec=dur_sec)
+        existing_desc = str(snip.get("description", "")).strip()
+        existing_tags = list(snip.get("tags") or [])
+
+        needs_update = (
+            snip.get("categoryId") != "23"
+            or snip.get("defaultLanguage") != "hi"
+            or snip.get("defaultAudioLanguage") != "hi"
+            or ("#shorts" not in raw_title.lower() and dur_sec <= 180.0)
+            or ("malik ji pro..." in raw_title.lower())
+            or len(existing_tags) < 6
+            or len(existing_desc) < 120
+        )
+        if needs_update:
+            snip["title"] = boost_meta["title"]
+            if len(existing_desc) < 120 or "#shorts" not in existing_desc.lower():
+                snip["description"] = boost_meta["description"]
+            merged_tags = _sanitize_youtube_tags([*existing_tags, *boost_meta["tags"]])
+            snip["tags"] = merged_tags
+            snip["categoryId"] = "23"
+            snip["defaultLanguage"] = "hi"
+            snip["defaultAudioLanguage"] = "hi"
+            yt.videos().update(part="snippet", body={"id": vid, "snippet": snip}).execute()
+            print(f"  [Boost] Upgraded SEO metadata & tags for {vid}: {snip['title']}")
+        else:
+            print(f"  [Boost] Metadata already strong for {vid}: {raw_title}")
+
+        try:
+            _add_video_to_series_playlist(yt, vid, playlist_title)
+        except Exception as exc:
+            print(f"  [Boost] Playlist skipped for {vid} ({exc})")
+
+        if can_comment:
+            try:
+                _post_engagement_comment(comment_yt, vid, boost_meta["pinned_comment"])
+            except Exception as exc:
+                print(f"  [Boost] Comment skipped for {vid} ({exc})")
+
+        boosted_ids.append(vid)
+    return boosted_ids
 
 
 def upload_video(
@@ -242,6 +461,7 @@ def upload_video(
     schedule_peak: bool = False,
     pin_comment: bool = False,
     add_to_playlist: bool = False,
+    allow_duplicate: bool = False,
 ) -> str:
     if not video_path.exists():
         raise FileNotFoundError(f"Video file not found: {video_path}")
@@ -260,13 +480,23 @@ def upload_video(
     )
     final_desc = description or meta.get(
         "youtube_description",
-        "Malik Ji Pro Max — Daily Hindi Office Brainrot 3D Shorts!\n#MalikJiProMax #Shorts",
+        "Malik Ji Pro Max — Daily Hindi Office Comedy 3D Shorts!\n#MalikJiProMax #Shorts",
     )
     final_tags = _sanitize_youtube_tags(
-        tags or meta.get("youtube_tags", ["Malik Ji Pro Max", "Office Comedy", "Brainrot", "Shorts"])
+        tags or meta.get("youtube_tags", ["Malik Ji Pro Max", "Office Comedy", "Hindi Shorts", "Shorts"])
     )
 
     youtube = get_youtube_service()
+    if not allow_duplicate:
+        dup = _find_duplicate_channel_video(youtube, final_title, str(meta.get("title", "")))
+        if dup:
+            print(
+                f"  [Duplicate Guard] Skipping upload: '{dup['title']}' ({dup['video_id']}) "
+                "is already uploaded on this channel."
+            )
+            if meta:
+                record_upload_history(ROOT, meta, video_id=dup["video_id"])
+            return dup["video_id"]
     status_body: dict = {
         "privacyStatus": privacy,
         "selfDeclaredMadeForKids": False,
@@ -332,24 +562,28 @@ def upload_video(
     video_id = response["id"]
     short_url = f"https://youtube.com/shorts/{video_id}"
     print(f"UPLOAD COMPLETE! Video URL: {short_url}")
+    if meta:
+        record_upload_history(ROOT, meta, video_id=video_id)
 
-    # Post-upload Shorts boost actions (requires youtube.force-ssl scope in token.json)
-    has_force_ssl = _has_boost_scope(youtube)
-    if add_to_playlist or has_force_ssl:
-        if has_force_ssl:
+    boost_yt = _get_boost_youtube_service(youtube)
+    comment_yt = _get_boost_youtube_service(youtube, prefer_comment_scope=True)
+    has_playlist_scope = _has_boost_scope(boost_yt)
+    has_comment_scope = _has_comment_scope(comment_yt)
+    if add_to_playlist or has_playlist_scope:
+        if has_playlist_scope:
             try:
                 playlist_title = str(meta.get("playlist_title") or "Malik Ji Pro Max — Office Comedy Shorts")
-                _add_video_to_series_playlist(youtube, video_id, playlist_title)
+                _add_video_to_series_playlist(boost_yt, video_id, playlist_title)
             except Exception as exc:
                 print(f"  [Boost] Playlist add skipped ({exc})")
         elif add_to_playlist:
             print("  [Boost] Playlist skipped: run `python upload_youtube.py --reauth --boost-auth` to grant youtube.force-ssl.")
 
-    if pin_comment or has_force_ssl:
-        if has_force_ssl:
+    if pin_comment or has_comment_scope:
+        if has_comment_scope:
             try:
                 comment_text = str(meta.get("pinned_comment") or build_pinned_comment(meta))
-                _post_engagement_comment(youtube, video_id, comment_text)
+                _post_engagement_comment(comment_yt, video_id, comment_text)
             except Exception as exc:
                 print(f"  [Boost] Comment post skipped ({exc})")
         elif pin_comment:
@@ -376,6 +610,10 @@ def main() -> None:
     parser.add_argument("--schedule-peak", action="store_true", help="Schedule publishAt to next peak IST Shorts slot")
     parser.add_argument("--pin-comment", action="store_true", help="Post engagement poll comment right after upload")
     parser.add_argument("--playlist", action="store_true", help="Add Short to series playlist for session watch time")
+    parser.add_argument("--allow-duplicate", action="store_true", help="Allow uploading even if a matching title already exists")
+    parser.add_argument("--boost-existing", action="store_true", help="Boost already-uploaded channel Shorts (metadata, tags, playlist, poll comment)")
+    parser.add_argument("--boost-video", default=None, help="Specific YouTube video ID to boost")
+    parser.add_argument("--limit", type=int, default=10, help="Max recent videos to boost with --boost-existing")
     parser.add_argument("--auth-only", action="store_true", help="Authenticate and verify channel only")
     parser.add_argument("--reauth", action="store_true", help="Clear saved token.json and re-select channel")
     parser.add_argument("--boost-auth", action="store_true", help="Include youtube.force-ssl scope for playlist & comment boost")
@@ -387,6 +625,11 @@ def main() -> None:
             print_channel_info(yt)
             return
 
+        if args.boost_existing or args.boost_video:
+            boosted = boost_existing_videos(video_id=args.boost_video, max_videos=args.limit)
+            print(f"BOOST COMPLETE! Updated/verified {len(boosted)} video(s).")
+            return
+
         upload_video(
             video_path=Path(args.video),
             title=args.title,
@@ -395,6 +638,7 @@ def main() -> None:
             schedule_peak=args.schedule_peak,
             pin_comment=args.pin_comment,
             add_to_playlist=args.playlist,
+            allow_duplicate=args.allow_duplicate,
         )
     except Exception as exc:
         print(f"\nERROR: {exc}", file=sys.stderr)

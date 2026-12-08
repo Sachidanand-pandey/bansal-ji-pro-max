@@ -93,11 +93,11 @@ def _char_focus_preset(
 
 
 CORE_OFFICE_LAYOUT = {
-    "malik": {"pos": (-0.3, 0.0, -2.90), "yaw": 6.0, "height_scale": 1.03},
-    "chintu": {"pos": (-1.55, 0.0, 0.20), "yaw": 18.0, "height_scale": 0.97},
-    "tanvi": {"pos": (1.65, 0.0, 0.15), "yaw": -20.0, "height_scale": 0.96},
-    "chacha": {"pos": (3.65, 0.0, 0.95), "yaw": -70.0, "height_scale": 0.99},
-    "mona": {"pos": (1.15, 0.0, -2.15), "yaw": -12.0, "height_scale": 0.96},
+    "malik": {"pos": (-0.35, 0.0, -4.02), "yaw": 4.0, "height_scale": 1.03, "seated": True},
+    "chintu": {"pos": (-1.90, 0.0, 0.45), "yaw": 35.0, "height_scale": 0.97, "seated": True},
+    "tanvi": {"pos": (1.90, 0.0, 0.45), "yaw": -35.0, "height_scale": 0.96, "seated": True},
+    "chacha": {"pos": (1.90, 0.0, -1.55), "yaw": -32.0, "height_scale": 0.99, "seated": True},
+    "mona": {"pos": (1.55, 0.0, -3.25), "yaw": -22.0, "height_scale": 0.96, "seated": True},
 }
 
 CORE_MEETING_LAYOUT = {
@@ -109,12 +109,11 @@ CORE_MEETING_LAYOUT = {
 }
 
 EXTRA_OFFICE_SPOTS: list[tuple[tuple[float, float, float], float]] = [
-    ((-0.15, 0.0, 0.45), 4.0),
-    ((0.40, 0.0, -0.90), -10.0),
-    ((-2.75, 0.0, 1.35), 28.0),
-    ((2.75, 0.0, 1.35), -28.0),
-    ((-1.05, 0.0, -2.10), 14.0),
-    ((0.15, 0.0, 1.55), 0.0),
+    ((-3.75, 0.0, 0.55), 22.0),
+    ((3.75, 0.0, 0.55), -22.0),
+    ((-1.90, 0.0, -1.55), 32.0),
+    ((-3.75, 0.0, -1.45), 22.0),
+    ((3.75, 0.0, -1.45), -22.0),
 ]
 
 EXTRA_MEETING_SPOTS: list[tuple[tuple[float, float, float], float, bool]] = [
@@ -1666,11 +1665,15 @@ def _infer_dynamic_character_spec(
 
     base_office, office_yaw = EXTRA_OFFICE_SPOTS[slot_idx % len(EXTRA_OFFICE_SPOTS)]
     office_ring = slot_idx // len(EXTRA_OFFICE_SPOTS)
-    office_spot = (
-        round(base_office[0] + (0.65 if office_ring % 2 else -0.65) * ((office_ring + 1) // 2), 2),
-        base_office[1],
-        round(base_office[2] + 0.55 * office_ring, 2),
-    )
+    office_seated = (office_ring == 0)
+    if office_ring > 0:
+        office_spot = (
+            round(base_office[0] + (0.65 if office_ring % 2 else -0.65) * ((office_ring + 1) // 2), 2),
+            base_office[1],
+            round(base_office[2] + 0.55 * office_ring, 2),
+        )
+    else:
+        office_spot = base_office
 
     base_meeting, meeting_yaw, meeting_seated = EXTRA_MEETING_SPOTS[slot_idx % len(EXTRA_MEETING_SPOTS)]
     meet_ring = slot_idx // len(EXTRA_MEETING_SPOTS)
@@ -1709,6 +1712,7 @@ def _infer_dynamic_character_spec(
         "height_scale": height_scale,
         "office_pos": list(office_spot),
         "office_yaw": office_yaw,
+        "office_seated": office_seated,
         "meeting_pos": list(meeting_spot),
         "meeting_yaw": meeting_yaw,
         "meeting_seated": meeting_seated,
@@ -1782,6 +1786,7 @@ def _get_character_cam_preset(
             lay["pos"],
             lay["yaw"],
             lay["height_scale"],
+            seated=bool(lay.get("seated", True)),
             angle_offset_deg=angle,
         )
     if speaker_id in dynamic_chars:
@@ -1791,6 +1796,7 @@ def _get_character_cam_preset(
             (float(pos[0]), float(pos[1]), float(pos[2])),
             float(dc["office_yaw"]),
             float(dc["height_scale"]),
+            seated=bool(dc.get("office_seated", True)),
             angle_offset_deg=angle,
         )
     return CAMERA_PRESETS["wide_office"]
@@ -1858,7 +1864,7 @@ def _resolve_shot(
             pos_arr = pl.get("pos") or list(CORE_OFFICE_LAYOUT.get(speaker, {}).get("pos", (0.0, 0.0, 0.0)))
             yaw_val = float(pl.get("yaw", CORE_OFFICE_LAYOUT.get(speaker, {}).get("yaw", 0.0)))
             h_scale = float(CORE_OFFICE_LAYOUT.get(speaker, dyn.get(speaker, {})).get("height_scale", 1.0))
-            seated_val = bool(pl.get("seated", False))
+            seated_val = bool(pl.get("seated", CORE_OFFICE_LAYOUT.get(speaker, {}).get("seated", True)))
             cam = _cinematic_char_focus_preset(
                 (float(pos_arr[0]), float(pos_arr[1]), float(pos_arr[2])),
                 yaw_val,
@@ -2006,50 +2012,130 @@ def _http_post_json(url: str, payload: dict, headers: dict, timeout: int = 35) -
         return json.loads(resp.read().decode("utf-8"))
 
 
-def _get_recent_youtube_titles(root: Path, max_results: int = 30) -> list[str]:
-    token_path = root / "token.json"
-    if not token_path.exists():
+def record_upload_history(root: Path, episode: dict, video_id: str = "") -> None:
+    """Persist uploaded episode slug & title locally so future runs never repeat content."""
+    hist_path = root / "scenes" / "upload_history.json"
+    hist_path.parent.mkdir(parents=True, exist_ok=True)
+    data: dict = {"uploaded": []}
+    if hist_path.exists():
+        try:
+            loaded = json.loads(hist_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict) and isinstance(loaded.get("uploaded"), list):
+                data = loaded
+        except Exception:
+            pass
+    yt_title = str(episode.get("youtube_title") or "").strip()
+    slug = str(episode.get("slug") or "").strip()
+    title = str(episode.get("title") or "").strip()
+    existing = data["uploaded"]
+    if any(
+        (video_id and it.get("video_id") == video_id)
+        or (yt_title and it.get("youtube_title") == yt_title)
+        for it in existing
+        if isinstance(it, dict)
+    ):
+        return
+    existing.append({
+        "date": str(episode.get("date") or date.today().isoformat()),
+        "slug": slug,
+        "title": title,
+        "youtube_title": yt_title,
+        "video_id": video_id,
+    })
+    data["uploaded"] = existing[-300:]
+    hist_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _load_local_history_titles(root: Path) -> list[str]:
+    hist_path = root / "scenes" / "upload_history.json"
+    if not hist_path.exists():
         return []
     try:
-        import google_auth_httplib2
-        from google.auth.transport.requests import Request
-        from google.oauth2.credentials import Credentials
-        from googleapiclient.discovery import build
-        from googleapiclient.http import build_http
-
-        scopes = ["https://www.googleapis.com/auth/youtube.readonly"]
-        creds = Credentials.from_authorized_user_file(str(token_path), scopes)
-        if not creds or not creds.valid:
-            if creds and creds.expired and creds.refresh_token:
-                creds.refresh(Request())
-            else:
-                return []
-        http_client = build_http()
-        http_client.timeout = 8
-        yt = build("youtube", "v3", http=google_auth_httplib2.AuthorizedHttp(creds, http=http_client))
-        ch = yt.channels().list(part="contentDetails", mine=True).execute()
-        items = ch.get("items", [])
-        if not items:
-            return []
-        uploads_id = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
-        pl = yt.playlistItems().list(part="snippet", playlistId=uploads_id, maxResults=max_results).execute()
-        return [
-            str(it["snippet"].get("title", "")).strip()
-            for it in pl.get("items", [])
-            if it.get("snippet", {}).get("title")
-        ]
+        raw = json.loads(hist_path.read_text(encoding="utf-8"))
+        titles: list[str] = []
+        for item in raw.get("uploaded", []) if isinstance(raw, dict) else []:
+            if isinstance(item, dict):
+                for key in ("youtube_title", "title", "slug"):
+                    val = str(item.get(key, "")).strip()
+                    if val:
+                        titles.append(val)
+        return titles
     except Exception:
         return []
+
+
+def _get_recent_youtube_titles(root: Path, max_results: int = 200) -> list[str]:
+    titles: list[str] = _load_local_history_titles(root)
+    cred_candidates = [
+        (root / "token_channel.json", ["https://www.googleapis.com/auth/youtube"]),
+        (root / "token.json", ["https://www.googleapis.com/auth/youtube.readonly"]),
+    ]
+    for token_path, fallback_scopes in cred_candidates:
+        if not token_path.exists():
+            continue
+        try:
+            import google_auth_httplib2
+            from google.auth.transport.requests import Request
+            from google.oauth2.credentials import Credentials
+            from googleapiclient.discovery import build
+            from googleapiclient.http import build_http
+
+            raw_tok = json.loads(token_path.read_text(encoding="utf-8"))
+            tok_scopes = raw_tok.get("scopes") or fallback_scopes
+            creds = Credentials.from_authorized_user_file(str(token_path), tok_scopes)
+            if not creds or not creds.valid:
+                if creds and creds.expired and creds.refresh_token:
+                    creds.refresh(Request())
+                else:
+                    continue
+            http_client = build_http()
+            http_client.timeout = 8
+            yt = build("youtube", "v3", http=google_auth_httplib2.AuthorizedHttp(creds, http=http_client))
+            ch = yt.channels().list(part="contentDetails", mine=True).execute()
+            items = ch.get("items", [])
+            if not items:
+                continue
+            uploads_id = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+            page_token = None
+            fetched = 0
+            while fetched < max_results:
+                pl = yt.playlistItems().list(
+                    part="snippet",
+                    playlistId=uploads_id,
+                    maxResults=min(50, max_results - fetched),
+                    pageToken=page_token,
+                ).execute()
+                batch = pl.get("items", [])
+                for it in batch:
+                    t = str(it.get("snippet", {}).get("title", "")).strip()
+                    if t and t not in titles:
+                        titles.append(t)
+                fetched += len(batch)
+                page_token = pl.get("nextPageToken")
+                if not page_token or not batch:
+                    break
+            return titles
+        except Exception:
+            continue
+    return titles
+
+
+def _norm_title_tokens(text: str) -> str:
+    cleaned = re.sub(r"#shorts\b", "", text.lower())
+    return re.sub(r"[^a-z0-9\s]", "", cleaned).strip()
 
 
 def _is_already_uploaded(arc: dict, recent_titles: list[str]) -> bool:
     if not recent_titles:
         return False
-    arc_yt = arc["youtube_title"].lower()
-    arc_title = arc["title"].lower()
+    arc_yt = _norm_title_tokens(arc.get("youtube_title", ""))
+    arc_title = _norm_title_tokens(arc.get("title", ""))
+    arc_slug = _norm_title_tokens(str(arc.get("slug", "")).replace("_", " "))
     for uploaded in recent_titles:
-        up = uploaded.lower()
-        if arc_yt == up or arc_title in up:
+        up = _norm_title_tokens(uploaded)
+        if not up:
+            continue
+        if (arc_yt and arc_yt == up) or (arc_title and arc_title in up) or (arc_slug and arc_slug in up):
             return True
     return False
 
@@ -2098,11 +2184,13 @@ def _try_generate_ai_episode(
         )
     )
     prompt = (
-        "You write cinematic 3D Hindi/Hinglish office comedy Shorts scripts for 'MALIK JI PRO MAX'.\n"
-        "Alternate between two viral formats:\n"
-        "1) Walk-and-Talk Relatable Satire Listicle ('5 Types of ...', '5 Signs ...', '5 Rules ...') where Tanvi or Chintu walks down the office aisle past cubicles with quick cutaway skits, OTS boss confrontations, and a comment CTA.\n"
-        "2) Fast Multi-Gag Episodic Office Drama ('... • PART 1') with absurd Malik Ji rules, Chintu/Tanvi struggles, Chacha Ji register twists, WhatsApp laptop screen gags (camera='insert_laptop'), floating time-skip cards (black_card='3 GHANTE BAAD\\nMalik Ji: Urgent meeting hai.'), and a chaotic Part 2 cliffhanger.\n\n"
-        "Core cast speaker IDs: malik (cheapskate boss Malik Ji), mona (dramatic PA), chintu (Gen-Z employee), tanvi (witty colleague), chacha (wise/chaotic uncle), narrator.\n"
+        "You write grounded, high-retention 3D Hindi/Hinglish Indian corporate comedy Shorts scripts for 'MALIK JI PRO MAX'.\n"
+        "Match these two proven viral styles:\n"
+        "1) Walk-and-Talk Relatable Office Satire Listicle ('5 Types of ...', '5 Stages of ...', '5 Rules ...') where Tanvi or Chintu walks down the central aisle past an employee sitting area of cubicles, cutting to seated coworkers with deadpan 1-liners (like 'Sir, passion se ghar ka kiraya nahi bharta') and ending with a comment-number CTA + funny follow line.\n"
+        "2) Fast Multi-Gag Episodic Office Drama ('... • PART 1') with authentic Lala-company absurdities (strict attendance/AC/chai/leave/overtime rules), seated employees reacting at their cubicle desks, Chacha Ji register twists, WhatsApp laptop screen gags (camera='insert_laptop'), floating time-skip cards (black_card='3 GHANTE BAAD\\nMalik Ji: Urgent meeting hai.'), and a cliffhanger Part 2 ending.\n"
+        "Keep humor relatable, conversational, and sharp in Indian corporate Hinglish — avoid forced slang like 'skibidi', 'ohio', 'delulu', or 'rizz'.\n\n"
+        "Core cast speaker IDs: malik (cheapskate boss Malik Ji, seated behind boss desk), mona (dramatic PA at her desk), chintu (Gen-Z employee seated in left cubicle), tanvi (witty colleague seated in right cubicle), chacha (chai/samosa-loving senior uncle at his desk), narrator.\n"
+        "Characters sit at their cubicle desks by default in the employee sitting area — only use walks when Tanvi/Chintu walks down the central aisle (`x = -0.5..0.5`).\n"
         "If the topic/script introduces ANY new character (e.g. HR Priya, Client John), use snake_case speaker ID and include them in optional `characters` list.\n"
         f"Allowed cameras: {', '.join(CAMERA_PRESETS.keys())}.\n"
         f"Allowed expressions: {', '.join(sorted(VALID_EXPRS))}.\n"
@@ -2181,8 +2269,8 @@ def _build_procedural_brainrot_episode(
     location = _detect_location_from_text(topic or "", default="office")
     new_char_names = _extract_new_characters_from_prompt(topic or "")
 
-    # For standard daily episodes & general topics, serve the full cinematic multi-shot Format A / B library
-    if location != "meeting_room" and not new_char_names:
+    # For standard daily episodes without custom topic, serve an un-uploaded Format A / B cinematic episode
+    if location != "meeting_room" and not new_char_names and not topic:
         return pick_cinematic_episode(
             day_string=day_string,
             episode_idx=episode_idx,
@@ -2197,6 +2285,17 @@ def _build_procedural_brainrot_episode(
         arc = BRAINROT_ARCS[episode_idx % len(BRAINROT_ARCS)]
     else:
         arc = _pick_non_repeating_arc(day_string, recent_titles or [])
+        if topic:
+            topic_words = set(re.findall(r"[a-z0-9]+", topic.lower()))
+            best_score = 0
+            for cand in BRAINROT_ARCS:
+                if _is_already_uploaded(cand, recent_titles or []):
+                    continue
+                cand_blob = f"{cand['slug']} {cand['title']} {cand['youtube_title']}".lower()
+                sc = sum(1 for w in topic_words if len(w) >= 3 and w in cand_blob)
+                if sc > best_score:
+                    best_score = sc
+                    arc = cand
 
     dynamic_chars: dict[str, dict] = {}
     for idx, cname in enumerate(new_char_names):
@@ -2304,15 +2403,13 @@ def _build_procedural_brainrot_episode(
     chintu_shot: dict = {
         "speaker": "chintu",
         "location": location,
-        "camera": "chintu_closeup" if location == "meeting_room" else "chintu_walk",
+        "camera": "chintu_closeup",
         "text": chintu_text,
         "voice_text": chintu_voice,
         "sfx": "glitch",
         "expr": {"chintu": "shocked"},
         "actions": {"chintu": chintu_act} if chintu_act else {},
     }
-    if location != "meeting_room":
-        chintu_shot["walk"] = {"char": "chintu", "from": [-1.55, 0.0, -1.35], "to": [-1.55, 0.0, 0.20]}
     shots.append(chintu_shot)
 
     shots.extend([
@@ -2374,6 +2471,7 @@ def _build_procedural_brainrot_episode(
     ])
 
     return {
+        "slug": arc.get("slug", ""),
         "title": title,
         "youtube_title": yt_title,
         "location": location,
@@ -2997,6 +3095,7 @@ def build_3d_episode(
     episode = {
         "series": "MALIK JI PRO MAX",
         "date": day_string,
+        "slug": str(template.get("slug") or ""),
         "title": ep_title,
         "bgm_mood": str(template.get("bgm_mood") or "quirky"),
         "location": default_location,

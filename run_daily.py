@@ -31,6 +31,8 @@ def main() -> None:
     parser.add_argument("--schedule-peak", action="store_true", help="Schedule YouTube upload for next peak IST Shorts slot")
     parser.add_argument("--pin-comment", action="store_true", help="Auto-post engagement poll comment on YouTube after upload")
     parser.add_argument("--playlist", action="store_true", help="Add uploaded Short to series playlist for session watch time")
+    parser.add_argument("--no-boost", action="store_true", help="Disable default post-upload playlist & comment boost")
+    parser.add_argument("--allow-duplicate", action="store_true", help="Allow uploading even if a matching title already exists on YouTube")
     parser.add_argument("--skip-upload", action="store_true", help="Only generate & render MP4")
     parser.add_argument("--skip-youtube", action="store_true", help="Skip YouTube Shorts upload")
     parser.add_argument("--skip-instagram", action="store_true", help="Skip Instagram Reels upload")
@@ -78,8 +80,9 @@ def main() -> None:
                 video_path=mp4_path,
                 privacy=args.privacy,
                 schedule_peak=args.schedule_peak,
-                pin_comment=args.pin_comment,
-                add_to_playlist=args.playlist,
+                pin_comment=(not args.no_boost) or args.pin_comment,
+                add_to_playlist=(not args.no_boost) or args.playlist,
+                allow_duplicate=args.allow_duplicate,
             )
         else:
             print("Skipping YouTube upload (--skip-youtube).")

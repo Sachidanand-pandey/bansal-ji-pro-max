@@ -148,6 +148,70 @@ def build_pinned_comment(episode: dict) -> str:
     return "Aapke office mein bhi aisa drama hota hai kya? 😂 Apne office bestie ko tag karo! 👇"
 
 
+def build_boost_metadata_for_title(title: str, duration_sec: float = 45.0) -> dict:
+    """Build algorithm-optimized title, description, tags, and comment poll for any uploaded Short."""
+    opt_title = optimize_youtube_title(title, title, total_duration_sec=duration_sec)
+    low = title.lower()
+    extra_tags: list[str] = []
+    extra_tags_base = [
+        "Malik Ji Pro Max",
+        "Office Struggles India",
+        "Desi Corporate Memes",
+        "Boss vs Employee",
+        "Hindi Office Comedy",
+        "Indian Corporate Memes",
+        "Hindi 3D Animation",
+        "Lala Company Comedy",
+        "Desi Office Jokes",
+        "Hindi Comedy Shorts",
+        "Funny Hindi Shorts",
+        "Shorts",
+    ]
+    poll = "Aapke office mein bhi aisa boss hai kya? 😂 Comment mein batao aur office bestie ko tag karo! 👇"
+    if any(w in low for w in ("salary", "appraisal", "hike", "bonus", "tareekh")):
+        extra_tags = ["Salary Memes", "Appraisal Comedy", "Indian Boss Memes", "Office Salary Joke"]
+        poll = "Aapki salary kis tareekh ko aati hai? 25, 1, 7 ya Lala Company? Comment mein likho! 😂👇"
+    elif any(w in low for w in ("chhutti", "leave", "half day", "naukri", "9:01", "late")):
+        extra_tags = ["Office Leave Memes", "Half Day Jokes", "Corporate Life India", "Toxic Boss Comedy"]
+        poll = "Aapne kabhi aisa bahana maara hai kya? 😂 YES ya NO comment mein batao! 👇"
+    elif any(w in low for w in ("chai", "samosa", "cake", "birthday", "tiffin")):
+        extra_tags = ["Office Chai Memes", "Chai Samosa Comedy", "Indian Office Break", "Desi Foodie Memes"]
+        poll = "Chai-samosa break pe sabse pehle kaun bhaagta hai? Use comment mein tag karo! ☕👇"
+    elif any(w in low for w in ("ac", "wifi", "wi-fi", "ai", "client", "meeting")):
+        extra_tags = ["Office Rules Comedy", "Tech Memes India", "Work Humor Hindi", "Office Drama"]
+        poll = "Aapke office mein isse zyada ajeeb rule kaunsa hai? Comment mein likho! 👇🔥"
+
+    tags = []
+    seen = set()
+    total_chars = 0
+    for t in [*extra_tags, *extra_tags_base]:
+        k = t.lower()
+        if k in seen:
+            continue
+        added = len(t) + (1 if tags else 0)
+        if total_chars + added > 460:
+            break
+        seen.add(k)
+        tags.append(t)
+        total_chars += added
+
+    description = (
+        f"{opt_title}\n\n"
+        f"{poll}\n"
+        "🏢 Malik Ji Pro Max Pvt. Ltd. — Har roz naya 3D Hindi office comedy Short!\n"
+        "Cast: Malik Ji (Boss) | Mona (PA) | Chintu | Tanvi | Chacha Ji\n"
+        "👉 Roz naye relatable office episodes ke liye Subscribe aur Like zaroor karein!\n\n"
+        f"Keywords: {', '.join(tags[:8])}\n"
+        "#Shorts #MalikJiProMax #OfficeComedy #HindiShorts #CorporateMemes"
+    )
+    return {
+        "title": opt_title,
+        "description": description,
+        "tags": tags,
+        "pinned_comment": poll,
+    }
+
+
 def optimize_youtube_title(
     raw_title: str,
     ep_title: str,
@@ -165,9 +229,14 @@ def optimize_youtube_title(
         if len(core) <= 44:
             core = f"{core} (Meeting Room)"
 
-    # Mobile Shorts player truncates long titles around ~58-65 chars; put hook first.
+    # Mobile Shorts player truncates long titles around ~58-65 chars; drop trailing series suffix before truncating.
     if len(core) > 78:
-        core = core[:75].rstrip(" ,;:-") + "..."
+        without_suffix = re.sub(r"\s*\|\s*Malik Ji Pro Max\s*$", "", core, flags=re.IGNORECASE).strip()
+        if without_suffix:
+            core = without_suffix
+    if len(core) > 78:
+        trimmed = core[:76].rsplit(" ", 1)[0].rstrip(" ,;:-|")
+        core = (trimmed or core[:75].rstrip(" ,;:-|")) + "..."
 
     if is_short:
         return f"{core} #Shorts"[:100].strip()
@@ -304,6 +373,8 @@ def optimize_episode_for_algorithm(episode: dict) -> dict:
         first = shots[0]
         if not first.get("sfx"):
             first["sfx"] = "whoosh"
+        if "flash" not in first:
+            first["flash"] = True
 
         # Never truncate long Shot 1 lines; only tighten short opening hooks
         first_words = len(str(first.get("text", "")).split())

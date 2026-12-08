@@ -170,7 +170,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           HAS_CREDS: ${{ steps.yt-creds.outputs.has_creds }}
         run: |
-          ARGS=(--force --privacy "$INPUT_PRIVACY")
+          ARGS=(--force --privacy "$INPUT_PRIVACY" --pin-comment --playlist)
           if [ "$EVENT_NAME" = "schedule" ]; then
             ARGS+=(--skip-if-uploaded-today)
           fi

@@ -48,8 +48,9 @@ static func build_cast(root: Node3D, ui_font: Font, extra_specs: Array = []) -> 
 		{
 			"id": "malik",
 			"label": "MALIK JI",
-			"pos": Vector3(-0.3, 0.0, -2.90),
-			"yaw": 6.0,
+			"pos": Vector3(-0.35, 0.0, -4.02),
+			"yaw": 4.0,
+			"office_seated": true,
 			"meeting_pos": Vector3(0.0, 0.0, -2.25),
 			"meeting_yaw": 0.0,
 			"meeting_seated": true,
@@ -65,8 +66,9 @@ static func build_cast(root: Node3D, ui_font: Font, extra_specs: Array = []) -> 
 		{
 			"id": "chintu",
 			"label": "CHINTU",
-			"pos": Vector3(-1.55, 0.0, 0.20),
-			"yaw": 18.0,
+			"pos": Vector3(-1.90, 0.0, 0.45),
+			"yaw": 35.0,
+			"office_seated": true,
 			"meeting_pos": Vector3(-1.35, 0.0, 0.70),
 			"meeting_yaw": 65.0,
 			"meeting_seated": true,
@@ -82,8 +84,9 @@ static func build_cast(root: Node3D, ui_font: Font, extra_specs: Array = []) -> 
 		{
 			"id": "tanvi",
 			"label": "TANVI",
-			"pos": Vector3(1.65, 0.0, 0.15),
-			"yaw": -20.0,
+			"pos": Vector3(1.90, 0.0, 0.45),
+			"yaw": -35.0,
+			"office_seated": true,
 			"meeting_pos": Vector3(1.35, 0.0, 0.70),
 			"meeting_yaw": -65.0,
 			"meeting_seated": true,
@@ -99,8 +102,9 @@ static func build_cast(root: Node3D, ui_font: Font, extra_specs: Array = []) -> 
 		{
 			"id": "chacha",
 			"label": "CHACHA JI",
-			"pos": Vector3(3.65, 0.0, 0.95),
-			"yaw": -70.0,
+			"pos": Vector3(1.90, 0.0, -1.55),
+			"yaw": -32.0,
+			"office_seated": true,
 			"meeting_pos": Vector3(-1.35, 0.0, -0.35),
 			"meeting_yaw": 70.0,
 			"meeting_seated": true,
@@ -116,8 +120,9 @@ static func build_cast(root: Node3D, ui_font: Font, extra_specs: Array = []) -> 
 		{
 			"id": "mona",
 			"label": "MONA (PA)",
-			"pos": Vector3(1.15, 0.0, -2.15),
-			"yaw": -12.0,
+			"pos": Vector3(1.55, 0.0, -3.25),
+			"yaw": -22.0,
+			"office_seated": true,
 			"meeting_pos": Vector3(1.35, 0.0, -1.40),
 			"meeting_yaw": -55.0,
 			"meeting_seated": true,
@@ -143,8 +148,9 @@ static func build_cast(root: Node3D, ui_font: Font, extra_specs: Array = []) -> 
 		specs.append({
 			"id": eid,
 			"label": str(d.get("label", eid.to_upper())),
-			"pos": _vec3_from_arr(d.get("office_pos"), Vector3(0.0, 0.0, 0.6)),
-			"yaw": float(d.get("office_yaw", 0.0)),
+			"pos": _vec3_from_arr(d.get("office_pos"), Vector3(-3.75, 0.0, 0.55)),
+			"yaw": float(d.get("office_yaw", 22.0)),
+			"office_seated": bool(d.get("office_seated", true)),
 			"meeting_pos": _vec3_from_arr(d.get("meeting_pos"), Vector3(1.35, 0.0, -0.35)),
 			"meeting_yaw": float(d.get("meeting_yaw", -70.0)),
 			"meeting_seated": bool(d.get("meeting_seated", true)),
@@ -168,6 +174,143 @@ static func build_cast(root: Node3D, ui_font: Font, extra_specs: Array = []) -> 
 	for spec in specs:
 		result[spec["id"]] = _build_character(cast_root, spec)
 	return result
+
+
+static func build_background_crew(office_root: Node3D, extra_specs: Array = []) -> Dictionary:
+	# Persistent seated coworkers filling the office sitting area cubicles
+	var bg_root := Node3D.new()
+	bg_root.name = "BackgroundSittingCrew"
+	office_root.add_child(bg_root)
+
+	var occupied_xz: Array[Vector2] = []
+	for raw_extra in extra_specs:
+		if raw_extra is Dictionary:
+			var p := _vec3_from_arr((raw_extra as Dictionary).get("office_pos"), Vector3(99.0, 0.0, 99.0))
+			occupied_xz.append(Vector2(p.x, p.z))
+
+	var bg_specs := [
+		{
+			"id": "bg_emp_1",
+			"label": "RIYA",
+			"pos": Vector3(-3.75, 0.0, 0.55),
+			"yaw": 22.0,
+			"height_scale": 0.95,
+			"accent": Color(0.18, 0.72, 0.66),
+			"skin": Color(0.89, 0.70, 0.56),
+			"shirt": Color(0.14, 0.62, 0.58),
+			"pants": Color(0.18, 0.20, 0.26),
+			"shoes": Color(0.12, 0.12, 0.14),
+			"hair": Color(0.10, 0.08, 0.09),
+			"style": "dynamic",
+			"outfit_style": "formal",
+			"hair_style": "bun",
+			"glasses": true,
+			"tie": false,
+			"mustache": false,
+			"prop": "none",
+			"bg_pose": "typing",
+		},
+		{
+			"id": "bg_emp_2",
+			"label": "ROHAN",
+			"pos": Vector3(-1.90, 0.0, -1.55),
+			"yaw": 32.0,
+			"height_scale": 0.98,
+			"accent": Color(0.24, 0.52, 0.88),
+			"skin": Color(0.82, 0.59, 0.44),
+			"shirt": Color(0.22, 0.46, 0.78),
+			"pants": Color(0.16, 0.18, 0.24),
+			"shoes": Color(0.10, 0.10, 0.12),
+			"hair": Color(0.08, 0.08, 0.10),
+			"style": "dynamic",
+			"outfit_style": "formal",
+			"hair_style": "spiky",
+			"glasses": false,
+			"tie": true,
+			"mustache": false,
+			"prop": "none",
+			"bg_pose": "typing",
+		},
+		{
+			"id": "bg_emp_3",
+			"label": "NEHA",
+			"pos": Vector3(-3.75, 0.0, -1.45),
+			"yaw": 22.0,
+			"height_scale": 0.95,
+			"accent": Color(0.92, 0.56, 0.20),
+			"skin": Color(0.90, 0.72, 0.58),
+			"shirt": Color(0.88, 0.50, 0.18),
+			"pants": Color(0.18, 0.19, 0.24),
+			"shoes": Color(0.12, 0.11, 0.12),
+			"hair": Color(0.12, 0.08, 0.07),
+			"style": "dynamic",
+			"outfit_style": "formal",
+			"hair_style": "ponytail",
+			"glasses": false,
+			"tie": false,
+			"mustache": false,
+			"prop": "none",
+			"bg_pose": "typing",
+		},
+		{
+			"id": "bg_emp_4",
+			"label": "AMIT",
+			"pos": Vector3(3.75, 0.0, 0.55),
+			"yaw": -22.0,
+			"height_scale": 0.99,
+			"accent": Color(0.32, 0.42, 0.68),
+			"skin": Color(0.80, 0.58, 0.42),
+			"shirt": Color(0.28, 0.34, 0.48),
+			"pants": Color(0.16, 0.17, 0.22),
+			"shoes": Color(0.11, 0.11, 0.13),
+			"hair": Color(0.10, 0.10, 0.12),
+			"style": "dynamic",
+			"outfit_style": "blazer",
+			"hair_style": "short",
+			"glasses": true,
+			"tie": true,
+			"mustache": false,
+			"prop": "none",
+			"bg_pose": "typing",
+		},
+		{
+			"id": "bg_emp_5",
+			"label": "POOJA",
+			"pos": Vector3(3.75, 0.0, -1.45),
+			"yaw": -22.0,
+			"height_scale": 0.96,
+			"accent": Color(0.62, 0.34, 0.82),
+			"skin": Color(0.88, 0.68, 0.54),
+			"shirt": Color(0.54, 0.28, 0.72),
+			"pants": Color(0.16, 0.17, 0.22),
+			"shoes": Color(0.12, 0.10, 0.12),
+			"hair": Color(0.09, 0.08, 0.10),
+			"style": "dynamic",
+			"outfit_style": "formal",
+			"hair_style": "long",
+			"glasses": false,
+			"tie": false,
+			"mustache": false,
+			"prop": "none",
+			"bg_pose": "typing",
+		},
+	]
+
+	var crew := {}
+	for bspec in bg_specs:
+		var bp: Vector3 = bspec["pos"]
+		var conflict := false
+		for oxz in occupied_xz:
+			if oxz.distance_to(Vector2(bp.x, bp.z)) < 0.75:
+				conflict = true
+				break
+		if conflict:
+			continue
+		var c := _build_character(bg_root, bspec)
+		c["bg_pose"] = bspec.get("bg_pose", "typing")
+		(c["body_pivot"] as Node3D).position = Vector3(0.0, -0.28, 0.0)
+		crew[bspec["id"]] = c
+	return crew
 
 
 static func _build_character(parent: Node3D, spec: Dictionary) -> Dictionary:
@@ -198,21 +341,21 @@ static func _build_character(parent: Node3D, spec: Dictionary) -> Dictionary:
 	var torso_r := 0.175 if (style == "tanvi" or style == "mona") else 0.195
 	_add_capsule(body_pivot, Vector3(0.0, 1.08, 0.0), torso_r, 0.60, shirt_mat)
 	if style == "malik":
-		# Tailored maroon coat with flush tilted V-neck shirt prism, gold chain & buttons
+		# Tailored maroon coat with flush V-neck shirt prism, gold chain & buttons
 		var cream_mat := OB.make_mat(Color(0.97, 0.94, 0.84), 0.70)
 		var gold_mat := OB.make_mat(Color(0.95, 0.78, 0.24), 0.25, 0.75)
-		OB.add_prism(body_pivot, Vector3(0.0, 1.23, 0.150), Vector3(0.115, 0.22, 0.036), cream_mat, Vector3(-16.0, 0.0, 180.0))
+		OB.add_prism(body_pivot, Vector3(0.0, 1.17, 0.184), Vector3(0.114, 0.20, 0.036), cream_mat, Vector3(-12.0, 0.0, 180.0))
 		# Clean flush collar lapels framing the V-neck
-		OB.add_box(body_pivot, Vector3(-0.042, 1.23, 0.156), Vector3(0.022, 0.21, 0.030), shirt_mat, Vector3(-16.0, 0.0, -15.0))
-		OB.add_box(body_pivot, Vector3(0.042, 1.23, 0.156), Vector3(0.022, 0.21, 0.030), shirt_mat, Vector3(-16.0, 0.0, 15.0))
-		# Gold chain & medallion
-		OB.add_box(body_pivot, Vector3(-0.028, 1.28, 0.158), Vector3(0.009, 0.085, 0.010), gold_mat, Vector3(-16.0, 0.0, -26.0))
-		OB.add_box(body_pivot, Vector3(0.028, 1.28, 0.158), Vector3(0.009, 0.085, 0.010), gold_mat, Vector3(-16.0, 0.0, 26.0))
-		OB.add_cylinder(body_pivot, Vector3(0.0, 1.24, 0.172), 0.016, 0.016, 0.008, gold_mat, Vector3(74.0, 0.0, 0.0))
-		for by in [1.14, 1.05, 0.96]:
-			OB.add_sphere(body_pivot, Vector3(0.0, by, 0.195), 0.009, gold_mat)
+		OB.add_box(body_pivot, Vector3(-0.044, 1.17, 0.190), Vector3(0.022, 0.19, 0.024), shirt_mat, Vector3(-12.0, 0.0, -15.0))
+		OB.add_box(body_pivot, Vector3(0.044, 1.17, 0.190), Vector3(0.022, 0.19, 0.024), shirt_mat, Vector3(-12.0, 0.0, 15.0))
+		# Gold chain & medallion proud of cream shirt surface
+		OB.add_box(body_pivot, Vector3(-0.026, 1.23, 0.196), Vector3(0.008, 0.078, 0.012), gold_mat, Vector3(-12.0, 0.0, -26.0))
+		OB.add_box(body_pivot, Vector3(0.026, 1.23, 0.196), Vector3(0.008, 0.078, 0.012), gold_mat, Vector3(-12.0, 0.0, 26.0))
+		OB.add_cylinder(body_pivot, Vector3(0.0, 1.19, 0.204), 0.016, 0.016, 0.008, gold_mat, Vector3(78.0, 0.0, 0.0))
+		for by in [1.05, 0.96]:
+			OB.add_sphere(body_pivot, Vector3(0.0, by, 0.198), 0.009, gold_mat)
 		# Pocket glasses clip
-		OB.add_box(body_pivot, Vector3(0.105, 1.08, 0.184), Vector3(0.055, 0.014, 0.010), OB.make_mat(Color(0.16, 0.16, 0.18), 0.3))
+		OB.add_box(body_pivot, Vector3(0.105, 1.08, 0.198), Vector3(0.055, 0.014, 0.010), OB.make_mat(Color(0.16, 0.16, 0.18), 0.3))
 	elif style == "chintu":
 		# Green hoodie collar + white drawstrings
 		var hood_mat := OB.make_mat(Color(0.08, 0.09, 0.12), 0.75)
@@ -310,6 +453,7 @@ static func _build_character(parent: Node3D, spec: Dictionary) -> Dictionary:
 		"vfx": vfx_nodes,
 		"base_pos": spec["pos"],
 		"base_yaw": float(spec["yaw"]),
+		"office_seated": bool(spec.get("office_seated", true)),
 		"meeting_pos": spec.get("meeting_pos", spec["pos"]),
 		"meeting_yaw": float(spec.get("meeting_yaw", spec["yaw"])),
 		"meeting_seated": bool(spec.get("meeting_seated", true)),
@@ -707,10 +851,10 @@ static func _set_pose_targets(
 			head_y = -10.0
 		"typing":
 			var tap := sin(elapsed * 14.0 + phase) * 5.0
-			l_sh = Vector3(-26.0, 0.0, -10.0)
-			r_sh = Vector3(-26.0, 0.0, 10.0)
-			l_el = Vector3(-68.0 + tap, 0.0, 0.0)
-			r_el = Vector3(-68.0 - tap, 0.0, 0.0)
+			l_sh = Vector3(-34.0, 0.0, -10.0)
+			r_sh = Vector3(-34.0, 0.0, 10.0)
+			l_el = Vector3(-60.0 + tap, 0.0, 0.0)
+			r_el = Vector3(-60.0 - tap, 0.0, 0.0)
 			head_x = 8.0
 		"facepalm", "head_shake":
 			r_sh = Vector3(-86.0, -22.0, 16.0)

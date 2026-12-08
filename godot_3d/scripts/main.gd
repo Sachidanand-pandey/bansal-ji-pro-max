@@ -31,6 +31,7 @@ var sfx_player: AudioStreamPlayer
 var bgm_player: AudioStreamPlayer
 var fans: Array[Node3D] = []
 var cast: Dictionary = {}
+var bg_cast: Dictionary = {}
 var office_root: Node3D
 var meeting_root: Node3D
 var meeting_board_lbl: Label3D
@@ -92,6 +93,8 @@ func _ready() -> void:
 
 	var extra_chars := _read_extra_characters("res://assets/episode.json")
 	cast = CharacterBuilder.build_cast(self, ui_font, extra_chars)
+	if office_root:
+		bg_cast = CharacterBuilder.build_background_crew(office_root, extra_chars)
 
 	camera = Camera3D.new()
 	camera.name = "DirectorCamera"
@@ -297,7 +300,7 @@ func _build_shorts_hud() -> void:
 	# Top Shorts Header: Sleek dark indigo brand pill + clean outlined episode title
 	var top_box := VBoxContainer.new()
 	top_box.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top_box.offset_top = 46
+	top_box.offset_top = 26
 	top_box.offset_left = 20
 	top_box.offset_right = -20
 	top_box.add_theme_constant_override("separation", 6)
@@ -372,11 +375,11 @@ func _build_shorts_hud() -> void:
 	time_card_sub_lbl.modulate = Color(0.14, 0.14, 0.20)
 	time_card_sub_panel.add_child(time_card_sub_lbl)
 
-	# Tilted Reaction Stamp Pill (placed cleanly above speaker pill, clear of faces!)
+	# Tilted Reaction Stamp Pill (placed cleanly above speaker pill, clear of faces & badge!)
 	stamp_panel = PanelContainer.new()
 	stamp_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	stamp_panel.offset_top = -315
-	stamp_panel.offset_bottom = -265
+	stamp_panel.offset_top = -345
+	stamp_panel.offset_bottom = -295
 	stamp_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	var st_style := StyleBoxFlat.new()
 	st_style.bg_color = Color(1.0, 0.93, 0.58)
@@ -400,7 +403,7 @@ func _build_shorts_hud() -> void:
 	# Bottom Karaoke Subtitle Area (dead-center inside Shorts/Reels safe zone)
 	var sub_box := VBoxContainer.new()
 	sub_box.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	sub_box.offset_top = -255
+	sub_box.offset_top = -262
 	sub_box.offset_bottom = -132
 	sub_box.offset_left = 24
 	sub_box.offset_right = -24
@@ -528,7 +531,7 @@ func _start_shot(idx: int) -> void:
 		var r: Node3D = c["root"]
 		var target_pos: Vector3 = c["meeting_pos"] if in_meeting else c["base_pos"]
 		var target_yaw: float = float(c["meeting_yaw"]) if in_meeting else float(c["base_yaw"])
-		var seated: bool = in_meeting and bool(c.get("meeting_seated", true))
+		var seated: bool = bool(c.get("meeting_seated", true)) if in_meeting else bool(c.get("office_seated", true))
 
 		if placements.has(cid) and placements[cid] is Dictionary:
 			var pl: Dictionary = placements[cid]
@@ -837,6 +840,30 @@ func _process(delta: float) -> void:
 			walk_spd
 		)
 		phase += 1.4
+
+	if office_root and office_root.visible:
+		var bg_phase := 0.7
+		for bg_id in bg_cast.keys():
+			var bg_c: Dictionary = bg_cast[bg_id]
+			var bg_pose: String = str(bg_c.get("bg_pose", "typing"))
+			CharacterBuilder.animate_character(
+				bg_c,
+				delta,
+				total_time,
+				false,
+				false,
+				"normal",
+				bg_phase,
+				"",
+				true,
+				bg_pose,
+				"",
+				-1.0,
+				0.0,
+				0.0,
+				1.0
+			)
+			bg_phase += 1.9
 
 
 func _update_karaoke_subtitle(full_text: String, progress: float) -> void:

@@ -12,6 +12,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import google_auth_httplib2
+from google.auth.exceptions import RefreshError
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
@@ -86,14 +87,49 @@ def get_youtube_service(
         creds = Credentials.from_authorized_user_file(str(token_path), token_scopes)
 
     if not creds or not creds.valid:
+        refresh_err: Exception | None = None
         if creds and creds.expired and creds.refresh_token:
-            creds.refresh(Request())
-        elif os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS"):
-            raise RuntimeError(
-                "No valid refreshable YouTube credentials found in CI. "
-                "Update the YOUTUBE_TOKEN_JSON GitHub secret from your local token.json."
-            )
-        else:
+            try:
+                creds.refresh(Request())
+            except RefreshError as exc:
+                refresh_err = exc
+                creds = None
+
+        if not creds or not creds.valid:
+            fallback_tok = ROOT / "token_channel.json"
+            if token_path == ROOT / "token.json" and not reauth and fallback_tok.exists():
+                try:
+                    print("  [Auth] token.json unavailable/expired; falling back to token_channel.json.")
+                    return get_youtube_service(
+                        client_secret_path=client_secret_path,
+                        token_path=fallback_tok,
+                        reauth=False,
+                        boost_auth=True,
+                    )
+                except Exception:
+                    pass
+
+            if os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS"):
+                if refresh_err:
+                    raise RuntimeError(
+                        "YouTube OAuth token expired or revoked ('invalid_grant'). "
+                        "Fix: (1) Run `python upload_youtube.py --reauth --boost-auth` locally in Chrome, "
+                        "(2) Update GitHub secret YOUTUBE_TOKEN_JSON from the new token.json, and "
+                        "(3) In Google Cloud Console -> OAuth consent screen, click 'Publish App' "
+                        "so refresh tokens don't expire every 7 days."
+                    ) from refresh_err
+                raise RuntimeError(
+                    "No valid refreshable YouTube credentials found in CI. "
+                    "Update the YOUTUBE_TOKEN_JSON GitHub secret from your local token.json."
+                )
+
+            if refresh_err and not reauth and not (sys.stdin and sys.stdin.isatty()):
+                raise RuntimeError(
+                    "YouTube OAuth token expired/revoked. Run `python upload_youtube.py --reauth --boost-auth` interactively in Chrome."
+                ) from refresh_err
+            if refresh_err:
+                print("  [Auth] Saved token expired/revoked; opening Chrome to re-authorize...")
+
             flow = InstalledAppFlow.from_client_secrets_file(str(client_secret_path), requested_scopes)
             browser_name = _find_chrome_browser()
             creds = flow.run_local_server(

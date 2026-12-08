@@ -614,10 +614,10 @@ static func _build_insert_laptop(parent: Node3D, ui_font: Font) -> Dictionary:
 		"ui_font": ui_font,
 	}
 	update_insert_laptop_chat(refs, "Malik Ji Squad (32)", [
-		{"text": "Client demo in 5 min!", "mine": False},
-		{"text": "Deck abhi blank hai 😭", "mine": True},
-		{"text": "Chacha chai bhejo jaldi", "mine": False},
-		{"text": "Camera on karo sab!", "mine": True},
+		{"text": "Client demo in 5 min!", "mine": false},
+		{"text": "Deck abhi blank hai 😭", "mine": true},
+		{"text": "Chacha chai bhejo jaldi", "mine": false},
+		{"text": "Camera on karo sab!", "mine": true},
 	])
 	return refs
 

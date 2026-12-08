@@ -692,6 +692,9 @@ func _process(delta: float) -> void:
 	for f in fans:
 		f.rotate_y(delta * 4.8)
 
+	if shots.is_empty():
+		return
+
 	if not paused:
 		shot_time += delta
 		if shot_time >= shot_duration:

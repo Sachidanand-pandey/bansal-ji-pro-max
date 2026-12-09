@@ -205,21 +205,44 @@ def _try_sarvam_tts(text: str, speaker_id: str, out_path: Path) -> str | None:
 
 
 def _build_emotion_direction(speaker_id: str, emotion_hint: str = "") -> str:
-    _voice_name, base_style = GEMINI_VOICE_BY_SPEAKER.get(
-        speaker_id.lower(),
-        ("Puck", "Speak like a natural Indian office comedy character talking casually in Hinglish."),
-    )
+    """Concise metadata-only style tag (never placed inside spoken transcript text)."""
+    base_styles = {
+        "narrator": "energetic conversational Indian comedy storyteller",
+        "malik": "dramatic sarcastic Indian office boss",
+        "chintu": "relatable stressed young Indian employee",
+        "tanvi": "witty sarcastic young Indian female colleague",
+        "mona": "lively expressive Indian female office assistant",
+        "chacha": "relaxed humorous senior Indian uncle",
+    }
+    base = base_styles.get(speaker_id.lower(), "conversational Indian comedy")
     hint = (emotion_hint or "").lower()
-    mood_add = ""
     if "angry" in hint or "scold" in hint or "fist" in hint:
-        mood_add = " Sound genuinely annoyed and dramatic."
-    elif "shocked" in hint or "panic" in hint:
-        mood_add = " Sound shocked and panicked."
-    elif "tired" in hint or "plead" in hint or "facepalm" in hint:
-        mood_add = " Sound exhausted, pleading, and helpless."
-    elif "smug" in hint or "hype" in hint or "sigma" in hint:
-        mood_add = " Sound smug, playful, and cheeky."
-    return f"{base_style}{mood_add}"
+        return f"{base}, annoyed and dramatic"
+    if "shocked" in hint or "panic" in hint:
+        return f"{base}, shocked and panicked"
+    if "tired" in hint or "plead" in hint or "facepalm" in hint:
+        return f"{base}, exhausted and pleading"
+    if "smug" in hint or "hype" in hint or "sigma" in hint:
+        return f"{base}, smug and playful"
+    return base
+
+
+def _build_gemini_tts_payload(text: str, voice_name: str, style: str, use_speech_metadata: bool) -> dict:
+    """Put only verbatim spoken dialogue in `text` so Gemini never reads instructions or repeats lines."""
+    part: dict = {"text": text}
+    if use_speech_metadata and style:
+        part["speechMetadata"] = {"style": style}
+    return {
+        "contents": [{"role": "user", "parts": [part]}],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {
+                "voiceConfig": {
+                    "prebuiltVoiceConfig": {"voiceName": voice_name},
+                }
+            },
+        },
+    }
 
 
 _GEMINI_QUOTA_EXHAUSTED = False
@@ -302,7 +325,7 @@ def get_active_voice_provider(provider: str | None = None) -> str:
 
 
 def _try_gemini_tts(text: str, speaker_id: str, out_path: Path, emotion_hint: str = "") -> str | None:
-    """Synthesize expressive human-acting Indian Hinglish speech via Gemini Flash TTS."""
+    """Synthesize expressive Indian Hinglish dialogue via Gemini TTS without speaking prompt text."""
     global _GEMINI_QUOTA_EXHAUSTED
     if _GEMINI_QUOTA_EXHAUSTED:
         return None
@@ -313,24 +336,14 @@ def _try_gemini_tts(text: str, speaker_id: str, out_path: Path, emotion_hint: st
     direction = _build_emotion_direction(speaker_id, emotion_hint)
     explicit_model = os.environ.get("GEMINI_TTS_MODEL", "").strip()
     candidate_models = [explicit_model] if explicit_model else discover_gemini_models(api_key, kind="tts")
-    prompt = f"[Voice Direction: {direction}]\nSay only the exact dialogue naturally in everyday Indian Hinglish:\n{text}"
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "responseModalities": ["AUDIO"],
-            "speechConfig": {
-                "voiceConfig": {
-                    "prebuiltVoiceConfig": {"voiceName": voice_name},
-                }
-            },
-        },
-    }
     raw_pcm = out_path.with_suffix(".pcm")
     retry_waits = (5.0, 12.0, 22.0)
     try:
         for model in candidate_models:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+            use_meta = "3.8" in model.lower()
             for attempt in range(len(retry_waits) + 1):
+                payload = _build_gemini_tts_payload(text, voice_name, direction, use_speech_metadata=use_meta)
                 try:
                     req = urllib.request.Request(
                         url,
@@ -367,6 +380,9 @@ def _try_gemini_tts(text: str, speaker_id: str, out_path: Path, emotion_hint: st
                         err_txt = exc.read().decode("utf-8", errors="replace")[:220]
                     except Exception:
                         pass
+                    if exc.code == 400 and use_meta:
+                        use_meta = False
+                        continue
                     if exc.code == 404:
                         print(f"  [Voice] Model {model} unavailable (404); trying next TTS model...")
                         break

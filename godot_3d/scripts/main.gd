@@ -272,8 +272,8 @@ func _init_episode_shots() -> void:
 			"cam_to": Vector3(2.0, 2.15, 3.5),
 			"look_from": Vector3(-0.5, 1.15, -1.6),
 			"look_to": Vector3(0.4, 1.15, -1.4),
-			"expr": {"tanvi": "tired"},
-			"poses": {"chintu": "typing", "tanvi": "typing"},
+			"expr": {"shruti": "tired"},
+			"poses": {"bunty": "typing", "shruti": "typing"},
 		},
 	]
 

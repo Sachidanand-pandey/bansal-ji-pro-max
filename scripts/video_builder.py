@@ -12,15 +12,19 @@ TOTAL_FRAMES = FPS * SCENE_SECONDS
 
 CHARACTER_FILES = {
     "malik": "malik.png",
-    "chintu": "chintu.png",
-    "tanvi": "tanvi.png",
+    "bunty": "chintu.png",
+    "shruti": "tanvi.png",
+    "kajal": "tanvi.png",
+    "monty": "chintu.png",
     "chacha": "chacha.png",
 }
 
 CHARACTER_NAMES = {
     "malik": "मालिक जी",
-    "chintu": "चिंटू",
-    "tanvi": "तन्वी",
+    "bunty": "बंटी",
+    "shruti": "श्रुति",
+    "kajal": "काजल (PA)",
+    "monty": "मोंटी (HR)",
     "chacha": "चाचा जी",
 }
 
@@ -130,8 +134,8 @@ def make_frame(scene, frame_index, total, out_path, root):
     # Active speaker is slightly larger and moved forward.
     positions = [
         ("malik", 68),
-        ("chintu", 203),
-        ("tanvi", 337),
+        ("bunty", 203),
+        ("shruti", 337),
         ("chacha", 472),
     ]
 

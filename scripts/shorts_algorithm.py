@@ -96,8 +96,11 @@ def build_pinned_comment(episode: dict) -> str:
     if any(str(s.get("location", "")).lower() == "meeting_room" for s in shots):
         location = "meeting_room"
 
+    def _fmt_sp(raw: str) -> str:
+        return str(raw).strip().title().replace("(Hr)", "(HR)").replace("(Pa)", "(PA)")
+
     if len(speakers) >= 2:
-        a, b = speakers[0].title(), speakers[1].title()
+        a, b = _fmt_sp(speakers[0]), _fmt_sp(speakers[1])
         if location == "meeting_room":
             return (
                 f"Meeting Room Poll: Team {a} 🔥 vs Team {b} ❤️ — "
@@ -108,7 +111,7 @@ def build_pinned_comment(episode: dict) -> str:
             "comment mein apna vote likho! Part 2 chahiye toh 'PART 2' likho 👇"
         )
     if len(speakers) == 1:
-        a = speakers[0].title()
+        a = _fmt_sp(speakers[0])
         return f"{a} ne sahi kiya ya galat? 😂 Comment mein 1-10 rate karo! 👇"
     return "Aapke office mein bhi aisa drama hota hai kya? 😂 Apne office bestie ko tag karo! 👇"
 

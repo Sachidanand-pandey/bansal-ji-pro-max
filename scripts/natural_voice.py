@@ -30,9 +30,10 @@ from scripts.shorts_algorithm import _find_ffmpeg_optional
 SARVAM_VOICE_BY_SPEAKER: dict[str, tuple[str, float]] = {
     "narrator": ("aditya", 1.05),
     "malik": ("shubh", 1.02),
-    "chintu": ("rohan", 1.06),
-    "tanvi": ("kavya", 1.04),
-    "mona": ("simran", 1.05),
+    "bunty": ("rohan", 1.06),
+    "shruti": ("kavya", 1.04),
+    "kajal": ("simran", 1.05),
+    "monty": ("aditya", 1.03),
     "chacha": ("rahul", 0.96),
 }
 
@@ -46,17 +47,21 @@ GEMINI_VOICE_BY_SPEAKER: dict[str, tuple[str, str]] = {
         "Orus",
         "Speak like a dramatic, overconfident, kanjoos Indian office boss talking casually in Hinglish. Expressive Indian accent, crisp comic emphasis.",
     ),
-    "chintu": (
+    "bunty": (
         "Puck",
         "Speak like a stressed, relatable 23-year-old Indian guy in Mumbai/Delhi complaining casually to his boss in Hinglish. Super natural conversational flow.",
     ),
-    "tanvi": (
+    "shruti": (
         "Aoede",
         "Speak like a sharp, witty, sarcastic young Indian female colleague talking casually in Hinglish with natural Indian intonation.",
     ),
-    "mona": (
+    "kajal": (
         "Kore",
         "Speak like a lively, gossip-loving young Indian female office PA talking fast and expressively in casual Hinglish.",
+    ),
+    "monty": (
+        "Charon",
+        "Speak like a overly dramatic, buzzword-loving Indian corporate HR manager saying 0% hike and fun-friday policies with fake sweet enthusiasm in Hinglish.",
     ),
     "chacha": (
         "Fenrir",
@@ -68,9 +73,10 @@ GEMINI_VOICE_BY_SPEAKER: dict[str, tuple[str, str]] = {
 OPENAI_VOICE_BY_SPEAKER: dict[str, str] = {
     "narrator": "ash",
     "malik": "onyx",
-    "chintu": "echo",
-    "tanvi": "nova",
-    "mona": "shimmer",
+    "bunty": "echo",
+    "shruti": "nova",
+    "kajal": "shimmer",
+    "monty": "sage",
     "chacha": "fable",
 }
 
@@ -89,8 +95,8 @@ def polish_voice_audio(
         return False
 
     sp = (speaker_id or "").strip().lower()
-    low_warmth_db = 2.6 if sp in ("chacha", "malik") else 1.5
-    presence_db = 1.0 if sp in ("narrator", "tanvi", "mona") else 0.4
+    low_warmth_db = 2.6 if sp in ("chacha", "malik", "monty") else 1.5
+    presence_db = 1.0 if sp in ("narrator", "shruti", "kajal") else 0.4
 
     eq_steps = (
         f"equalizer=f=175:t=q:w=1.2:g={low_warmth_db},"
@@ -209,9 +215,10 @@ def _build_emotion_direction(speaker_id: str, emotion_hint: str = "") -> str:
     base_styles = {
         "narrator": "energetic conversational Indian comedy storyteller",
         "malik": "dramatic sarcastic Indian office boss",
-        "chintu": "relatable stressed young Indian employee",
-        "tanvi": "witty sarcastic young Indian female colleague",
-        "mona": "lively expressive Indian female office assistant",
+        "bunty": "relatable stressed young Indian employee",
+        "shruti": "witty sarcastic young Indian female colleague",
+        "kajal": "lively expressive Indian female office assistant",
+        "monty": "over-dramatic fake-sweet Indian corporate HR manager",
         "chacha": "relaxed humorous senior Indian uncle",
     }
     base = base_styles.get(speaker_id.lower(), "conversational Indian comedy")

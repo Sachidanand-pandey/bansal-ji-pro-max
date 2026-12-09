@@ -64,8 +64,8 @@ static func build_cast(root: Node3D, ui_font: Font, extra_specs: Array = []) -> 
 			"style": "malik",
 		},
 		{
-			"id": "chintu",
-			"label": "CHINTU",
+			"id": "bunty",
+			"label": "BUNTY",
 			"pos": Vector3(-1.90, 0.0, 0.45),
 			"yaw": 35.0,
 			"office_seated": true,
@@ -79,11 +79,11 @@ static func build_cast(root: Node3D, ui_font: Font, extra_specs: Array = []) -> 
 			"pants": Color(0.20, 0.22, 0.28),
 			"shoes": Color(0.10, 0.10, 0.12),
 			"hair": Color(0.09, 0.09, 0.11),
-			"style": "chintu",
+			"style": "bunty",
 		},
 		{
-			"id": "tanvi",
-			"label": "TANVI",
+			"id": "shruti",
+			"label": "SHRUTI",
 			"pos": Vector3(1.90, 0.0, 0.45),
 			"yaw": -35.0,
 			"office_seated": true,
@@ -97,7 +97,7 @@ static func build_cast(root: Node3D, ui_font: Font, extra_specs: Array = []) -> 
 			"pants": Color(0.18, 0.19, 0.23),
 			"shoes": Color(0.12, 0.11, 0.13),
 			"hair": Color(0.09, 0.09, 0.11),
-			"style": "tanvi",
+			"style": "shruti",
 		},
 		{
 			"id": "chacha",
@@ -118,8 +118,8 @@ static func build_cast(root: Node3D, ui_font: Font, extra_specs: Array = []) -> 
 			"style": "chacha",
 		},
 		{
-			"id": "mona",
-			"label": "MONA (PA)",
+			"id": "kajal",
+			"label": "KAJAL (PA)",
 			"pos": Vector3(1.55, 0.0, -3.25),
 			"yaw": -22.0,
 			"office_seated": true,
@@ -133,11 +133,29 @@ static func build_cast(root: Node3D, ui_font: Font, extra_specs: Array = []) -> 
 			"pants": Color(0.15, 0.15, 0.20),
 			"shoes": Color(0.16, 0.10, 0.12),
 			"hair": Color(0.15, 0.09, 0.08),
-			"style": "mona",
+			"style": "kajal",
+		},
+		{
+			"id": "monty",
+			"label": "MONTY (HR)",
+			"pos": Vector3(-1.90, 0.0, -1.55),
+			"yaw": 32.0,
+			"office_seated": true,
+			"meeting_pos": Vector3(1.35, 0.0, -0.35),
+			"meeting_yaw": -70.0,
+			"meeting_seated": true,
+			"height_scale": 1.00,
+			"accent": Color(0.95, 0.66, 0.16),
+			"skin": Color(0.85, 0.65, 0.49),
+			"shirt": Color(0.14, 0.46, 0.56),
+			"pants": Color(0.17, 0.19, 0.24),
+			"shoes": Color(0.12, 0.10, 0.10),
+			"hair": Color(0.10, 0.08, 0.08),
+			"style": "monty",
 		},
 	]
 
-	var core_ids := {"malik": true, "chintu": true, "tanvi": true, "chacha": true, "mona": true}
+	var core_ids := {"malik": true, "bunty": true, "shruti": true, "chacha": true, "kajal": true, "monty": true}
 	for raw_extra in extra_specs:
 		if not (raw_extra is Dictionary):
 			continue
@@ -182,7 +200,14 @@ static func build_background_crew(office_root: Node3D, extra_specs: Array = []) 
 	bg_root.name = "BackgroundSittingCrew"
 	office_root.add_child(bg_root)
 
-	var occupied_xz: Array[Vector2] = []
+	var occupied_xz: Array[Vector2] = [
+		Vector2(-0.35, -4.02),
+		Vector2(-1.90, 0.45),
+		Vector2(1.90, 0.45),
+		Vector2(1.90, -1.55),
+		Vector2(1.55, -3.25),
+		Vector2(-1.90, -1.55),
+	]
 	for raw_extra in extra_specs:
 		if raw_extra is Dictionary:
 			var p := _vec3_from_arr((raw_extra as Dictionary).get("office_pos"), Vector3(99.0, 0.0, 99.0))
@@ -213,8 +238,8 @@ static func build_background_crew(office_root: Node3D, extra_specs: Array = []) 
 		{
 			"id": "bg_emp_2",
 			"label": "ROHAN",
-			"pos": Vector3(-1.90, 0.0, -1.55),
-			"yaw": 32.0,
+			"pos": Vector3(3.85, 0.0, -3.12),
+			"yaw": 180.0,
 			"height_scale": 0.98,
 			"accent": Color(0.24, 0.52, 0.88),
 			"skin": Color(0.82, 0.59, 0.44),
@@ -338,7 +363,7 @@ static func _build_character(parent: Node3D, spec: Dictionary) -> Dictionary:
 	var right_leg := _build_leg(body_pivot, Vector3(0.105, 0.78, 0.0), leg_r, pants_mat, shoe_mat)
 
 	# Smooth Contoured Torso & Wardrobe Details
-	var torso_r := 0.175 if (style == "tanvi" or style == "mona") else 0.195
+	var torso_r := 0.175 if (style == "shruti" or style == "kajal") else 0.195
 	_add_capsule(body_pivot, Vector3(0.0, 1.08, 0.0), torso_r, 0.60, shirt_mat)
 	if style == "malik":
 		# Tailored maroon coat with flush V-neck shirt prism, gold chain & buttons
@@ -356,7 +381,7 @@ static func _build_character(parent: Node3D, spec: Dictionary) -> Dictionary:
 			OB.add_sphere(body_pivot, Vector3(0.0, by, 0.198), 0.009, gold_mat)
 		# Pocket glasses clip
 		OB.add_box(body_pivot, Vector3(0.105, 1.08, 0.198), Vector3(0.055, 0.014, 0.010), OB.make_mat(Color(0.16, 0.16, 0.18), 0.3))
-	elif style == "chintu":
+	elif style == "bunty":
 		# Green hoodie collar + white drawstrings
 		var hood_mat := OB.make_mat(Color(0.08, 0.09, 0.12), 0.75)
 		var cord_mat := OB.make_mat(Color(0.96, 0.96, 0.98), 0.5)
@@ -369,14 +394,23 @@ static func _build_character(parent: Node3D, spec: Dictionary) -> Dictionary:
 		OB.add_cylinder(body_pivot, Vector3(0.0, 0.78, 0.0), 0.195, 0.21, 0.28, shirt_mat)
 		OB.add_box(body_pivot, Vector3(0.0, 1.18, 0.195), Vector3(0.038, 0.18, 0.018), OB.make_mat(Color(0.42, 0.28, 0.18)))
 		OB.add_box(body_pivot, Vector3(0.09, 1.14, 0.185), Vector3(0.075, 0.085, 0.016), OB.make_mat(Color(0.44, 0.30, 0.20)))
-	elif style == "mona":
+	elif style == "kajal":
 		var blouse := OB.make_mat(Color(0.98, 0.96, 0.96), 0.72)
 		OB.add_prism(body_pivot, Vector3(0.0, 1.23, 0.138), Vector3(0.10, 0.20, 0.032), blouse, Vector3(-16.0, 0.0, 180.0))
 		OB.add_box(body_pivot, Vector3(0.0, 1.28, 0.145), Vector3(0.048, 0.08, 0.014), OB.make_mat(Color(0.95, 0.36, 0.58), 0.5), Vector3(-16.0, 0.0, 0.0))
 		OB.add_box(body_pivot, Vector3(0.092, 1.14, 0.170), Vector3(0.054, 0.072, 0.014), OB.make_mat(Color(0.98, 0.98, 0.99), 0.4))
-	elif style == "tanvi":
+	elif style == "shruti":
 		# Clean sweater neckline + white collar peek
 		OB.add_cylinder(body_pivot, Vector3(0.0, 1.32, 0.0), 0.085, 0.098, 0.05, OB.make_mat(Color(0.95, 0.95, 0.97), 0.7))
+	elif style == "monty":
+		# Crisp HR blazer + golden tie + lanyard ID badge
+		var white_shirt := OB.make_mat(Color(0.96, 0.96, 0.98), 0.70)
+		var tie_mat := OB.make_mat(Color(0.95, 0.66, 0.16), 0.45)
+		OB.add_box(body_pivot, Vector3(0.0, 1.15, 0.174), Vector3(0.12, 0.32, 0.038), white_shirt)
+		OB.add_box(body_pivot, Vector3(-0.070, 1.18, 0.186), Vector3(0.050, 0.30, 0.022), shirt_mat, Vector3(0.0, 0.0, -14.0))
+		OB.add_box(body_pivot, Vector3(0.070, 1.18, 0.186), Vector3(0.050, 0.30, 0.022), shirt_mat, Vector3(0.0, 0.0, 14.0))
+		OB.add_box(body_pivot, Vector3(0.0, 1.14, 0.196), Vector3(0.040, 0.24, 0.016), tie_mat)
+		OB.add_box(body_pivot, Vector3(0.105, 1.14, 0.188), Vector3(0.052, 0.072, 0.014), OB.make_mat(Color(0.98, 0.98, 0.99), 0.4))
 	elif style == "dynamic":
 		var outfit: String = str(spec.get("outfit_style", "formal"))
 		var accent_mat := OB.make_mat(spec["accent"], 0.65)
@@ -408,9 +442,9 @@ static func _build_character(parent: Node3D, spec: Dictionary) -> Dictionary:
 		Vector3(-0.225, 1.29, 0.0),
 		sleeve_mat,
 		skin_mat,
-		style == "chintu",
+		style == "bunty",
 		false,
-		style == "mona" or prop_str == "clipboard",
+		style == "kajal" or style == "monty" or prop_str == "clipboard",
 		false
 	)
 	var right_arm := _build_arm(
@@ -421,7 +455,7 @@ static func _build_character(parent: Node3D, spec: Dictionary) -> Dictionary:
 		false,
 		style == "chacha" or prop_str == "register",
 		false,
-		style == "chintu" or prop_str == "phone"
+		style == "bunty" or prop_str == "phone"
 	)
 
 	# Head & Rich Expressive Face
@@ -626,12 +660,12 @@ static func _build_head(
 		# Curved handlebar mustache
 		_add_capsule(head_pivot, Vector3(-0.036, 0.122, 0.172), 0.014, 0.088, hair_mat, Vector3(0.0, 0.0, 76.0))
 		_add_capsule(head_pivot, Vector3(0.036, 0.122, 0.172), 0.014, 0.088, hair_mat, Vector3(0.0, 0.0, -76.0))
-	elif style == "chintu":
+	elif style == "bunty":
 		# Spiky Gen-Z hair tufts
 		OB.add_sphere(head_pivot, Vector3(0.0, 0.300, -0.015), 0.175, hair_mat, Vector3(1.02, 0.64, 1.02))
 		for sx in [-0.075, -0.025, 0.025, 0.075]:
 			_add_capsule(head_pivot, Vector3(sx, 0.385, 0.02), 0.018, 0.085, hair_mat, Vector3(0.0, 0.0, sx * -140.0))
-	elif style == "tanvi":
+	elif style == "shruti":
 		# Sleek parted dark hair tucked smoothly behind ears & back curtain
 		OB.add_sphere(head_pivot, Vector3(0.0, 0.285, -0.025), 0.188, hair_mat, Vector3(1.06, 0.74, 1.06))
 		_add_capsule(head_pivot, Vector3(-0.140, 0.14, -0.065), 0.048, 0.24, hair_mat, Vector3(6.0, 0.0, -8.0))
@@ -645,12 +679,17 @@ static func _build_head(
 		OB.add_sphere(head_pivot, Vector3(0.0, 0.19, -0.128), 0.125, hair_mat, Vector3(1.02, 0.72, 0.55))
 		OB.add_box(head_pivot, Vector3(0.0, 0.126, 0.172), Vector3(0.094, 0.022, 0.022), hair_mat)
 		_add_round_glasses(head_pivot, left_eye_x, right_eye_x, Color(0.28, 0.24, 0.20))
-	elif style == "mona":
+	elif style == "kajal":
 		OB.add_sphere(head_pivot, Vector3(0.0, 0.295, -0.015), 0.184, hair_mat, Vector3(1.06, 0.68, 1.05))
 		OB.add_sphere(head_pivot, Vector3(0.0, 0.355, -0.115), 0.092, hair_mat)
 		OB.add_sphere(head_pivot, Vector3(0.0, 0.16, -0.135), 0.145, hair_mat, Vector3(1.05, 0.95, 0.65))
 		_add_glasses(head_pivot, left_eye_x, right_eye_x, Color(0.22, 0.12, 0.18))
 		OB.add_box(head_pivot, Vector3(0.185, 0.155, 0.035), Vector3(0.022, 0.030, 0.065), OB.make_mat(Color(0.10, 0.10, 0.12), 0.3, 0.6))
+	elif style == "monty":
+		# Slick side-swept HR Manager hair + sharp gold-rimmed glasses
+		OB.add_sphere(head_pivot, Vector3(0.0, 0.298, -0.018), 0.176, hair_mat, Vector3(1.04, 0.62, 1.04))
+		OB.add_box(head_pivot, Vector3(0.055, 0.345, 0.055), Vector3(0.13, 0.040, 0.11), hair_mat, Vector3(-8.0, 0.0, -14.0))
+		_add_glasses(head_pivot, left_eye_x, right_eye_x, Color(0.18, 0.20, 0.26))
 	elif style == "dynamic":
 		var h_style := str(spec.get("hair_style", "short"))
 		if h_style == "spiky":

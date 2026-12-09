@@ -40,7 +40,7 @@ def build_reel_caption(
         "Save & Share karo apne office group mein! 🔥\n\n"
         f"📺 Follow on YouTube for more videos: {YOUTUBE_CHANNEL_URL} (Link in bio 🔗)\n"
         "🏢 Malik Ji Pro Max Pvt. Ltd. — Roz subah 8 baje naya 3D Hindi office drama!\n"
-        "Cast: Malik Ji (Boss) | Mona (PA) | Chintu | Tanvi | Chacha Ji\n\n"
+        "Cast: Malik Ji (Boss) | Kajal (PA) | Monty (HR) | Bunty | Shruti | Chacha Ji\n\n"
         "#MalikJiProMax #HindiReels #OfficeComedy #CorporateMemes #DesiComedy #ReelsIndia"
     )
     return caption[:2200]

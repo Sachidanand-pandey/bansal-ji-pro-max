@@ -446,14 +446,14 @@ static func _build_cubicle_cluster(parent: Node3D, ui_font: Font) -> void:
 		# Left Sitting Area Bay (2 rows x 2 columns)
 		{"seat": Vector3(-1.90, 0.0, 0.45), "yaw": 35.0, "label": "Q4 SHEET\n₹500 | 0%", "outer_side": -1.0, "is_chacha": false},
 		{"seat": Vector3(-3.75, 0.0, 0.55), "yaw": 22.0, "label": "SALES\nTARGET 10X", "outer_side": -1.0, "is_chacha": false},
-		{"seat": Vector3(-1.90, 0.0, -1.55), "yaw": 32.0, "label": "PENDING\nTASKS: 99", "outer_side": -1.0, "is_chacha": false},
+		{"seat": Vector3(-1.90, 0.0, -1.55), "yaw": 32.0, "label": "HR DESK\n0% HIKE ZONE", "outer_side": -1.0, "is_chacha": false},
 		{"seat": Vector3(-3.75, 0.0, -1.45), "yaw": 22.0, "label": "REVENUE\n404 ERROR", "outer_side": -1.0, "is_chacha": false},
 		# Right Sitting Area Bay (2 rows x 2 columns)
 		{"seat": Vector3(1.90, 0.0, 0.45), "yaw": -35.0, "label": "HUSTLE\nSHEET 24x7", "outer_side": 1.0, "is_chacha": false},
 		{"seat": Vector3(3.75, 0.0, 0.55), "yaw": -22.0, "label": "LUNCH\nCANCELLED", "outer_side": 1.0, "is_chacha": false},
 		{"seat": Vector3(1.90, 0.0, -1.55), "yaw": -32.0, "label": "CHAI LEDGER\n₹1500 DUE", "outer_side": 1.0, "is_chacha": true},
 		{"seat": Vector3(3.75, 0.0, -1.45), "yaw": -22.0, "label": "APPRAISAL\n0% HIKE", "outer_side": 1.0, "is_chacha": false},
-		# Mona's PA Workstation right beside Boss Cabin
+		# Kajal's PA Workstation right beside Boss Cabin
 		{"seat": Vector3(1.55, 0.0, -3.25), "yaw": -22.0, "label": "BOSS\nCALENDAR", "outer_side": 1.0, "is_chacha": false},
 	]
 	for st in stations:

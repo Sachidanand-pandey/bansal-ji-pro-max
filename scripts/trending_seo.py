@@ -327,8 +327,8 @@ _SEO_TOPIC_RULES: list[dict] = [
     },
     {
         "id": "hiring_hr_interview",
-        "title_keywords": ("kundali", "hiring", "resume", "interview", "intern", "hr", "tommy", "manager"),
-        "body_keywords": ("kundali", "hiring", "resume", "interview", "hr ", "intern"),
+        "title_keywords": ("kundali", "hiring", "resume", "interview", "intern", "hr", "monty", "rangoli", "manager"),
+        "body_keywords": ("kundali", "hiring", "resume", "interview", "hr ", "monty", "intern", "rangoli"),
         "tags": [
             "HR Interview Comedy",
             "Hiring Memes India",
@@ -389,9 +389,10 @@ _SEO_TOPIC_RULES: list[dict] = [
 
 _CAST_MAP = {
     "malik": "Malik Ji (Boss)",
-    "mona": "Mona (PA)",
-    "chintu": "Chintu",
-    "tanvi": "Tanvi",
+    "kajal": "Kajal (PA)",
+    "monty": "Monty (HR)",
+    "bunty": "Bunty",
+    "shruti": "Shruti",
     "chacha": "Chacha Ji",
 }
 
@@ -823,8 +824,9 @@ def find_matching_episode_for_title(video_title: str) -> dict | None:
             for key, sp in (
                 ("hook", "narrator"),
                 ("malik_rule", "malik"),
-                ("chintu_reply", "chintu"),
-                ("tanvi_burn", "tanvi"),
+                ("bunty_reply", "bunty"),
+                ("shruti_burn", "shruti"),
+                ("monty_line", "monty"),
                 ("malik_double", "malik"),
                 ("chacha_twist", "chacha"),
             ):
@@ -881,7 +883,7 @@ def _summarize_episode_story(
         cast_names.append(label)
 
     if not cast_names:
-        cast_names = ["Malik Ji (Boss)", "Chintu", "Tanvi", "Mona (PA)", "Chacha Ji"]
+        cast_names = ["Malik Ji (Boss)", "Bunty", "Shruti", "Kajal (PA)", "Monty (HR)", "Chacha Ji"]
 
     lines: list[str] = []
     for s in shots:
@@ -899,7 +901,7 @@ def _summarize_episode_story(
                 continue
             sp = str(s.get("speaker", "")).lower()
             sp_label = _CAST_MAP.get(sp, sp.title()) if sp != "narrator" else ""
-            if s.get("stamp") or s.get("black_card") or sp in ("malik", "chintu", "tanvi", "chacha", "mona"):
+            if s.get("stamp") or s.get("black_card") or sp in ("malik", "bunty", "shruti", "monty", "chacha", "kajal"):
                 prefix = f"{sp_label}: " if sp_label and sp_label.lower() not in txt.lower() else ""
                 mid_beats.append((sp, f"{prefix}{txt}"))
         if not mid_beats and len(lines) >= 3:
@@ -1115,7 +1117,7 @@ def _build_ranked_youtube_tags(
         *autocomplete[:5],
         *live_5h_words[:5],
         "Malik Ji Pro Max",
-        *[c.split(" (")[0] for c in cast_names[:5]],
+        *[c.split(" (")[0] for c in cast_names[:6]],
         "Shorts",
     ]
 
@@ -1209,7 +1211,7 @@ def build_video_seo_package(
     search_line = ", ".join(
         dict.fromkeys([*(primary.get("search_phrases") or []), *(primary.get("tags") or [])[:3]])
     )
-    cast_line = " | ".join(cast_names[:5])
+    cast_line = " | ".join(cast_names[:6])
     cta_line = primary.get("cta") or "Aapke office mein bhi aisa hota hai kya? Comment mein batao! 😂👇"
     has_trailing_emoji = any(ord(ch) > 0x2600 for ch in clean_title[-3:])
     heading_title = clean_title if has_trailing_emoji else f"{clean_title} 😂"

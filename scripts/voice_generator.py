@@ -5,8 +5,10 @@ from scripts.natural_voice import synthesize_natural_voice
 
 VOICE_BY_SPEAKER = {
     "malik": ("hi-IN-MadhurNeural", "+3%", "-2Hz"),
-    "chintu": ("hi-IN-MadhurNeural", "+6%", "+3Hz"),
-    "tanvi": ("hi-IN-SwaraNeural", "+4%", "+0Hz"),
+    "bunty": ("hi-IN-MadhurNeural", "+6%", "+3Hz"),
+    "shruti": ("hi-IN-SwaraNeural", "+4%", "+0Hz"),
+    "kajal": ("hi-IN-SwaraNeural", "+5%", "+2Hz"),
+    "monty": ("hi-IN-MadhurNeural", "+2%", "-1Hz"),
     "chacha": ("hi-IN-MadhurNeural", "+1%", "-3Hz"),
 }
 

@@ -73,46 +73,11 @@ def _find_ffmpeg_optional() -> str | None:
     return None
 
 
-def trim_audio_dead_air(mp3_path: Path, ffmpeg_exe: str | None = None) -> bool:
-    """Strip leading/trailing TTS silence so Shorts cuts stay snappy with zero dead air."""
-    if not mp3_path.exists() or mp3_path.stat().st_size == 0:
-        return False
-    ffmpeg = ffmpeg_exe or _find_ffmpeg_optional()
-    if not ffmpeg:
-        return False
+def trim_audio_dead_air(mp3_path: Path, ffmpeg_exe: str | None = None, speaker_id: str = "") -> bool:
+    """Apply studio vocal warmth and gently trim leading/trailing dead air without robotic clipping."""
+    from scripts.natural_voice import polish_voice_audio
 
-    tmp_path = mp3_path.with_name(f"{mp3_path.stem}_trimmed.mp3")
-    cmd = [
-        ffmpeg,
-        "-y",
-        "-loglevel",
-        "error",
-        "-i",
-        str(mp3_path),
-        "-af",
-        (
-            "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-42dB,"
-            "areverse,"
-            "silenceremove=start_periods=1:start_duration=0.03:start_threshold=-42dB,"
-            "areverse"
-        ),
-        "-c:a",
-        "libmp3lame",
-        "-b:a",
-        "128k",
-        str(tmp_path),
-    ]
-    try:
-        subprocess.run(cmd, check=True, timeout=20)
-        if tmp_path.exists() and tmp_path.stat().st_size > 800:
-            tmp_path.replace(mp3_path)
-            return True
-    except Exception:
-        pass
-    finally:
-        if tmp_path.exists():
-            tmp_path.unlink(missing_ok=True)
-    return False
+    return polish_voice_audio(mp3_path, speaker_id=speaker_id, ffmpeg_exe=ffmpeg_exe)
 
 
 def build_pinned_comment(episode: dict) -> str:
@@ -148,67 +113,33 @@ def build_pinned_comment(episode: dict) -> str:
     return "Aapke office mein bhi aisa drama hota hai kya? 😂 Apne office bestie ko tag karo! 👇"
 
 
-def build_boost_metadata_for_title(title: str, duration_sec: float = 45.0) -> dict:
-    """Build algorithm-optimized title, description, tags, and comment poll for any uploaded Short."""
-    opt_title = optimize_youtube_title(title, title, total_duration_sec=duration_sec)
-    low = title.lower()
-    extra_tags: list[str] = []
-    extra_tags_base = [
-        "Malik Ji Pro Max",
-        "Office Struggles India",
-        "Desi Corporate Memes",
-        "Boss vs Employee",
-        "Hindi Office Comedy",
-        "Indian Corporate Memes",
-        "Hindi 3D Animation",
-        "Malik Ji Office Comedy",
-        "Desi Office Jokes",
-        "Hindi Comedy Shorts",
-        "Funny Hindi Shorts",
-        "Shorts",
-    ]
-    poll = "Aapke office mein bhi aisa boss hai kya? 😂 Comment mein batao aur office bestie ko tag karo! 👇"
-    if any(w in low for w in ("salary", "appraisal", "hike", "bonus", "tareekh")):
-        extra_tags = ["Salary Memes", "Appraisal Comedy", "Indian Boss Memes", "Office Salary Joke"]
-        poll = "Malik Ji ka naya plan dekh ke aapko apna appraisal yaad aaya kya? 😂 YES ya NO likho! 👇"
-    elif any(w in low for w in ("chhutti", "leave", "half day", "naukri", "9:01", "late")):
-        extra_tags = ["Office Leave Memes", "Half Day Jokes", "Corporate Life India", "Toxic Boss Comedy"]
-        poll = "Aapne kabhi aisa bahana maara hai kya? 😂 YES ya NO comment mein batao! 👇"
-    elif any(w in low for w in ("chai", "samosa", "cake", "birthday", "tiffin")):
-        extra_tags = ["Office Chai Memes", "Chai Samosa Comedy", "Indian Office Break", "Desi Foodie Memes"]
-        poll = "Chai-samosa break pe sabse pehle kaun bhaagta hai? Use comment mein tag karo! ☕👇"
-    elif any(w in low for w in ("ac", "wifi", "wi-fi", "ai", "client", "meeting")):
-        extra_tags = ["Office Rules Comedy", "Tech Memes India", "Work Humor Hindi", "Office Drama"]
-        poll = "Aapke office mein isse zyada ajeeb rule kaunsa hai? Comment mein likho! 👇🔥"
+def build_boost_metadata_for_title(
+    title: str,
+    duration_sec: float = 45.0,
+    youtube=None,
+    live_trends: dict | None = None,
+    preserve_title: bool = True,
+) -> dict:
+    """Build video-specific SEO title, description, tags, and comment poll for any uploaded Short."""
+    from scripts.trending_seo import build_video_seo_package, find_matching_episode_for_title
 
-    tags = []
-    seen = set()
-    total_chars = 0
-    for t in [*extra_tags, *extra_tags_base]:
-        k = t.lower()
-        if k in seen:
-            continue
-        added = len(t) + (1 if tags else 0)
-        if total_chars + added > 460:
-            break
-        seen.add(k)
-        tags.append(t)
-        total_chars += added
-
-    description = (
-        f"{opt_title}\n\n"
-        f"{poll}\n"
-        "🏢 Malik Ji Pro Max Pvt. Ltd. — Har roz naya 3D Hindi office comedy Short!\n"
-        "Cast: Malik Ji (Boss) | Mona (PA) | Chintu | Tanvi | Chacha Ji\n"
-        "👉 Roz naye relatable office episodes ke liye Subscribe aur Like zaroor karein!\n\n"
-        f"Keywords: {', '.join(tags[:8])}\n"
-        "#Shorts #MalikJiProMax #OfficeComedy #HindiShorts #CorporateMemes"
+    pkg = build_video_seo_package(
+        title=title,
+        duration_sec=duration_sec,
+        youtube=youtube,
+        live_trends=live_trends,
+        preserve_title=preserve_title,
     )
+    matched_ep = find_matching_episode_for_title(title)
+    pinned = build_pinned_comment(matched_ep) if matched_ep and matched_ep.get("shots") else pkg["cta_comment"]
     return {
-        "title": opt_title,
-        "description": description,
-        "tags": tags,
-        "pinned_comment": poll,
+        "title": pkg["youtube_title"],
+        "description": pkg["youtube_description"],
+        "tags": pkg["youtube_tags"],
+        "hashtags": pkg["youtube_hashtags"],
+        "pinned_comment": pinned,
+        "topic_id": pkg["topic_id"],
+        "trending_5h_tags": pkg["trending_5h_tags"],
     }
 
 
@@ -229,14 +160,14 @@ def optimize_youtube_title(
         if len(core) <= 44:
             core = f"{core} (Meeting Room)"
 
-    # Mobile Shorts player truncates long titles around ~58-65 chars; drop trailing series suffix before truncating.
-    if len(core) > 78:
-        without_suffix = re.sub(r"\s*\|\s*Malik Ji Pro Max\s*$", "", core, flags=re.IGNORECASE).strip()
+    # Mobile Shorts player truncates long titles around ~55-65 chars; drop trailing brand suffix if core hook is long.
+    if len(core) > 48:
+        without_suffix = re.sub(r"\s*\|\s*Malik Ji Pro(?:\s*Max)?\s*$", "", core, flags=re.IGNORECASE).strip()
         if without_suffix:
             core = without_suffix
-    if len(core) > 78:
-        trimmed = core[:76].rsplit(" ", 1)[0].rstrip(" ,;:-|")
-        core = (trimmed or core[:75].rstrip(" ,;:-|")) + "..."
+    if len(core) > 74:
+        trimmed = core[:72].rsplit(" ", 1)[0].rstrip(" ,;:-|")
+        core = (trimmed or core[:71].rstrip(" ,;:-|")) + "..."
 
     if is_short:
         return f"{core} #Shorts"[:100].strip()
@@ -322,11 +253,13 @@ def score_episode_for_algorithm(episode: dict) -> dict:
     seo_score = 4
     if "#shorts" in yt_title.lower() and len(yt_title) <= 85:
         seo_score += 4
-    if 5 <= len(tags) <= 18:
+    if 5 <= len(tags) <= 25:
         seo_score += 4
     hashtag_count = len(re.findall(r"#\w+", desc))
-    if 3 <= hashtag_count <= 6:
+    if 3 <= hashtag_count <= 14 and len(desc) >= 200:
         seo_score += 3
+    elif 3 <= hashtag_count <= 14:
+        seo_score += 2
     seo_score = min(15, seo_score)
 
     total = hook_score + pacing_score + loop_score + eng_score + seo_score

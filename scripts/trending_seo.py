@@ -1,0 +1,1241 @@
+"""YouTube SEO Specialist & Rank Builder with live 5-hour India trending hashtag discovery.
+
+Fetches real-time trending hashtags and search completions from:
+1. YouTube Data API v3 `search.list` (last 5 hours, India Hindi comedy/office/cartoon Shorts)
+2. YouTube Data API v3 `videos.list(chart='mostPopular', regionCode='IN', videoCategoryId='23')`
+3. Google Trends India RSS (`https://trends.google.com/trending/rss?geo=IN`)
+4. YouTube Search Autocomplete (`suggestqueries.google.com`, `gl=IN`)
+
+Builds unique, plot-grounded, high-retention SEO descriptions, titles, tags, and hashtags
+for each individual episode/video without cross-topic keyword leakage.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+IST = timezone(timedelta(hours=5, minutes=30))
+DEFAULT_CACHE_PATH = ROOT / ".cache" / "trending_seo_in.json"
+CACHE_TTL_SECONDS = 30 * 60  # Refresh live 5-hour trends every 30 minutes
+
+# Proven high-volume evergreen discovery hashtags for Indian Hindi 3D/Office Comedy Shorts
+EVERGREEN_SHORTS_HASHTAGS: list[str] = [
+    "#Shorts",
+    "#YouTubeShorts",
+    "#HindiComedy",
+    "#OfficeComedy",
+    "#ViralShorts",
+    "#TrendingShorts",
+    "#ComedyShorts",
+    "#FunnyShorts",
+    "#DesiComedy",
+    "#CorporateMemes",
+    "#3DAnimation",
+    "#CartoonComedy",
+    "#Relatable",
+    "#YTShorts",
+]
+
+# Filter out competitor vanity handles, spam tags, and unrelated viral niches
+_BLOCKED_HASHTAG_TOKENS: tuple[str, ...] = (
+    "nehacomedy",
+    "clipversehub",
+    "montymamashow",
+    "sumanxai",
+    "asksingh",
+    "saggistudios",
+    "lakkhashowbest",
+    "khushalkimasti",
+    "jahircomedy",
+    "crazyplop",
+    "crazymonkey",
+    "funnymastiaj",
+    "comedyclinics",
+    "snakofy",
+    "greensapua",
+    "sapwa",
+    "trandingsapwa",
+    "olidavines",
+    "keshavshashi",
+    "neetubisht",
+    "lakhneet",
+    "naagnagin",
+    "snake",
+    "biryani",
+    "roblox",
+    "minecraft",
+    "saasbahu",
+    "nanadbhabhi",
+    "husbandwife",
+    "husbandandwife",
+    "nonfollowers",
+    "viralreel",
+    "trendingreels",
+    "pappucomedy",
+    "asmriya",
+    "policecomedy",
+    "funnyhelmet",
+    "padosi",
+    "villagecomedy",
+    "bhojpuri",
+    "khesari",
+    "melenchon",
+    "macron",
+    "anime",
+    "jjk",
+    "opm",
+    "gta",
+    "gaming",
+    "bhajan",
+    "kavisammelan",
+    "mother",
+    "daughter",
+    "shadi",
+    "shaadi",
+    "marriage",
+    "couple",
+    "bassboosted",
+    "chihuahua",
+    "dogfunny",
+    "tranding",
+    "lala",
+    "lalaji",
+    "lalacompany",
+)
+
+# Whitelisted discovery tokens allowed from single-channel 5h trending videos
+_ALLOWED_DISCOVERY_TOKENS: tuple[str, ...] = (
+    "short",
+    "yt",
+    "viral",
+    "trend",
+    "comedy",
+    "funny",
+    "humor",
+    "humour",
+    "joke",
+    "meme",
+    "office",
+    "boss",
+    "manager",
+    "employee",
+    "corporate",
+    "work",
+    "job",
+    "salary",
+    "appraisal",
+    "wfh",
+    "meeting",
+    "leave",
+    "overtime",
+    "hindi",
+    "hinglish",
+    "desi",
+    "india",
+    "3d",
+    "cartoon",
+    "anim",
+    "ai",
+    "relatable",
+    "drama",
+    "scam",
+    "hustle",
+    "linkedin",
+    "feed",
+    "reel",
+    "explore",
+    "laugh",
+    "masti",
+)
+
+# Fine-grained 14-topic taxonomy so one casual word (e.g. "chai") never hijacks unrelated videos
+_SEO_TOPIC_RULES: list[dict] = [
+    {
+        "id": "linkedin_hustle",
+        "title_keywords": ("linkedin", "viral post", "trophy", "best ceo", "founder", "hustle", "selfie"),
+        "body_keywords": ("linkedin", "viral post", "best boss", "sleep is for weak", "trophy", "founder"),
+        "tags": [
+            "LinkedIn Memes India",
+            "Fake Hustle Culture",
+            "Indian Startup Comedy",
+            "Toxic Boss LinkedIn",
+            "Corporate Hustle Memes",
+        ],
+        "hashtags": ["#LinkedInMemes", "#CorporateCulture", "#BossVsEmployee"],
+        "cta": "LinkedIn pe aise fake hustle posts dekh ke aapko bhi hasi aati hai kya? Comment mein batao! 😂👇",
+        "search_phrases": ["linkedin memes india", "fake startup hustle comedy", "boss vs employee hindi comedy"],
+    },
+    {
+        "id": "wfh_zoom_mic",
+        "title_keywords": ("wfh", "work from home", "zoom", "mic", "unmute", "ludo", "screen share", "goa"),
+        "body_keywords": ("unmute", "mute", "zoom", "investor call", "screen share", "ludo", "work from home", "wfh"),
+        "tags": [
+            "WFH Comedy Hindi",
+            "Zoom Call Funny Moments",
+            "Mic Unmuted Comedy",
+            "Work From Home Memes",
+            "Client Call Comedy",
+        ],
+        "hashtags": ["#WFHComedy", "#WorkFromHome", "#ZoomFail"],
+        "cta": "Kya aapka bhi kabhi meeting call pe mic ya screen galti se unmute hua hai? Apna kissa likho! 🎙️👇",
+        "search_phrases": ["work from home comedy shorts", "zoom meeting funny hindi", "wfh office memes"],
+    },
+    {
+        "id": "leaving_6pm_overtime",
+        "title_keywords": ("6 baje", "6 pm", "5:55", "5:58", "5:59", "bag pack", "overtime", "monday", "9:01", "late"),
+        "body_keywords": ("bag pack", "6 baj", "overtime", "half day", "ghar ja", "9:01", "biometric", "time loop"),
+        "tags": [
+            "6 PM Office Comedy",
+            "Corporate Overtime Memes",
+            "9 to 5 Life India",
+            "Monday Blues Hindi",
+            "Indian Boss Reactions",
+        ],
+        "hashtags": ["#CorporateLife", "#WorkLife", "#BossVsEmployee"],
+        "cta": "Shaam 6 baje bag pack karte hi aapke boss ka kaunsa dialogue fixed hota hai? Comment mein likho! 🕕👇",
+        "search_phrases": ["6 pm leaving office comedy", "corporate 9 to 5 memes india", "monday office comedy hindi"],
+    },
+    {
+        "id": "wifi_it_printer",
+        "title_keywords": ("wi-fi", "wifi", "password", "auction", "neelami", "printer", "keyboard", "typing", "light jaane", "charging", "powerbank"),
+        "body_keywords": ("wi-fi", "wifi", "password", "hotspot", "router", "printer", "keyboard", "socket", "bijli"),
+        "tags": [
+            "Office WiFi Comedy",
+            "IT Support Memes India",
+            "Funny Office Rules",
+            "Indian Office Struggles",
+            "Keyboard Typing Comedy",
+        ],
+        "hashtags": ["#OfficeStruggles", "#WorkHumor", "#FunnyRules"],
+        "cta": "Aapke office mein Wi-Fi, light ya rules ko lekar sabse ajeeb drama kaunsa hua hai? Batao! 📶👇",
+        "search_phrases": ["office wifi funny video", "indian office struggles comedy", "it office comedy hindi"],
+    },
+    {
+        "id": "appraisal_salary",
+        "title_keywords": ("appraisal", "hike", "salary", "bonus", "soan papdi", "aura points", "samosa coin", "crypto", "red flags"),
+        "body_keywords": ("appraisal", "hike", "salary", "bonus", "soan papdi", "0%", "exposure", "ctc"),
+        "tags": [
+            "Appraisal Comedy Hindi",
+            "Salary Hike Memes",
+            "Indian Corporate Appraisal",
+            "Zero Hike Comedy",
+            "Office Salary Jokes",
+        ],
+        "hashtags": ["#AppraisalSeason", "#SalaryMemes", "#CorporateIndia"],
+        "cta": "Is saal appraisal mein kitna % hike mila ya sirf 'learning & exposure' mila? Comment mein likho! 💸👇",
+        "search_phrases": ["appraisal comedy hindi shorts", "salary hike memes india", "boss appraisal funny video"],
+    },
+    {
+        "id": "office_emails_meetings",
+        "title_keywords": ("email", "emails", "mail", "sync", "gentle reminder", "eod", "meeting room", "dubai", "client"),
+        "body_keywords": ("email", "gentle reminder", "quick 2-minute", "we are like family", "noted with thanks", "eod"),
+        "tags": [
+            "Corporate Email Memes",
+            "Office Meeting Comedy",
+            "Boss Email Meaning",
+            "Indian Corporate Humor",
+            "Office Jargon Decoded",
+        ],
+        "hashtags": ["#OfficeHumor", "#CorporateMemes", "#BossVsEmployee"],
+        "cta": "Inmein se kaunsa corporate email ya meeting dialogue aapko aaj hi aaya? Number comment karo! 📧👇",
+        "search_phrases": ["office email comedy hindi", "corporate jargon funny shorts", "indian meeting comedy"],
+    },
+    {
+        "id": "ai_boss",
+        "title_keywords": ("ai ", "chatgpt", "clone", "robot", "sasta ai"),
+        "body_keywords": ("ai boss", "chatgpt", "ai ne", "ai clone", "prompt", "robot"),
+        "tags": [
+            "AI Office Comedy",
+            "ChatGPT Funny Shorts",
+            "Tech Memes India",
+            "AI Boss Comedy Hindi",
+            "IT Corporate Memes",
+        ],
+        "hashtags": ["#AIComedy", "#TechMemes", "#CorporateLife"],
+        "cta": "Kya AI sach mein boss ko replace kar sakta hai ya boss AI ko bhi fire kar dega? YES ya NO likho! 🤖👇",
+        "search_phrases": ["ai boss comedy hindi", "chatgpt office memes india", "ai funny shorts hindi"],
+    },
+    {
+        "id": "developer_tech_work",
+        "title_keywords": ("metaverse", "developer", "developers", "blinkit", "coding", "server"),
+        "body_keywords": ("metaverse", "vs code", "coding", "developer", "bug", "deploy", "10 minute", "server"),
+        "tags": [
+            "Developer Comedy Hindi",
+            "Software Engineer Memes",
+            "Tech Memes India",
+            "IT Corporate Comedy",
+            "Startup Deadline Memes",
+        ],
+        "hashtags": ["#TechMemes", "#DeveloperLife", "#CorporateLife"],
+        "cta": "Aapke office mein bhi boss ya client aise hi ajeeb tech ideas aur impossible deadlines laate hain kya? Comment mein batao! 💻👇",
+        "search_phrases": ["software developer comedy hindi", "it corporate memes india", "tech startup funny shorts"],
+    },
+    {
+        "id": "birthday_party_scam",
+        "title_keywords": ("birthday", "cake", "marie", "biscuit", "5-star", "outing", "resort", "terrace"),
+        "body_keywords": ("birthday", "cake", "marie", "mombatti", "contribution", "party fund", "5-star", "terrace"),
+        "tags": [
+            "Office Birthday Memes",
+            "Corporate Party Comedy",
+            "Office Cake Scam",
+            "Kanjoos Boss Comedy",
+            "Indian Office Party",
+        ],
+        "hashtags": ["#KanjoosBoss", "#OfficeDrama", "#CorporateLife"],
+        "cta": "Aapke office mein bhi ₹500 collect karke ₹10 ka biscuit ya samosa milta hai kya? Tag karo HR ko! 🎂👇",
+        "search_phrases": ["office birthday cake comedy", "kanjoos boss funny shorts", "indian office party memes"],
+    },
+    {
+        "id": "office_rules_fines",
+        "title_keywords": ("chappal", "dress code", "fine", "smile", "attendance", "pankha", "fan", "ac", "remote", "tiffin", "cctv", "bigg boss"),
+        "body_keywords": ("fine", "chappal", "dress code", "regulator", "ac remote", "tiffin", "cctv", "fake smile"),
+        "tags": [
+            "Weird Office Rules Comedy",
+            "Kanjoos Boss Memes",
+            "Indian Office Drama",
+            "Toxic Boss Comedy",
+            "Desi Office Jokes",
+        ],
+        "hashtags": ["#OfficeRules", "#KanjoosBoss", "#CorporateComedy"],
+        "cta": "Aapke office ka sabse ajeeb ya kanjoos rule kaunsa hai? Comment mein batao! 😂👇",
+        "search_phrases": ["weird office rules comedy", "kanjoos boss hindi cartoon", "indian corporate comedy"],
+    },
+    {
+        "id": "leave_excuses",
+        "title_keywords": ("chhutti", "leave", "bahane", "bahana", "resign", "notice", "naukri", "sick"),
+        "body_keywords": ("chhutti", "sick leave", "bahane", "resign", "notice period", "shaadi"),
+        "tags": [
+            "Leave Excuse Comedy",
+            "Chhutti Ke Bahane",
+            "Notice Period Memes",
+            "Resignation Comedy Hindi",
+            "Employee vs Boss",
+        ],
+        "hashtags": ["#LeaveExcuses", "#OfficeComedy", "#CorporateLife"],
+        "cta": "Aapne chhutti maangne ke liye ab tak ka sabse khatarnak bahana kaunsa maara hai? Comment karo! 🤒👇",
+        "search_phrases": ["chhutti ke bahane comedy", "office leave funny shorts", "notice period comedy hindi"],
+    },
+    {
+        "id": "hiring_hr_interview",
+        "title_keywords": ("kundali", "hiring", "resume", "interview", "intern", "hr", "tommy", "manager"),
+        "body_keywords": ("kundali", "hiring", "resume", "interview", "hr ", "intern"),
+        "tags": [
+            "HR Interview Comedy",
+            "Hiring Memes India",
+            "Job Interview Funny Hindi",
+            "Intern vs Boss Comedy",
+            "Corporate HR Jokes",
+        ],
+        "hashtags": ["#HRMemes", "#JobInterview", "#OfficeComedy"],
+        "cta": "Interview ya HR ke saath aapka sabse funny moment kaunsa tha? Comment mein share karo! 📋👇",
+        "search_phrases": ["hr interview comedy hindi", "job hiring memes india", "funny interview shorts"],
+    },
+    {
+        "id": "colleagues_types",
+        "title_keywords": ("namoone", "colleagues", "types", "stages", "roop", "5 "),
+        "body_keywords": ("type one", "type two", "stage one", "stage two", "red flag one", "colleagues"),
+        "tags": [
+            "Types of Colleagues Hindi",
+            "Office People Comedy",
+            "Relatable Office Shorts",
+            "Corporate Characters India",
+            "5 Types Office Comedy",
+        ],
+        "hashtags": ["#OfficeTypes", "#RelatableComedy", "#CorporateLife"],
+        "cta": "In 5 mein se aapke desk ke paas kaunsa type baithta hai? Apne office bestie ko tag karo! 😂👇",
+        "search_phrases": ["types of people in office hindi", "relatable office comedy shorts", "indian colleagues funny"],
+    },
+    {
+        "id": "startup_pitch",
+        "title_keywords": ("shark tank", "500 rupaye", "investor", "budget", "company khareed"),
+        "body_keywords": ("shark tank", "pitch", "₹500", "500 rupaye", "unicorn", "valuation"),
+        "tags": [
+            "Indian Startup Comedy",
+            "Shark Tank Parody Hindi",
+            "Cheapskate Boss Memes",
+            "Startup Founder Comedy",
+            "Desi Business Humor",
+        ],
+        "hashtags": ["#StartupComedy", "#CorporateMemes", "#BossVsEmployee"],
+        "cta": "₹500 ke budget mein Malik Ji ka startup unicorn banega ya band hoga? Comment mein rate karo! 🦈👇",
+        "search_phrases": ["indian startup comedy hindi", "shark tank parody shorts", "cheapskate boss comedy"],
+    },
+    {
+        "id": "chai_samosa_canteen",
+        "title_keywords": ("chai", "samosa", "canteen", "coffee", "sharbat", "pantry"),
+        "body_keywords": ("chai break", "chai subscription", "free chai", "canteen", "pantry", "samosa coin"),
+        "tags": [
+            "Office Chai Memes",
+            "Chai Samosa Comedy",
+            "Indian Office Break",
+            "Desi Foodie Comedy",
+            "Corporate Chai Humor",
+        ],
+        "hashtags": ["#ChaiComedy", "#OfficeBreak", "#DesiMemes"],
+        "cta": "Office mein chai-samosa break pe sabse pehle kaun bhaagta hai? Use comment mein tag karo! ☕👇",
+        "search_phrases": ["office chai samosa comedy", "indian office break funny", "chai lover comedy shorts"],
+    },
+]
+
+_CAST_MAP = {
+    "malik": "Malik Ji (Boss)",
+    "mona": "Mona (PA)",
+    "chintu": "Chintu",
+    "tanvi": "Tanvi",
+    "chacha": "Chacha Ji",
+}
+
+
+_CANONICAL_HASHTAG_CASE: dict[str, str] = {
+    "shorts": "#Shorts",
+    "youtubeshorts": "#YouTubeShorts",
+    "ytshorts": "#YTShorts",
+    "shortsfeed": "#ShortsFeed",
+    "viral": "#Viral",
+    "viralshorts": "#ViralShorts",
+    "trending": "#Trending",
+    "trendingshorts": "#TrendingShorts",
+    "comedy": "#Comedy",
+    "comedyshorts": "#ComedyShorts",
+    "funny": "#Funny",
+    "funnyshorts": "#FunnyShorts",
+    "funnyvideo": "#FunnyVideo",
+    "hindicomedy": "#HindiComedy",
+    "officecomedy": "#OfficeComedy",
+    "desicomedy": "#DesiComedy",
+    "indiancomedy": "#IndianComedy",
+    "corporatememes": "#CorporateMemes",
+    "corporatelife": "#CorporateLife",
+    "3danimation": "#3DAnimation",
+    "animation": "#Animation",
+    "cartoon": "#Cartoon",
+    "cartooncomedy": "#CartoonComedy",
+    "funnycartoon": "#FunnyCartoon",
+    "fun": "#Fun",
+    "aicomedy": "#AIComedy",
+    "relatable": "#Relatable",
+    "relatablecomedy": "#RelatableComedy",
+    "bosscomedy": "#BossComedy",
+    "bossvsemployee": "#BossVsEmployee",
+    "employeevsboss": "#EmployeeVsBoss",
+    "malikjipromax": "#MalikJiProMax",
+}
+
+
+def _canon_hashtag(tag: str) -> str:
+    clean = str(tag).strip().lstrip("#")
+    return _CANONICAL_HASHTAG_CASE.get(clean.lower(), f"#{clean}")
+
+
+def _now_utc() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _norm_tag_key(tag: str) -> str:
+    return re.sub(r"[^a-z0-9\u0900-\u097f]+", "", (tag or "").lower())
+
+
+def _is_acceptable_trending_hashtag(tag: str, channel_count: int = 1) -> bool:
+    clean = tag.strip().lstrip("#")
+    if not clean or len(clean) < 2 or len(clean) > 28:
+        return False
+    low = clean.lower()
+    if any(tok in low for tok in _BLOCKED_HASHTAG_TOKENS):
+        return False
+    # Reject pure numbers or overly obscure gibberish
+    if clean.isdigit():
+        return False
+    if channel_count >= 2:
+        return True
+    return any(tok in low for tok in _ALLOWED_DISCOVERY_TOKENS)
+
+
+def _fetch_google_trends_india(timeout: int = 8) -> list[dict]:
+    """Fetch live Google Trends India RSS items (hourly/today trending searches)."""
+    url = "https://trends.google.com/trending/rss?geo=IN"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        xml_bytes = resp.read()
+    root = ET.fromstring(xml_bytes)
+    ns = {"ht": "https://trends.google.com/trending/rss"}
+    items: list[dict] = []
+    for item in root.findall("./channel/item")[:20]:
+        title = str(item.findtext("title") or "").strip()
+        pub_date = str(item.findtext("pubDate") or "").strip()
+        traffic = str(item.findtext("ht:approx_traffic", "", ns) or "").strip()
+        if title:
+            items.append({"title": title, "pub_date": pub_date, "traffic": traffic})
+    return items
+
+
+def _fetch_youtube_autocomplete(queries: list[str], timeout: int = 5) -> list[str]:
+    """Fetch live Indian YouTube search autocomplete suggestions."""
+    suggestions: list[str] = []
+    seen: set[str] = set()
+    for q in queries[:4]:
+        try:
+            url = (
+                "https://suggestqueries.google.com/complete/search?"
+                + urllib.parse.urlencode({"client": "firefox", "ds": "yt", "gl": "IN", "q": q})
+            )
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            for cand in (data[1] if isinstance(data, list) and len(data) > 1 else []):
+                s = str(cand).strip()
+                k = s.lower()
+                if s and k not in seen and "tamil" not in k and "telugu" not in k:
+                    seen.add(k)
+                    suggestions.append(s)
+        except Exception:
+            continue
+    return suggestions[:12]
+
+
+def _try_get_readonly_youtube_service():
+    """Load an existing YouTube Data API client silently if token files exist."""
+    for tok_name in ("token.json", "token_channel.json"):
+        tok_path = ROOT / tok_name
+        if not tok_path.exists():
+            continue
+        try:
+            import google_auth_httplib2
+            from google.auth.transport.requests import Request
+            from google.oauth2.credentials import Credentials
+            from googleapiclient.discovery import build
+            from googleapiclient.http import build_http
+
+            raw = json.loads(tok_path.read_text(encoding="utf-8"))
+            scopes = raw.get("scopes") or ["https://www.googleapis.com/auth/youtube.readonly"]
+            creds = Credentials.from_authorized_user_file(str(tok_path), scopes)
+            if not creds or not creds.valid:
+                if creds and creds.expired and creds.refresh_token:
+                    creds.refresh(Request())
+                else:
+                    continue
+            http_client = build_http()
+            http_client.timeout = 8
+            return build("youtube", "v3", http=google_auth_httplib2.AuthorizedHttp(creds, http=http_client))
+        except Exception:
+            continue
+    return None
+
+
+def _fetch_youtube_5h_trending(youtube, hours: int = 5) -> tuple[list[str], list[str], list[dict]]:
+    """Query YouTube India Shorts from the last N hours + India Comedy trending chart."""
+    cutoff_iso = (_now_utc() - timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    video_ids: list[str] = []
+    seen_vids: set[str] = set()
+
+    for query in ("#shorts hindi comedy", "#shorts office comedy", "#shorts funny cartoon"):
+        try:
+            res = youtube.search().list(
+                part="id",
+                q=query,
+                type="video",
+                videoDuration="short",
+                regionCode="IN",
+                relevanceLanguage="hi",
+                publishedAfter=cutoff_iso,
+                order="viewCount",
+                maxResults=12,
+            ).execute()
+            for item in res.get("items", []):
+                vid = str(item.get("id", {}).get("videoId", "")).strip()
+                if vid and vid not in seen_vids:
+                    seen_vids.add(vid)
+                    video_ids.append(vid)
+        except Exception:
+            continue
+
+    tag_scores: dict[str, float] = {}
+    tag_display: dict[str, str] = {}
+    tag_channels: dict[str, set[str]] = {}
+    sample_videos: list[dict] = []
+
+    if video_ids:
+        for start in range(0, len(video_ids), 40):
+            chunk = video_ids[start : start + 40]
+            try:
+                det = youtube.videos().list(part="snippet,statistics", id=",".join(chunk)).execute()
+            except Exception:
+                continue
+            for v in det.get("items", []):
+                sn = v.get("snippet", {})
+                st = v.get("statistics", {})
+                views = int(st.get("viewCount") or 0)
+                ch_id = str(sn.get("channelId") or v.get("id") or "")
+                blob = f"{sn.get('title', '')} {sn.get('description', '')}"
+                found_tags = re.findall(r"#([A-Za-z0-9_]{2,28})", blob)
+                sample_videos.append({
+                    "id": v.get("id"),
+                    "title": str(sn.get("title", ""))[:80],
+                    "views": views,
+                    "publishedAt": sn.get("publishedAt"),
+                    "hashtags": [f"#{t}" for t in found_tags[:8]],
+                })
+                weight = min(4.5, math.log10(views + 10))
+                seen_in_video: set[str] = set()
+                for raw_t in found_tags:
+                    key = raw_t.lower()
+                    if key in seen_in_video:
+                        continue
+                    seen_in_video.add(key)
+                    tag_channels.setdefault(key, set()).add(ch_id)
+                    tag_scores[key] = tag_scores.get(key, 0.0) + weight
+                    tag_display.setdefault(key, f"#{raw_t}")
+
+    # Also inspect YouTube India Comedy (category 23) trending chart
+    chart_tags: list[str] = []
+    try:
+        pop = youtube.videos().list(
+            part="snippet,statistics",
+            chart="mostPopular",
+            regionCode="IN",
+            videoCategoryId="23",
+            maxResults=15,
+        ).execute()
+        for v in pop.get("items", []):
+            sn = v.get("snippet", {})
+            ch_id = str(sn.get("channelId") or v.get("id") or "")
+            blob = f"{sn.get('title', '')} {sn.get('description', '')}"
+            for raw_t in re.findall(r"#([A-Za-z0-9_]{2,28})", blob):
+                key = raw_t.lower()
+                tag_channels.setdefault(key, set()).add(f"chart_{ch_id}")
+                tag_scores[key] = tag_scores.get(key, 0.0) + 2.5
+                tag_display.setdefault(key, f"#{raw_t}")
+                if _is_acceptable_trending_hashtag(raw_t, channel_count=2):
+                    chart_tags.append(f"#{raw_t}")
+    except Exception:
+        pass
+
+    ranked: list[tuple[float, str]] = []
+    for key, score in tag_scores.items():
+        ch_count = len(tag_channels.get(key, set()))
+        disp = tag_display[key]
+        if not _is_acceptable_trending_hashtag(disp, channel_count=ch_count):
+            continue
+        ranked.append((score + ch_count * 3.0, disp))
+    ranked.sort(key=lambda item: item[0], reverse=True)
+
+    ordered_5h: list[str] = []
+    seen_keys: set[str] = set()
+    for _sc, tag in ranked:
+        k = tag.lower()
+        if k not in seen_keys:
+            seen_keys.add(k)
+            ordered_5h.append(tag)
+
+    return ordered_5h[:18], list(dict.fromkeys(chart_tags))[:10], sample_videos[:10]
+
+
+def fetch_live_trending_hashtags(
+    youtube=None,
+    hours: int = 5,
+    force_refresh: bool = False,
+    cache_path: Path = DEFAULT_CACHE_PATH,
+) -> dict:
+    """Return live 5-hour trending hashtags, autocomplete keywords, and Google Trends IN snapshot."""
+    now = _now_utc()
+    if not force_refresh and cache_path.exists():
+        try:
+            cached = json.loads(cache_path.read_text(encoding="utf-8"))
+            fetched_raw = str(cached.get("fetched_at_utc") or "")
+            if fetched_raw:
+                fetched_dt = datetime.fromisoformat(fetched_raw.replace("Z", "+00:00"))
+                age = (now - fetched_dt).total_seconds()
+                if age <= CACHE_TTL_SECONDS and cached.get("trending_hashtags_5h"):
+                    return cached
+        except Exception:
+            pass
+
+    yt = youtube or _try_get_readonly_youtube_service()
+    hashtags_5h: list[str] = []
+    chart_hashtags: list[str] = []
+    sample_videos: list[dict] = []
+    if yt is not None:
+        hashtags_5h, chart_hashtags, sample_videos = _fetch_youtube_5h_trending(yt, hours=hours)
+
+    google_trends: list[dict] = []
+    try:
+        google_trends = _fetch_google_trends_india()
+    except Exception:
+        pass
+
+    autocomplete: list[str] = []
+    try:
+        autocomplete = _fetch_youtube_autocomplete([
+            "office comedy shorts",
+            "hindi comedy shorts",
+            "boss employee comedy",
+            "hindi 3d cartoon comedy",
+        ])
+    except Exception:
+        pass
+
+    # Merge live 5-hour YouTube tags + chart tags + proven India Shorts discovery pool
+    merged_hashtags: list[str] = []
+    seen: set[str] = set()
+    for tag in [*hashtags_5h, *chart_hashtags, *EVERGREEN_SHORTS_HASHTAGS]:
+        k = tag.lower()
+        if k not in seen:
+            seen.add(k)
+            merged_hashtags.append(tag)
+
+    result = {
+        "fetched_at_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "fetched_at_ist": now.astimezone(IST).strftime("%Y-%m-%d %H:%M IST"),
+        "window_hours": hours,
+        "live_source_used": bool(hashtags_5h or google_trends or autocomplete),
+        "trending_hashtags_5h": merged_hashtags[:20],
+        "youtube_5h_raw": hashtags_5h[:15],
+        "youtube_chart_comedy": chart_hashtags[:10],
+        "google_trends_in": google_trends[:12],
+        "youtube_autocomplete": autocomplete[:12],
+        "sample_5h_videos": sample_videos[:8],
+    }
+
+    if result["live_source_used"]:
+        try:
+            cache_path.parent.mkdir(parents=True, exist_ok=True)
+            cache_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+    return result
+
+
+def _count_phrase_hits(text: str, phrases: tuple[str, ...]) -> int:
+    hits = 0
+    low = (text or "").lower()
+    for ph in phrases:
+        p = ph.lower()
+        if p.isascii() and p.replace("-", "").replace(" ", "").isalnum():
+            if re.search(rf"\b{re.escape(p)}\b", low):
+                hits += 1
+        elif p in low:
+            hits += 1
+    return hits
+
+
+def classify_episode_topic(
+    title: str = "",
+    yt_title: str = "",
+    slug: str = "",
+    shots: list[dict] | None = None,
+    notice_board: str = "",
+    laptop_chat: dict | None = None,
+    topic_hint: str | None = None,
+) -> dict:
+    """Classify the exact primary/secondary office comedy topic using title-heavy weighting."""
+    title_blob = " ".join([title, yt_title, slug.replace("_", " "), topic_hint or ""]).lower()
+    prop_parts = [notice_board]
+    if isinstance(laptop_chat, dict):
+        prop_parts.append(str(laptop_chat.get("header", "")))
+        for msg in laptop_chat.get("messages", []) or []:
+            if isinstance(msg, dict):
+                prop_parts.append(str(msg.get("text", "")))
+    prop_blob = " ".join(prop_parts).lower()
+    shot_blob = " ".join(
+        f"{s.get('text', '')} {s.get('stamp', '')} {s.get('black_card', '')}"
+        for s in (shots or [])
+    ).lower()
+
+    scored: list[tuple[int, dict]] = []
+    for rule in _SEO_TOPIC_RULES:
+        t_hits = _count_phrase_hits(title_blob, rule["title_keywords"])
+        p_hits = _count_phrase_hits(prop_blob, rule["body_keywords"])
+        s_hits = _count_phrase_hits(shot_blob, rule["body_keywords"])
+
+        # Guard: casual mention of "chai" or "samosa" in a single line should never override main plot
+        if rule["id"] == "chai_samosa_canteen" and t_hits == 0 and (p_hits + s_hits) < 3:
+            continue
+
+        score = t_hits * 12 + p_hits * 4 + s_hits * 2
+        if score > 0:
+            scored.append((score, rule))
+
+    scored.sort(key=lambda item: item[0], reverse=True)
+    if scored:
+        primary = scored[0][1]
+        secondary = scored[1][1] if len(scored) > 1 and scored[1][0] >= 6 else None
+        return {"primary": primary, "secondary": secondary}
+
+    # Default clean Indian office comedy bucket
+    return {
+        "primary": {
+            "id": "office_drama_general",
+            "tags": [
+                "Indian Office Comedy",
+                "Boss vs Employee Hindi",
+                "Desi Corporate Memes",
+                "Office Drama Shorts",
+                "Funny Hindi 3D Animation",
+            ],
+            "hashtags": ["#OfficeComedy", "#BossVsEmployee", "#CorporateLife"],
+            "cta": "Aapke office mein bhi aisa drama hota hai kya? Apne office bestie ko tag karo! 😂👇",
+            "search_phrases": ["indian office comedy shorts", "boss vs employee funny hindi", "3d cartoon office drama"],
+        },
+        "secondary": None,
+    }
+
+
+def _normalize_match_key(text: str) -> str:
+    cleaned = re.sub(r"#shorts\b", "", (text or "").lower())
+    cleaned = re.sub(r"\|\s*malik ji pro\.{0,3}(?:\s*max)?", "", cleaned)
+    return re.sub(r"[^a-z0-9\u0900-\u097f]+", " ", cleaned).strip()
+
+
+def find_matching_episode_for_title(video_title: str) -> dict | None:
+    """Match an existing YouTube video title back to its original script in the local catalog."""
+    target_key = _normalize_match_key(video_title)
+    if not target_key:
+        return None
+    target_tokens = {w for w in target_key.split() if len(w) >= 3}
+
+    candidates: list[dict] = []
+    ep_json = ROOT / "godot_3d" / "assets" / "episode.json"
+    if ep_json.exists():
+        try:
+            candidates.append(json.loads(ep_json.read_text(encoding="utf-8")))
+        except Exception:
+            pass
+
+    try:
+        from scripts.cinematic_episodes import ALL_CINEMATIC_EPISODES
+        candidates.extend(ALL_CINEMATIC_EPISODES)
+    except Exception:
+        pass
+
+    try:
+        from scripts.episode_3d_generator import BRAINROT_ARCS
+        for arc in BRAINROT_ARCS:
+            shots = []
+            for key, sp in (
+                ("hook", "narrator"),
+                ("malik_rule", "malik"),
+                ("chintu_reply", "chintu"),
+                ("tanvi_burn", "tanvi"),
+                ("malik_double", "malik"),
+                ("chacha_twist", "chacha"),
+            ):
+                val = arc.get(key)
+                if isinstance(val, (tuple, list)) and val:
+                    shots.append({
+                        "speaker": sp,
+                        "text": str(val[0]),
+                        "stamp": str(val[2]) if len(val) > 2 else "",
+                    })
+            candidates.append({
+                "slug": arc.get("slug", ""),
+                "title": arc.get("title", ""),
+                "youtube_title": arc.get("youtube_title", ""),
+                "shots": shots,
+            })
+    except Exception:
+        pass
+
+    best_match = None
+    best_score = 0.0
+    for ep in candidates:
+        cand_yt = _normalize_match_key(str(ep.get("youtube_title", "")))
+        cand_t = _normalize_match_key(str(ep.get("title", "")))
+        if cand_yt and (cand_yt == target_key or cand_yt in target_key or target_key in cand_yt):
+            return ep
+        cand_tokens = {w for w in f"{cand_yt} {cand_t}".split() if len(w) >= 3}
+        if not cand_tokens or not target_tokens:
+            continue
+        overlap = len(cand_tokens & target_tokens)
+        ratio = overlap / max(1, min(len(cand_tokens), len(target_tokens)))
+        if overlap >= 4 and ratio >= 0.55 and ratio > best_score:
+            best_score = ratio
+            best_match = ep
+    return best_match
+
+
+def _summarize_episode_story(
+    clean_title: str,
+    shots: list[dict] | None = None,
+    laptop_chat: dict | None = None,
+    notice_board: str = "",
+) -> tuple[str, list[str], list[str]]:
+    """Distill the video's actual script into natural SEO story sentences and cast names."""
+    shots = shots or []
+    cast_names: list[str] = []
+    seen_cast: set[str] = set()
+    for s in shots:
+        sp = str(s.get("speaker", "")).strip().lower()
+        if not sp or sp == "narrator" or sp in seen_cast:
+            continue
+        seen_cast.add(sp)
+        label = _CAST_MAP.get(sp) or str(s.get("speaker_name") or sp).strip().title()
+        cast_names.append(label)
+
+    if not cast_names:
+        cast_names = ["Malik Ji (Boss)", "Chintu", "Tanvi", "Mona (PA)", "Chacha Ji"]
+
+    lines: list[str] = []
+    for s in shots:
+        txt = " ".join(str(s.get("text", "")).split()).strip()
+        if txt:
+            lines.append(txt)
+
+    if lines:
+        opening = lines[0]
+        mid_beats: list[tuple[str, str]] = []
+        # Pick up to 2 high-impact non-outro lines from distinct speakers where possible
+        for s in shots[1:-1]:
+            txt = " ".join(str(s.get("text", "")).split()).strip()
+            if not txt:
+                continue
+            sp = str(s.get("speaker", "")).lower()
+            sp_label = _CAST_MAP.get(sp, sp.title()) if sp != "narrator" else ""
+            if s.get("stamp") or s.get("black_card") or sp in ("malik", "chintu", "tanvi", "chacha", "mona"):
+                prefix = f"{sp_label}: " if sp_label and sp_label.lower() not in txt.lower() else ""
+                mid_beats.append((sp, f"{prefix}{txt}"))
+        if not mid_beats and len(lines) >= 3:
+            mid_beats = [("", l) for l in lines[1:3]]
+
+        selected_beats: list[str] = []
+        if mid_beats:
+            first_sp, first_line = mid_beats[0]
+            selected_beats.append(first_line)
+            second_line = next((line for sp, line in reversed(mid_beats[1:]) if sp != first_sp), None)
+            if not second_line and len(mid_beats) >= 2:
+                second_line = mid_beats[-1][1]
+            if second_line and second_line != first_line:
+                selected_beats.append(second_line)
+
+        extra_context = ""
+        if isinstance(laptop_chat, dict) and laptop_chat.get("header"):
+            extra_context = f" Office group '{laptop_chat['header']}' mein bhi iska full tamasha mach gaya!"
+        elif notice_board:
+            nb_clean = " / ".join(line.strip() for line in notice_board.splitlines() if line.strip())
+            if nb_clean:
+                extra_context = f" Notice Board Alert: {nb_clean}."
+
+        parts = [opening, *selected_beats[:2]]
+        if extra_context:
+            parts.append(extra_context.strip())
+
+        recap_parts: list[str] = []
+        total_len = 0
+        for part in parts:
+            p = part.strip()
+            if not p:
+                continue
+            added = len(p) + (1 if recap_parts else 0)
+            if total_len + added > 460 and recap_parts:
+                break
+            recap_parts.append(p)
+            total_len += added
+        recap = " ".join(recap_parts).strip()
+        if len(recap) > 470:
+            recap = recap[:465].rsplit(" ", 1)[0].rstrip(" ,;:-") + "..."
+        return recap, cast_names, lines
+
+    # Title-only fallback (no local script matched)
+    recap = (
+        f"{clean_title}! Dekhiye Malik Ji Pvt. Ltd. ke is naye 3D Hindi office comedy episode mein "
+        "jab boss ke ajeeb rules aur staff ka jugaad aamne-saamne aata hai toh kya bawaal hota hai."
+    )
+    return recap, cast_names, []
+
+
+def _try_ai_seo_summary(
+    clean_title: str,
+    story_lines: list[str],
+    topic_label: str,
+    trending_hashtags: list[str],
+) -> str | None:
+    """Optionally polish a 2-sentence YouTube SEO summary using Gemini/Groq/OpenAI if configured."""
+    if not story_lines:
+        return None
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
+    openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    if not (gemini_key or groq_key or openai_key):
+        return None
+
+    prompt = (
+        "You are a YouTube Shorts SEO Specialist & Rank Builder for Indian Hindi/Hinglish comedy.\n"
+        f"Video Title: {clean_title}\n"
+        f"Topic Category: {topic_label}\n"
+        f"Trending 5h Hashtags: {' '.join(trending_hashtags[:6])}\n"
+        "Script lines:\n- " + "\n- ".join(story_lines[:10]) + "\n\n"
+        "Write a crisp, high-CTR, search-optimized 2-to-3 sentence Hinglish description summary "
+        "strictly about THIS video's exact story and funny moments. Include natural search phrases "
+        "Indians type on YouTube (e.g. office comedy, boss vs employee, hindi 3d comedy). "
+        "Do NOT include hashtags or boilerplate 'Subscribe' lines — return ONLY plain text (max 340 chars)."
+    )
+    try:
+        if gemini_key:
+            model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
+            body = json.dumps({
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0.6, "maxOutputTokens": 180},
+            }).encode("utf-8")
+            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            txt = str(data["candidates"][0]["content"]["parts"][0]["text"]).strip()
+        else:
+            is_groq = bool(groq_key)
+            key = groq_key if is_groq else openai_key
+            url = "https://api.groq.com/openai/v1/chat/completions" if is_groq else "https://api.openai.com/v1/chat/completions"
+            model = os.environ.get("GROQ_MODEL" if is_groq else "OPENAI_MODEL", "llama-3.3-70b-versatile" if is_groq else "gpt-4o-mini")
+            body = json.dumps({
+                "model": model,
+                "messages": [{"role": "user", "content": prompt}],
+                "temperature": 0.6,
+                "max_tokens": 180,
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                url,
+                data=body,
+                headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            txt = str(data["choices"][0]["message"]["content"]).strip()
+        txt = re.sub(r"#\w+", "", txt).strip()
+        return txt[:380] if len(txt) >= 50 else None
+    except Exception:
+        return None
+
+
+def _build_ranked_hashtags(
+    topic_info: dict,
+    live_trends: dict,
+    max_hashtags: int = 12,
+) -> list[str]:
+    """Select top 3 above-title hashtags + topic + live 5h trending India Shorts hashtags."""
+    primary = topic_info["primary"]
+    secondary = topic_info.get("secondary")
+
+    # First 3 hashtags appear above the YouTube video title on mobile & Shorts!
+    # Put high-volume discovery tags first (NOT low-volume brand tag).
+    primary_topic_tag = primary["hashtags"][0] if primary.get("hashtags") else "#OfficeComedy"
+    priority_first_three = ["#Shorts", primary_topic_tag, "#HindiComedy"]
+
+    live_5h_raw = list(live_trends.get("youtube_5h_raw") or [])
+    live_5h = list(live_trends.get("trending_hashtags_5h") or [])
+    candidate_pool: list[str] = [
+        *priority_first_three,
+        "#YouTubeShorts",
+        "#ViralShorts",
+        "#TrendingShorts",
+        *(primary.get("hashtags") or [])[1:],
+        *((secondary.get("hashtags") or [])[:1] if secondary else []),
+        *live_5h_raw[:5],
+        "#FunnyShorts",
+        "#DesiComedy",
+        "#3DAnimation",
+        "#CartoonComedy",
+        *live_5h,
+        "#MalikJiProMax",
+    ]
+
+    final_tags: list[str] = []
+    seen: set[str] = set()
+    for raw_tag in candidate_pool:
+        clean = _canon_hashtag(raw_tag)
+        key = clean.lower()
+        if key in seen or len(clean) < 3:
+            continue
+        if key != "#malikjipromax" and not _is_acceptable_trending_hashtag(clean, channel_count=2):
+            continue
+        seen.add(key)
+        final_tags.append(clean)
+        if len(final_tags) >= max_hashtags:
+            break
+    return final_tags
+
+
+def _build_ranked_youtube_tags(
+    clean_title: str,
+    topic_info: dict,
+    cast_names: list[str],
+    live_trends: dict,
+    max_chars: int = 460,
+) -> list[str]:
+    """Build YouTube tag list up to ~460 chars prioritizing high-search-volume Indian queries."""
+    primary = topic_info["primary"]
+    secondary = topic_info.get("secondary")
+
+    title_words = [
+        w for w in re.findall(r"[A-Za-z0-9\u0900-\u097f]+", clean_title)
+        if len(w) >= 3 and w.lower() not in {"shorts", "malik", "pro", "max"}
+    ]
+    short_title_tag = " ".join(title_words[:5]) if len(title_words) >= 3 else ""
+
+    live_5h_words = [
+        t.lstrip("#")
+        for t in (live_trends.get("youtube_5h_raw") or [])
+        if len(t) >= 4
+    ]
+    autocomplete = list(live_trends.get("youtube_autocomplete") or [])
+
+    candidates: list[str] = [
+        *(primary.get("tags") or []),
+        *(primary.get("search_phrases") or []),
+        *(secondary.get("tags")[:3] if secondary else []),
+        short_title_tag,
+        "hindi comedy shorts",
+        "office comedy hindi",
+        "indian corporate memes",
+        "boss vs employee comedy",
+        "3d cartoon comedy hindi",
+        "funny hindi shorts",
+        "desi office jokes",
+        "relatable office shorts",
+        "hindi 3d animation comedy",
+        *autocomplete[:5],
+        *live_5h_words[:5],
+        "Malik Ji Pro Max",
+        *[c.split(" (")[0] for c in cast_names[:5]],
+        "Shorts",
+    ]
+
+    clean_list: list[str] = []
+    seen: set[str] = set()
+    total_chars = 0
+    for raw in candidates:
+        t = " ".join(str(raw or "").split()).strip()
+        k = t.lower()
+        if not t or len(t) < 2 or k in seen:
+            continue
+        added = len(t) + (1 if clean_list else 0)
+        if total_chars + added > max_chars:
+            break
+        seen.add(k)
+        clean_list.append(t)
+        total_chars += added
+    return clean_list
+
+
+def build_video_seo_package(
+    title: str,
+    ep_title: str = "",
+    slug: str = "",
+    shots: list[dict] | None = None,
+    notice_board: str = "",
+    laptop_chat: dict | None = None,
+    topic_hint: str | None = None,
+    duration_sec: float = 45.0,
+    youtube=None,
+    live_trends: dict | None = None,
+    preserve_title: bool = False,
+) -> dict:
+    """Build complete YouTube Rank Builder SEO metadata tailored to this exact video."""
+    trends = live_trends or fetch_live_trending_hashtags(youtube=youtube)
+    clean_title = re.sub(r"#shorts\b", "", str(title or ep_title), flags=re.IGNORECASE).strip(" |-:")
+    clean_title = re.sub(r"\s*\|\s*Malik Ji Pro\.{0,3}(?:\s*Max)?\s*$", "", clean_title, flags=re.IGNORECASE).strip()
+    if not clean_title:
+        clean_title = ep_title.strip() or "Malik Ji Office Comedy"
+
+    # Match existing script when called on a title-only video (e.g. boost_existing_videos)
+    if not shots:
+        matched_ep = find_matching_episode_for_title(clean_title)
+        if matched_ep:
+            shots = matched_ep.get("shots") or []
+            slug = slug or str(matched_ep.get("slug", ""))
+            notice_board = notice_board or str(matched_ep.get("notice_board", ""))
+            laptop_chat = laptop_chat or matched_ep.get("laptop_chat")
+            ep_title = ep_title or str(matched_ep.get("title", ""))
+
+    topic_info = classify_episode_topic(
+        title=ep_title or clean_title,
+        yt_title=clean_title,
+        slug=slug,
+        shots=shots,
+        notice_board=notice_board,
+        laptop_chat=laptop_chat,
+        topic_hint=topic_hint,
+    )
+    primary = topic_info["primary"]
+
+    story_summary, cast_names, story_lines = _summarize_episode_story(
+        clean_title=clean_title,
+        shots=shots,
+        laptop_chat=laptop_chat,
+        notice_board=notice_board,
+    )
+    ai_summary = _try_ai_seo_summary(
+        clean_title=clean_title,
+        story_lines=story_lines,
+        topic_label=primary["id"],
+        trending_hashtags=trends.get("trending_hashtags_5h") or [],
+    )
+    final_story = ai_summary or story_summary
+
+    hashtags = _build_ranked_hashtags(topic_info, trends, max_hashtags=12)
+    yt_tags = _build_ranked_youtube_tags(clean_title, topic_info, cast_names, trends)
+
+    is_short = duration_sec <= 180.0
+    if preserve_title:
+        opt_title = re.sub(r"\s*\|\s*Malik Ji Pro\.{3}\s*", " ", str(title or clean_title)).strip()
+        if is_short and "#shorts" not in opt_title.lower():
+            opt_title = f"{opt_title[:90].strip()} #Shorts"
+        opt_title = opt_title[:100].strip()
+    else:
+        hook_core = clean_title
+        if len(hook_core) > 74:
+            hook_core = hook_core[:72].rsplit(" ", 1)[0].rstrip(" ,;:-|") + "..."
+        opt_title = f"{hook_core} #Shorts"[:100].strip() if is_short else hook_core[:100].strip()
+
+    search_line = ", ".join(
+        dict.fromkeys([*(primary.get("search_phrases") or []), *(primary.get("tags") or [])[:3]])
+    )
+    cast_line = " | ".join(cast_names[:5])
+    cta_line = primary.get("cta") or "Aapke office mein bhi aisa hota hai kya? Comment mein batao! 😂👇"
+    has_trailing_emoji = any(ord(ch) > 0x2600 for ch in clean_title[-3:])
+    heading_title = clean_title if has_trailing_emoji else f"{clean_title} 😂"
+
+    description = (
+        f"{heading_title}\n\n"
+        f"{final_story}\n\n"
+        f"💬 {cta_line}\n\n"
+        f"🎭 Featured Characters: {cast_line}\n"
+        "🏢 Malik Ji Pro Max — Roz naye relatable 3D Hindi office comedy & corporate humor Shorts!\n"
+        "🔔 Subscribe karein daily office comedy episodes ke liye.\n\n"
+        f"📌 Topics: {search_line}\n\n"
+        f"{' '.join(hashtags)}"
+    ).strip()[:4800]
+
+    ig_hashtags = ["#MalikJiProMax", "#HindiReels", "#OfficeComedy", "#CorporateMemes", "#DesiComedy", "#RelatableReels", "#ReelsIndia"]
+    for h in [*primary.get("hashtags", []), "#3DAnimation", "#FunnyReels"]:
+        if h not in ig_hashtags and h.lower() != "#shorts" and len(ig_hashtags) < 10:
+            ig_hashtags.append(h)
+
+    instagram_caption = (
+        f"{heading_title}\n"
+        f"{cta_line}\n\n"
+        "Like ❤️ karo aur apne office group mein Share karo! 🔥\n"
+        "📺 Full episodes on YouTube: https://youtube.com/@malikjipromax (Link in bio 🔗)\n"
+        f"🎭 Cast: {cast_line}\n\n"
+        f"{' '.join(ig_hashtags)}"
+    )[:2200]
+
+    return {
+        "youtube_title": opt_title,
+        "youtube_description": description,
+        "youtube_tags": yt_tags,
+        "youtube_hashtags": hashtags,
+        "instagram_caption": instagram_caption,
+        "topic_id": primary["id"],
+        "cta_comment": cta_line,
+        "trending_fetched_at_ist": trends.get("fetched_at_ist", ""),
+        "trending_5h_tags": trends.get("youtube_5h_raw", []),
+    }

@@ -5,7 +5,7 @@ import subprocess
 import wave
 from pathlib import Path
 
-SAMPLE_RATE = 22050
+SAMPLE_RATE = 44100
 
 
 def _write_pcm_wav(path: Path, samples: list[float]) -> None:
@@ -130,9 +130,9 @@ def _gen_glitch() -> list[float]:
         t = i / SAMPLE_RATE
         freq = freqs[min(len(freqs) - 1, i // step)]
         phase += 2.0 * math.pi * freq / SAMPLE_RATE
-        env = min(1.0, t / 0.005) * math.exp(-t * 7.5)
-        square = 1.0 if math.sin(phase) >= 0 else -1.0
-        out.append(square * env * 0.36)
+        env = min(1.0, t / 0.006) * math.exp(-t * 8.0)
+        soft_tone = math.tanh(1.8 * math.sin(phase)) * 0.7 + 0.2 * math.sin(phase * 2.0)
+        out.append(soft_tone * env * 0.34)
     return out
 
 

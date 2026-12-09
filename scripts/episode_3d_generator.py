@@ -30,43 +30,43 @@ SPEAKER_STYLE = {
         "name": "NARRATOR",
         "color": [0.97, 0.97, 0.98],
         "voice": "hi-IN-MadhurNeural",
-        "rate": "+16%",
-        "pitch": "-6Hz",
+        "rate": "+5%",
+        "pitch": "+0Hz",
     },
     "malik": {
         "name": "MALIK JI",
         "color": [0.96, 0.78, 0.34],
         "voice": "hi-IN-MadhurNeural",
-        "rate": "+12%",
+        "rate": "+3%",
         "pitch": "-2Hz",
     },
     "chintu": {
         "name": "CHINTU",
         "color": [0.58, 0.92, 0.72],
         "voice": "hi-IN-MadhurNeural",
-        "rate": "+18%",
-        "pitch": "+12Hz",
+        "rate": "+6%",
+        "pitch": "+3Hz",
     },
     "tanvi": {
         "name": "TANVI",
         "color": [0.76, 0.68, 0.98],
         "voice": "hi-IN-SwaraNeural",
-        "rate": "+14%",
-        "pitch": "+4Hz",
+        "rate": "+4%",
+        "pitch": "+0Hz",
     },
     "chacha": {
         "name": "CHACHA JI",
         "color": [0.88, 0.68, 0.44],
         "voice": "hi-IN-MadhurNeural",
-        "rate": "+8%",
-        "pitch": "-12Hz",
+        "rate": "+1%",
+        "pitch": "-3Hz",
     },
     "mona": {
         "name": "MONA (PA)",
         "color": [0.96, 0.56, 0.74],
         "voice": "hi-IN-SwaraNeural",
-        "rate": "+16%",
-        "pitch": "+10Hz",
+        "rate": "+5%",
+        "pitch": "+2Hz",
     },
 }
 
@@ -1644,24 +1644,24 @@ def _infer_dynamic_character_spec(
         mustache = (not is_female) and (seed_int % 3 == 0)
         prop = "clipboard" if is_female else "laptop"
 
-    # Voice selection with distinct pitch/rate per character slot
+    # Natural voice selection: keep pitch within +-3Hz and rate within +2%..+7% to avoid robotic artifacts
     if role_style == "client" and not any(w in raw_name.lower() for w in ("sharma", "verma", "gupta", "patel")):
-        voice = "en-IN-NeerjaNeural" if is_female else "en-IN-PrabhatNeural"
-        pitch_val = (slot_idx % 3 - 1) * 4
-        rate_val = 10
+        voice = "en-IN-NeerjaExpressiveNeural" if is_female else "en-IN-PrabhatNeural"
+        pitch_val = (slot_idx % 3 - 1) * 2
+        rate_val = 4
     elif is_female:
         voice = "hi-IN-SwaraNeural"
-        pitch_val = 2 + (slot_idx % 3) * 4
-        rate_val = 12 + (slot_idx % 2) * 4
+        pitch_val = slot_idx % 3
+        rate_val = 3 + (slot_idx % 2) * 2
     else:
         voice = "hi-IN-MadhurNeural"
-        pitch_offsets = [-8, 6, -4, 10, 2]
+        pitch_offsets = [-3, 3, -2, 2, 0]
         pitch_val = pitch_offsets[slot_idx % len(pitch_offsets)]
-        rate_val = 12 + (slot_idx % 3) * 3
+        rate_val = 2 + (slot_idx % 3) * 2
 
     if role_style == "robot":
-        pitch_val = -14
-        rate_val = 18
+        pitch_val = -5
+        rate_val = 8
 
     base_office, office_yaw = EXTRA_OFFICE_SPOTS[slot_idx % len(EXTRA_OFFICE_SPOTS)]
     office_ring = slot_idx // len(EXTRA_OFFICE_SPOTS)
@@ -2877,176 +2877,39 @@ def resolve_episode_or_topic(
     return None, (clean_topic or text)
 
 
-_TOPIC_DISCOVERY_RULES: list[tuple[tuple[str, ...], list[str], list[str], str]] = [
-    (
-        ("salary", "appraisal", "aura", "tax", "fine", "₹", "rupaye", "paisa", "bonus", "loan", "upi"),
-        ["Salary Memes", "Appraisal Comedy", "Indian Boss Memes", "Office Salary Joke"],
-        ["#SalaryMemes", "#CorporateIndia"],
-        "Aapki company mein appraisal kaisa hota hai? Comment mein batao! 👇",
-    ),
-    (
-        ("ai", "chatgpt", "robot", "clone", "404", "system", "code", "server", "python", "deploy"),
-        ["AI Office Comedy", "Tech Memes India", "Developer Memes Hindi", "Corporate Tech Jokes"],
-        ["#TechMemes", "#AIComedy"],
-        "Kya AI sach mein boss ko replace kar sakta hai? YES ya NO comment karo! 🤖👇",
-    ),
-    (
-        ("chai", "samosa", "coffee", "canteen", "tiffin", "biscuit", "cake", "birthday", "sharbat"),
-        ["Office Chai Memes", "Chai Samosa Comedy", "Indian Office Break", "Desi Foodie Memes"],
-        ["#ChaiLover", "#OfficeLife"],
-        "Chai break pe sabse pehle kaun bhaagta hai? Use tag karo! ☕👇",
-    ),
-    (
-        ("resign", "notice", "leave", "wfh", "holiday", "sunday", "outing", "retreat", "weekend"),
-        ["Resignation Memes", "WFH Comedy Hindi", "Notice Period Memes", "Toxic Boss Comedy"],
-        ["#WFHMemes", "#CorporateLife"],
-        "Notice period ya Sunday kaam — sabse bura kya lagta hai? Comment mein likho! 👇",
-    ),
-    (
-        ("wifi", "wi-fi", "ac", "bijli", "printer", "keyboard", "typing", "biometric", "meeting", "linkedin"),
-        ["Office Struggles India", "Desi Corporate Memes", "Boss vs Employee", "Funny Office Rules"],
-        ["#OfficeStruggles", "#WorkHumor"],
-        "Ismein se kaunsa rule aapke office mein sach mein hai? 👇😂",
-    ),
-]
-
-
-def _count_keyword_hits(text: str, keywords: tuple[str, ...]) -> int:
-    hits = 0
-    for kw in keywords:
-        if kw.isascii() and kw.replace("-", "").isalnum():
-            if re.search(rf"\b{re.escape(kw)}\b", text):
-                hits += 1
-        elif kw in text:
-            hits += 1
-    return hits
-
-
 def _build_discovery_metadata(
     ep_title: str,
     yt_title: str,
     shots: list[dict],
     topic: str | None = None,
+    slug: str = "",
+    notice_board: str = "",
+    laptop_chat: dict | None = None,
+    youtube=None,
 ) -> dict:
-    """Build episode-specific SEO titles, tags, descriptions, and Reels captions."""
-    if "#shorts" not in yt_title.lower():
-        base_yt = yt_title.strip()[:92]
-        yt_title = f"{base_yt} #Shorts"
-    yt_title = yt_title[:100].strip()
+    """Build episode-specific SEO titles, descriptions, tags, and live 5h trending hashtags."""
+    from scripts.trending_seo import build_video_seo_package
 
-    clean_reel_title = re.sub(r"#shorts\b", "", yt_title, flags=re.IGNORECASE).strip(" |-")
-    if not clean_reel_title:
-        clean_reel_title = ep_title
-
-    title_blob = " ".join([ep_title, yt_title, topic or ""]).lower()
-    dialogue_blob = " ".join(str(s.get("text", "")) for s in shots).lower()
-
-    scored_rules: list[tuple[int, list[str], list[str], str]] = []
-    for keywords, tags_list, hashtags_list, rule_cta in _TOPIC_DISCOVERY_RULES:
-        score = _count_keyword_hits(title_blob, keywords) * 5 + _count_keyword_hits(dialogue_blob, keywords)
-        if score > 0:
-            scored_rules.append((score, tags_list, hashtags_list, rule_cta))
-    scored_rules.sort(key=lambda item: item[0], reverse=True)
-
-    extra_tags: list[str] = []
-    extra_hashtags: list[str] = []
-    cta_line = "Aapke office mein bhi aisa Malik Ji hai kya? Apne office bestie ko tag karo! 😂👇"
-    if scored_rules:
-        cta_line = scored_rules[0][3]
-        for _score, tags_list, hashtags_list, _rule_cta in scored_rules[:2]:
-            extra_tags.extend(tags_list)
-            extra_hashtags.extend(hashtags_list)
-
-    speakers = {str(s.get("speaker", "")) for s in shots}
-    speaker_tags = {
-        "malik": "Malik Ji",
-        "mona": "Mona PA",
-        "chintu": "Chintu",
-        "tanvi": "Tanvi",
-        "chacha": "Chacha Ji",
-    }
-
-    base_tags = [
-        "Malik Ji Pro Max",
-        "Hindi Office Comedy",
-        "Indian Corporate Memes",
-        "Hindi 3D Animation",
-        "Boss vs Employee Comedy",
-        "Hindi Brainrot",
-        "Desi Office Jokes",
-        "Hindi Comedy Shorts",
-        "Funny Hindi Shorts",
-        "Shorts",
-    ]
-    for sp_id, sp_tag in speaker_tags.items():
-        if sp_id in speakers:
-            base_tags.append(sp_tag)
-    for shot in shots:
-        sp_id = str(shot.get("speaker", ""))
-        if sp_id and sp_id not in speaker_tags and sp_id != "narrator":
-            sp_label = str(shot.get("speaker_name", "")).title()
-            if sp_label and sp_label not in base_tags:
-                base_tags.append(sp_label)
-
-    seen_tags: set[str] = set()
-    final_tags: list[str] = []
-    total_chars = 0
-    for tag in [*extra_tags, *base_tags]:
-        norm = tag.strip()
-        key = norm.lower()
-        if not norm or key in seen_tags:
-            continue
-        # Stay safely below YouTube's 500-character combined tags cap
-        added_len = len(norm) + (1 if final_tags else 0)
-        if total_chars + added_len > 450:
-            break
-        seen_tags.add(key)
-        final_tags.append(norm)
-        total_chars += added_len
-
-    yt_hashtags = ["#Shorts", "#MalikJiProMax", "#OfficeComedy", "#HindiShorts"]
-    for h in extra_hashtags:
-        if h not in yt_hashtags and len(yt_hashtags) < 5:
-            yt_hashtags.append(h)
-
-    youtube_description = (
-        f"{yt_title}\n\n"
-        f"{cta_line}\n"
-        "🏢 Malik Ji Pro Max Pvt. Ltd. — Har roz subah 8 baje naya 3D Hindi office comedy & corporate brainrot Short!\n"
-        "Cast: Malik Ji (Boss) | Mona (PA) | Chintu | Tanvi | Chacha Ji\n"
-        "👉 Roz naye funny episodes ke liye Subscribe aur Like zaroor karein!\n\n"
-        f"Keywords: {', '.join(final_tags[:8])}\n"
-        f"{' '.join(yt_hashtags)}"
+    total_dur = sum(float(s.get("duration", 3.0)) for s in (shots or [])) or 40.0
+    pkg = build_video_seo_package(
+        title=yt_title,
+        ep_title=ep_title,
+        slug=slug,
+        shots=shots,
+        notice_board=notice_board,
+        laptop_chat=laptop_chat,
+        topic_hint=topic,
+        duration_sec=total_dur,
+        youtube=youtube,
+        preserve_title=False,
     )
-
-    ig_hashtags = [
-        "#MalikJiProMax",
-        "#HindiReels",
-        "#OfficeComedy",
-        "#CorporateMemes",
-        "#DesiComedy",
-        "#RelatableReels",
-        "#ReelsIndia",
-    ]
-    for h in extra_hashtags:
-        if h not in ig_hashtags and len(ig_hashtags) < 9:
-            ig_hashtags.append(h)
-
-    instagram_caption = (
-        f"{clean_reel_title} 😂\n"
-        f"{cta_line}\n\n"
-        "Like ❤️ karo aur apne office group mein Share karo! 🔥\n"
-        "📺 Follow on YouTube for more videos: https://youtube.com/@malikjipromax (Link in bio 🔗)\n"
-        "🏢 Follow @malik_jipromax — Roz subah 8 baje naya 3D Hindi office drama!\n"
-        "Cast: Malik Ji (Boss) | Mona (PA) | Chintu | Tanvi | Chacha Ji\n\n"
-        f"{' '.join(ig_hashtags)}"
-    )[:2200]
-
     return {
-        "youtube_title": yt_title,
-        "youtube_description": youtube_description,
-        "youtube_tags": final_tags,
-        "instagram_caption": instagram_caption,
+        "youtube_title": pkg["youtube_title"],
+        "youtube_description": pkg["youtube_description"],
+        "youtube_tags": pkg["youtube_tags"],
+        "instagram_caption": pkg["instagram_caption"],
+        "trending_5h_tags": pkg.get("trending_5h_tags", []),
+        "trending_fetched_at_ist": pkg.get("trending_fetched_at_ist", ""),
     }
 
 
@@ -3137,7 +3000,17 @@ def build_3d_episode(
 
     yt_title = str(template.get("youtube_title") or f"Malik Ji Pro Max {day_string} #Shorts")[:100]
     ep_title = str(template.get("title") or "MALIK JI BRAINROT 💀")[:42]
-    meta = _build_discovery_metadata(ep_title=ep_title, yt_title=yt_title, shots=shots, topic=topic)
+    notice_board = str(template.get("notice_board") or "NOTICE\nLeave = Half Day\nNo Excuses!")
+    laptop_chat = template.get("laptop_chat") if isinstance(template.get("laptop_chat"), dict) else None
+    meta = _build_discovery_metadata(
+        ep_title=ep_title,
+        yt_title=yt_title,
+        shots=shots,
+        topic=topic,
+        slug=str(template.get("slug") or ""),
+        notice_board=notice_board,
+        laptop_chat=laptop_chat,
+    )
 
     episode = {
         "series": "MALIK JI PRO MAX",
@@ -3147,7 +3020,7 @@ def build_3d_episode(
         "bgm_mood": str(template.get("bgm_mood") or "quirky"),
         "location": default_location,
         "meeting_board": str(template.get("meeting_board") or "Q4 BOARD MEETING\nTargets: +500%\nBudget: ₹500"),
-        "notice_board": str(template.get("notice_board") or "NOTICE\nLeave = Half Day\nNo Excuses!"),
+        "notice_board": notice_board,
         "characters": list(dynamic_chars.values()),
         "youtube_title": meta["youtube_title"],
         "youtube_description": meta["youtube_description"],
@@ -3166,52 +3039,19 @@ async def _synthesize_shot_voice(
     rate: str,
     pitch: str,
     out_path: Path,
-    retry_delays: tuple[float, ...] = (1.5, 3.0, 5.0, 8.0),
+    speaker_id: str = "",
 ) -> str:
-    """Generate MP3 speech with retries/backoff for transient Edge-TTS drops and gTTS fallback."""
-    last_exc: Exception | None = None
+    """Synthesize natural human-warm speech with gentle prosody and studio EQ polish."""
+    from scripts.natural_voice import synthesize_natural_voice
 
-    for attempt in range(1, 6):
-        try:
-            if out_path.exists():
-                out_path.unlink()
-            if attempt < 5:
-                communicate = edge_tts.Communicate(
-                    voice_text,
-                    voice,
-                    rate=rate,
-                    pitch=pitch,
-                )
-            else:
-                # Final Edge-TTS attempt without custom rate/pitch prosody
-                communicate = edge_tts.Communicate(voice_text, voice)
-            await communicate.save(str(out_path))
-            if out_path.exists() and out_path.stat().st_size > 0:
-                return voice
-            raise RuntimeError("Edge-TTS produced an empty audio file.")
-        except Exception as exc:
-            last_exc = exc
-            if out_path.exists():
-                out_path.unlink()
-            if attempt <= len(retry_delays):
-                wait_s = retry_delays[attempt - 1]
-                print(
-                    f"  [Audio] Retry {attempt}/4 for {out_path.name} after Edge-TTS error: {exc} (waiting {wait_s}s)"
-                )
-                await asyncio.sleep(wait_s)
-
-    try:
-        from gtts import gTTS
-
-        await asyncio.to_thread(lambda: gTTS(text=voice_text, lang="hi").save(str(out_path)))
-        if out_path.exists() and out_path.stat().st_size > 0:
-            print(f"  [Audio] Fallback gTTS used for {out_path.name}")
-            return "gTTS (hi)"
-    except Exception as gtts_exc:
-        print(f"  [Audio] gTTS fallback failed: {gtts_exc}")
-
-    assert last_exc is not None
-    raise last_exc
+    return await synthesize_natural_voice(
+        voice_text=voice_text,
+        edge_voice=voice,
+        rate=rate,
+        pitch=pitch,
+        out_path=out_path,
+        speaker_id=speaker_id,
+    )
 
 
 async def generate_3d_voices(episode: dict, audio_dir: Path) -> list[Path]:
@@ -3228,7 +3068,7 @@ async def generate_3d_voices(episode: dict, audio_dir: Path) -> list[Path]:
     generated: list[Path] = []
     for i, shot in enumerate(episode["shots"]):
         if i > 0:
-            await asyncio.sleep(0.45)
+            await asyncio.sleep(0.35)
         idx = int(shot["index"])
         out_path = audio_dir / f"shot_{idx:02d}.mp3"
         sp_id = shot["speaker"]
@@ -3239,11 +3079,10 @@ async def generate_3d_voices(episode: dict, audio_dir: Path) -> list[Path]:
             style["rate"],
             style["pitch"],
             out_path,
+            speaker_id=sp_id,
         )
-        trimmed = trim_audio_dead_air(out_path)
         generated.append(out_path)
-        trim_tag = " [trimmed]" if trimmed else ""
-        print(f"  [Audio] {out_path.name} -> {shot['speaker_name']} ({used_voice}){trim_tag}")
+        print(f"  [Audio] {out_path.name} -> {shot['speaker_name']} ({used_voice})")
     return generated
 
 

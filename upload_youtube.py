@@ -28,6 +28,7 @@ from scripts.shorts_algorithm import (
     format_algorithm_report,
     optimize_youtube_title,
 )
+from scripts.trending_seo import build_video_seo_package, fetch_live_trending_hashtags
 
 ROOT = Path(__file__).resolve().parent
 SCOPES = [
@@ -406,8 +407,11 @@ def boost_existing_videos(
     video_id: str | None = None,
     max_videos: int = 10,
     playlist_title: str = "Malik Ji Pro Max — Office Comedy Shorts",
+    force_seo: bool = True,
+    preserve_titles: bool = True,
+    backup_path: Path | None = None,
 ) -> list[str]:
-    """Optimize metadata, tags, series playlist, and engagement poll comments on existing channel videos."""
+    """Optimize video-specific SEO descriptions, 5h trending hashtags, tags, playlist & poll comments."""
     yt = _get_boost_youtube_service(get_youtube_service(boost_auth=True))
     if not _has_boost_scope(yt):
         raise RuntimeError(
@@ -422,6 +426,12 @@ def boost_existing_videos(
             "run `python upload_youtube.py --reauth --boost-auth` once in Chrome to unlock auto-comments."
         )
 
+    live_trends = fetch_live_trending_hashtags(youtube=yt, hours=5, force_refresh=True)
+    print(
+        f"  [SEO] Live 5h India trends ({live_trends.get('fetched_at_ist', 'offline')}): "
+        f"{' '.join((live_trends.get('trending_hashtags_5h') or [])[:10])}"
+    )
+
     if video_id:
         target_ids = [video_id.strip()]
     else:
@@ -433,44 +443,84 @@ def boost_existing_videos(
         return []
 
     v_resp = yt.videos().list(part="id,snippet,status,contentDetails", id=",".join(target_ids[:50])).execute()
+    items = v_resp.get("items", [])
+
+    if items:
+        bak_file = backup_path or (ROOT / ".cache" / f"seo_backup_{date.today().isoformat()}.json")
+        try:
+            bak_file.parent.mkdir(parents=True, exist_ok=True)
+            bak_snapshot = [
+                {
+                    "id": it["id"],
+                    "title": it.get("snippet", {}).get("title"),
+                    "description": it.get("snippet", {}).get("description"),
+                    "tags": it.get("snippet", {}).get("tags"),
+                    "categoryId": it.get("snippet", {}).get("categoryId"),
+                }
+                for it in items
+            ]
+            bak_file.write_text(json.dumps(bak_snapshot, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+
     boosted_ids: list[str] = []
-    for v in v_resp.get("items", []):
+    for v in items:
         vid = v["id"]
         snip = v.get("snippet", {})
         status = v.get("status", {})
         dur_sec = _parse_iso_duration_sec(v.get("contentDetails", {}).get("duration", ""))
+        if dur_sec == 0.0:
+            print(f"  [Warning] Video {vid} has 0s duration (processing may be stuck on YouTube).")
         if status.get("privacyStatus") == "private" and not video_id and not status.get("publishAt"):
             print(f"  [Boost] Skipping private video {vid} ({snip.get('title', '')})")
             continue
 
         raw_title = str(snip.get("title", "Malik Ji Pro Max #Shorts"))
         clean_raw_title = re.sub(r"\s*\|\s*Malik Ji Pro\.{3}\s*", " ", raw_title).strip()
-        boost_meta = build_boost_metadata_for_title(clean_raw_title, duration_sec=dur_sec)
+        boost_meta = build_boost_metadata_for_title(
+            clean_raw_title,
+            duration_sec=dur_sec or 45.0,
+            youtube=yt,
+            live_trends=live_trends,
+            preserve_title=preserve_titles,
+        )
         existing_desc = str(snip.get("description", "")).strip()
         existing_tags = list(snip.get("tags") or [])
+        merged_tags = _sanitize_youtube_tags(boost_meta["tags"])
 
-        needs_update = (
+        needs_seo_upgrade = (
             snip.get("categoryId") != "23"
             or snip.get("defaultLanguage") != "hi"
             or snip.get("defaultAudioLanguage") != "hi"
-            or ("#shorts" not in raw_title.lower() and dur_sec <= 180.0)
+            or ("#shorts" not in raw_title.lower() and (dur_sec or 45.0) <= 180.0)
             or ("malik ji pro..." in raw_title.lower())
             or len(existing_tags) < 6
             or len(existing_desc) < 120
+            or (
+                force_seo
+                and (
+                    existing_desc != boost_meta["description"].strip()
+                    or [t.lower() for t in existing_tags] != [t.lower() for t in merged_tags]
+                )
+            )
         )
-        if needs_update:
+        if needs_seo_upgrade:
             snip["title"] = boost_meta["title"]
-            if len(existing_desc) < 120 or "#shorts" not in existing_desc.lower():
-                snip["description"] = boost_meta["description"]
-            merged_tags = _sanitize_youtube_tags([*existing_tags, *boost_meta["tags"]])
+            snip["description"] = boost_meta["description"]
             snip["tags"] = merged_tags
             snip["categoryId"] = "23"
             snip["defaultLanguage"] = "hi"
             snip["defaultAudioLanguage"] = "hi"
-            yt.videos().update(part="snippet", body={"id": vid, "snippet": snip}).execute()
-            print(f"  [Boost] Upgraded SEO metadata & tags for {vid}: {snip['title']}")
+            try:
+                yt.videos().update(part="snippet", body={"id": vid, "snippet": snip}).execute()
+                print(
+                    f"  [Boost] Upgraded video-specific SEO & 5h hashtags [{boost_meta.get('topic_id')}] "
+                    f"for {vid}: {snip['title']}"
+                )
+            except HttpError as exc:
+                print(f"  [Boost] Metadata update failed for {vid} ({exc})")
         else:
-            print(f"  [Boost] Metadata already strong for {vid}: {raw_title}")
+            print(f"  [Boost] SEO & 5h hashtags already up-to-date for {vid}: {raw_title}")
 
         try:
             _add_video_to_series_playlist(yt, vid, playlist_title)
@@ -506,23 +556,41 @@ def upload_video(
     if meta:
         print(format_algorithm_report(meta))
 
-    raw_title = title or meta.get("youtube_title") or f"Malik Ji Pro Max {date.today()} #Shorts"
+    youtube = get_youtube_service()
+    live_trends = fetch_live_trending_hashtags(youtube=youtube, hours=5)
     total_dur = sum(float(s.get("duration", 3.0)) for s in (meta.get("shots") or [])) or 35.0
-    final_title = optimize_youtube_title(
-        raw_title,
-        str(meta.get("title", "Malik Ji Pro Max")),
-        location=str(meta.get("location", "office")),
-        total_duration_sec=total_dur,
-    )
-    final_desc = description or meta.get(
-        "youtube_description",
-        "Malik Ji Pro Max — Daily Hindi Office Comedy 3D Shorts!\n#MalikJiProMax #Shorts",
-    )
-    final_tags = _sanitize_youtube_tags(
-        tags or meta.get("youtube_tags", ["Malik Ji Pro Max", "Office Comedy", "Hindi Shorts", "Shorts"])
+    raw_title = title or meta.get("youtube_title") or f"Malik Ji Pro Max {date.today()} #Shorts"
+
+    seo_pkg = build_video_seo_package(
+        title=raw_title,
+        ep_title=str(meta.get("title", "")),
+        slug=str(meta.get("slug", "")),
+        shots=meta.get("shots") or [],
+        notice_board=str(meta.get("notice_board", "")),
+        laptop_chat=meta.get("laptop_chat") if isinstance(meta.get("laptop_chat"), dict) else None,
+        duration_sec=total_dur,
+        youtube=youtube,
+        live_trends=live_trends,
+        preserve_title=bool(title),
     )
 
-    youtube = get_youtube_service()
+    final_title = (
+        optimize_youtube_title(
+            title,
+            str(meta.get("title", "Malik Ji Pro Max")),
+            location=str(meta.get("location", "office")),
+            total_duration_sec=total_dur,
+        )
+        if title
+        else seo_pkg["youtube_title"]
+    )
+    final_desc = description or seo_pkg["youtube_description"]
+    final_tags = _sanitize_youtube_tags(tags or seo_pkg["youtube_tags"])
+    print(
+        f"  [SEO] Applied video-specific rank builder [{seo_pkg['topic_id']}] + 5h trends: "
+        f"{' '.join(seo_pkg['youtube_hashtags'][:8])}"
+    )
+
     if not allow_duplicate:
         dup = _find_duplicate_channel_video(youtube, final_title, str(meta.get("title", "")))
         if dup:
@@ -647,9 +715,12 @@ def main() -> None:
     parser.add_argument("--pin-comment", action="store_true", help="Post engagement poll comment right after upload")
     parser.add_argument("--playlist", action="store_true", help="Add Short to series playlist for session watch time")
     parser.add_argument("--allow-duplicate", action="store_true", help="Allow uploading even if a matching title already exists")
-    parser.add_argument("--boost-existing", action="store_true", help="Boost already-uploaded channel Shorts (metadata, tags, playlist, poll comment)")
+    parser.add_argument("--boost-existing", action="store_true", help="Boost already-uploaded channel Shorts (SEO description, 5h trending #, tags, playlist, poll)")
     parser.add_argument("--boost-video", default=None, help="Specific YouTube video ID to boost")
     parser.add_argument("--limit", type=int, default=10, help="Max recent videos to boost with --boost-existing")
+    parser.add_argument("--no-force-seo", action="store_true", help="Skip rewriting existing long descriptions during --boost-existing")
+    parser.add_argument("--update-titles", action="store_true", help="Also shorten/reformat existing video titles during --boost-existing")
+    parser.add_argument("--trending-report", action="store_true", help="Print live 5-hour India trending hashtags and search suggestions")
     parser.add_argument("--auth-only", action="store_true", help="Authenticate and verify channel only")
     parser.add_argument("--reauth", action="store_true", help="Clear saved token.json and re-select channel")
     parser.add_argument("--boost-auth", action="store_true", help="Include youtube.force-ssl scope for playlist & comment boost")
@@ -661,8 +732,19 @@ def main() -> None:
             print_channel_info(yt)
             return
 
+        if args.trending_report:
+            yt = get_youtube_service()
+            snap = fetch_live_trending_hashtags(youtube=yt, hours=5, force_refresh=True)
+            print(json.dumps(snap, ensure_ascii=False, indent=2))
+            return
+
         if args.boost_existing or args.boost_video:
-            boosted = boost_existing_videos(video_id=args.boost_video, max_videos=args.limit)
+            boosted = boost_existing_videos(
+                video_id=args.boost_video,
+                max_videos=args.limit,
+                force_seo=not args.no_force_seo,
+                preserve_titles=not args.update_titles,
+            )
             print(f"BOOST COMPLETE! Updated/verified {len(boosted)} video(s).")
             return
 

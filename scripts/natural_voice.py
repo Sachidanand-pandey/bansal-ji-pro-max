@@ -239,7 +239,7 @@ def get_active_voice_provider(provider: str | None = None) -> str:
 
 
 def _try_gemini_tts(text: str, speaker_id: str, out_path: Path, emotion_hint: str = "") -> str | None:
-    """Synthesize expressive human-acting Indian Hinglish speech via Gemini 2.5 Flash TTS."""
+    """Synthesize expressive human-acting Indian Hinglish speech via Gemini Flash TTS."""
     global _GEMINI_QUOTA_EXHAUSTED
     if _GEMINI_QUOTA_EXHAUSTED:
         return None
@@ -248,8 +248,12 @@ def _try_gemini_tts(text: str, speaker_id: str, out_path: Path, emotion_hint: st
         return None
     voice_name, _base = GEMINI_VOICE_BY_SPEAKER.get(speaker_id.lower(), ("Puck", ""))
     direction = _build_emotion_direction(speaker_id, emotion_hint)
-    model = os.environ.get("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts").strip()
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    explicit_model = os.environ.get("GEMINI_TTS_MODEL", "").strip()
+    candidate_models = (
+        [explicit_model]
+        if explicit_model
+        else ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-2.5-flash-preview-tts"]
+    )
     prompt = f"[Voice Direction: {direction}]\nSay only the exact dialogue naturally in everyday Indian Hinglish:\n{text}"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
@@ -265,62 +269,67 @@ def _try_gemini_tts(text: str, speaker_id: str, out_path: Path, emotion_hint: st
     raw_pcm = out_path.with_suffix(".pcm")
     retry_waits = (5.0, 12.0, 22.0)
     try:
-        for attempt in range(len(retry_waits) + 1):
-            try:
-                req = urllib.request.Request(
-                    url,
-                    data=json.dumps(payload).encode("utf-8"),
-                    headers={"Content-Type": "application/json"},
-                    method="POST",
-                )
-                with urllib.request.urlopen(req, timeout=30) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                inline = data["candidates"][0]["content"]["parts"][0]["inlineData"]
-                audio_bytes = base64.b64decode(inline["data"])
-                mime = str(inline.get("mimeType", "")).lower()
-                if "mpeg" in mime or "mp3" in mime:
-                    out_path.write_bytes(audio_bytes)
-                    return f"GeminiTTS:{voice_name}"
-                raw_pcm.write_bytes(audio_bytes)
-                sr = 24000
-                if "rate=" in mime:
-                    try:
-                        sr = int(mime.split("rate=")[1].split(";")[0].strip())
-                    except Exception:
-                        sr = 24000
-                if _convert_raw_to_mp3(
-                    raw_pcm,
-                    out_path,
-                    is_pcm_s16le=("pcm" in mime or "l16" in mime),
-                    sample_rate=sr,
-                ):
-                    return f"GeminiTTS:{voice_name}"
-                return None
-            except urllib.error.HTTPError as exc:
-                err_txt = ""
+        for model in candidate_models:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+            for attempt in range(len(retry_waits) + 1):
                 try:
-                    err_txt = exc.read().decode("utf-8", errors="replace")[:220]
-                except Exception:
-                    pass
-                if exc.code == 429:
-                    if "PerDay" in err_txt or '"limit": 0' in err_txt or "limit: 0" in err_txt:
-                        _GEMINI_QUOTA_EXHAUSTED = True
-                        print(f"  [Voice] Gemini TTS daily/tier quota reached; switching cleanly ({err_txt[:120]})")
-                        return None
-                    if attempt < len(retry_waits):
-                        wait_s = retry_waits[attempt]
-                        print(f"  [Voice] Gemini TTS rate-limited (429); waiting {wait_s:.0f}s to keep natural voice...")
-                        time.sleep(wait_s)
+                    req = urllib.request.Request(
+                        url,
+                        data=json.dumps(payload).encode("utf-8"),
+                        headers={"Content-Type": "application/json"},
+                        method="POST",
+                    )
+                    with urllib.request.urlopen(req, timeout=30) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
+                    inline = data["candidates"][0]["content"]["parts"][0]["inlineData"]
+                    audio_bytes = base64.b64decode(inline["data"])
+                    mime = str(inline.get("mimeType", "")).lower()
+                    if "mpeg" in mime or "mp3" in mime:
+                        out_path.write_bytes(audio_bytes)
+                        return f"GeminiTTS:{voice_name}"
+                    raw_pcm.write_bytes(audio_bytes)
+                    sr = 24000
+                    if "rate=" in mime:
+                        try:
+                            sr = int(mime.split("rate=")[1].split(";")[0].strip())
+                        except Exception:
+                            sr = 24000
+                    if _convert_raw_to_mp3(
+                        raw_pcm,
+                        out_path,
+                        is_pcm_s16le=("pcm" in mime or "l16" in mime),
+                        sample_rate=sr,
+                    ):
+                        return f"GeminiTTS:{voice_name}"
+                    return None
+                except urllib.error.HTTPError as exc:
+                    err_txt = ""
+                    try:
+                        err_txt = exc.read().decode("utf-8", errors="replace")[:220]
+                    except Exception:
+                        pass
+                    if exc.code == 404:
+                        print(f"  [Voice] Model {model} unavailable (404); trying next TTS model...")
+                        break
+                    if exc.code == 429:
+                        if "PerDay" in err_txt or '"limit": 0' in err_txt or "limit: 0" in err_txt:
+                            print(f"  [Voice] Quota reached for {model}; trying fallback...")
+                            break
+                        if attempt < len(retry_waits):
+                            wait_s = retry_waits[attempt]
+                            print(f"  [Voice] Gemini TTS rate-limited (429); waiting {wait_s:.0f}s to keep natural voice...")
+                            time.sleep(wait_s)
+                            continue
+                        break
+                    print(f"  [Voice] Gemini TTS ({model}) HTTP {exc.code} ({err_txt})")
+                    return None
+                except Exception as exc:
+                    if attempt < 1:
+                        time.sleep(2.0)
                         continue
-                    _GEMINI_QUOTA_EXHAUSTED = True
-                print(f"  [Voice] Gemini TTS HTTP {exc.code} ({err_txt})")
-                return None
-            except Exception as exc:
-                if attempt < 1:
-                    time.sleep(2.0)
-                    continue
-                print(f"  [Voice] Gemini TTS unavailable ({exc})")
-                return None
+                    print(f"  [Voice] Gemini TTS unavailable ({exc})")
+                    return None
+        _GEMINI_QUOTA_EXHAUSTED = True
     finally:
         if raw_pcm.exists():
             raw_pcm.unlink(missing_ok=True)

@@ -223,6 +223,69 @@ def _build_emotion_direction(speaker_id: str, emotion_hint: str = "") -> str:
 
 
 _GEMINI_QUOTA_EXHAUSTED = False
+_DISCOVERED_MODELS_CACHE: dict[tuple[str, str], list[str]] = {}
+
+
+def _gemini_model_rank(name: str, kind: str) -> tuple:
+    low = name.lower()
+    ver_match = re.search(r"gemini-(\d+(?:\.\d+)?)", low)
+    ver = float(ver_match.group(1)) if ver_match else 0.0
+    is_flash = 1 if "flash" in low else 0
+    is_lite = 1 if "lite" in low else 0
+    is_preview = 1 if ("preview" in low or "exp" in low) else 0
+    if kind == "tts":
+        return (1 if "tts" in low else 0, ver, is_flash, -is_lite, -is_preview)
+    return (is_flash, ver, -is_lite, -is_preview)
+
+
+def discover_gemini_models(api_key: str, kind: str = "text") -> list[str]:
+    """Query live Gemini v1beta models enabled on api_key to avoid 404s from retired model IDs."""
+    defaults = (
+        ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts", "gemini-2.5-flash-tts"]
+        if kind == "tts"
+        else ["gemini-2.5-flash", "gemini-3-flash-preview", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+    )
+    if not api_key:
+        return defaults
+    cache_key = (api_key[-8:], kind)
+    if cache_key in _DISCOVERED_MODELS_CACHE:
+        return _DISCOVERED_MODELS_CACHE[cache_key]
+
+    discovered: list[str] = []
+    try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
+        req = urllib.request.Request(url, method="GET")
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        for m in data.get("models", []) or []:
+            methods = m.get("supportedGenerationMethods") or []
+            if "generateContent" not in methods:
+                continue
+            short_name = str(m.get("name", "")).split("/")[-1].strip()
+            low = short_name.lower()
+            if not low.startswith("gemini-"):
+                continue
+            if kind == "tts":
+                if "tts" in low:
+                    discovered.append(short_name)
+            else:
+                if any(bad in low for bad in ("tts", "image", "imagen", "veo", "embedding", "aqa", "robotics", "audio", "live", "computer")):
+                    continue
+                discovered.append(short_name)
+    except Exception:
+        discovered = []
+
+    discovered.sort(key=lambda n: _gemini_model_rank(n, kind), reverse=True)
+    merged: list[str] = []
+    seen: set[str] = set()
+    for name in [*discovered, *defaults]:
+        if name not in seen:
+            seen.add(name)
+            merged.append(name)
+    _DISCOVERED_MODELS_CACHE[cache_key] = merged
+    if discovered:
+        print(f"  [Gemini] Active {kind} models on key: {', '.join(discovered[:4])}")
+    return merged
 
 
 def get_active_voice_provider(provider: str | None = None) -> str:
@@ -249,11 +312,7 @@ def _try_gemini_tts(text: str, speaker_id: str, out_path: Path, emotion_hint: st
     voice_name, _base = GEMINI_VOICE_BY_SPEAKER.get(speaker_id.lower(), ("Puck", ""))
     direction = _build_emotion_direction(speaker_id, emotion_hint)
     explicit_model = os.environ.get("GEMINI_TTS_MODEL", "").strip()
-    candidate_models = (
-        [explicit_model]
-        if explicit_model
-        else ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-2.5-flash-preview-tts"]
-    )
+    candidate_models = [explicit_model] if explicit_model else discover_gemini_models(api_key, kind="tts")
     prompt = f"[Voice Direction: {direction}]\nSay only the exact dialogue naturally in everyday Indian Hinglish:\n{text}"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],

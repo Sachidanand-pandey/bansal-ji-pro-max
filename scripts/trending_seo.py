@@ -979,16 +979,27 @@ def _try_ai_seo_summary(
     )
     try:
         if gemini_key:
-            model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
-            body = json.dumps({
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.6, "maxOutputTokens": 180},
-            }).encode("utf-8")
-            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
-            with urllib.request.urlopen(req, timeout=12) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            txt = str(data["candidates"][0]["content"]["parts"][0]["text"]).strip()
+            from scripts.natural_voice import discover_gemini_models
+
+            explicit = os.environ.get("GEMINI_MODEL", "").strip()
+            txt = ""
+            for model in ([explicit] if explicit else discover_gemini_models(gemini_key, kind="text")[:3]):
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
+                body = json.dumps({
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"temperature": 0.6, "maxOutputTokens": 180},
+                }).encode("utf-8")
+                req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
+                try:
+                    with urllib.request.urlopen(req, timeout=12) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
+                    txt = str(data["candidates"][0]["content"]["parts"][0]["text"]).strip()
+                    if txt:
+                        break
+                except urllib.error.HTTPError as http_exc:
+                    if http_exc.code in (404, 429):
+                        continue
+                    raise
         else:
             is_groq = bool(groq_key)
             key = groq_key if is_groq else openai_key

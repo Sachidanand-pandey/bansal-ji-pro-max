@@ -2250,20 +2250,34 @@ def _try_generate_ai_episode(
     try:
         raw_content = ""
         if gemini_key:
-            model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
-            resp = _http_post_json(
-                url,
-                {
-                    "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {
-                        "temperature": 1.0,
-                        "responseMimeType": "application/json",
-                    },
-                },
-                {"Content-Type": "application/json"},
-            )
-            raw_content = resp["candidates"][0]["content"]["parts"][0]["text"]
+            from scripts.natural_voice import discover_gemini_models
+
+            explicit = os.environ.get("GEMINI_MODEL", "").strip()
+            candidates = [explicit] if explicit else discover_gemini_models(gemini_key, kind="text")[:4]
+            last_err: Exception | None = None
+            for model in candidates:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
+                try:
+                    resp = _http_post_json(
+                        url,
+                        {
+                            "contents": [{"parts": [{"text": prompt}]}],
+                            "generationConfig": {
+                                "temperature": 1.0,
+                                "responseMimeType": "application/json",
+                            },
+                        },
+                        {"Content-Type": "application/json"},
+                    )
+                    raw_content = resp["candidates"][0]["content"]["parts"][0]["text"]
+                    break
+                except urllib.error.HTTPError as http_exc:
+                    last_err = http_exc
+                    if http_exc.code in (404, 429):
+                        continue
+                    raise
+            if not raw_content and last_err is not None:
+                raise last_err
         elif groq_key or openai_key:
             is_groq = bool(groq_key)
             api_key = groq_key if is_groq else openai_key

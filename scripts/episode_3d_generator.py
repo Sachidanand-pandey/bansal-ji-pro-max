@@ -3040,8 +3040,10 @@ async def _synthesize_shot_voice(
     pitch: str,
     out_path: Path,
     speaker_id: str = "",
+    hinglish_text: str = "",
+    emotion_hint: str = "",
 ) -> str:
-    """Synthesize natural human-warm speech with gentle prosody and studio EQ polish."""
+    """Synthesize natural human-warm speech with conversational Hinglish and emotion acting."""
     from scripts.natural_voice import synthesize_natural_voice
 
     return await synthesize_natural_voice(
@@ -3051,10 +3053,15 @@ async def _synthesize_shot_voice(
         pitch=pitch,
         out_path=out_path,
         speaker_id=speaker_id,
+        hinglish_text=hinglish_text,
+        emotion_hint=emotion_hint,
     )
 
 
 async def generate_3d_voices(episode: dict, audio_dir: Path) -> list[Path]:
+    from scripts.natural_voice import get_active_voice_provider
+
+    print(f"  [Voice] Engine: {get_active_voice_provider()}")
     audio_dir.mkdir(parents=True, exist_ok=True)
     for old_file in audio_dir.glob("shot_*.mp3"):
         old_file.unlink()
@@ -3073,6 +3080,13 @@ async def generate_3d_voices(episode: dict, audio_dir: Path) -> list[Path]:
         out_path = audio_dir / f"shot_{idx:02d}.mp3"
         sp_id = shot["speaker"]
         style = SPEAKER_STYLE.get(sp_id) or char_voice_map.get(sp_id) or SPEAKER_STYLE["narrator"]
+        sp_expr = ""
+        if isinstance(shot.get("expr"), dict):
+            sp_expr = str(shot["expr"].get(sp_id, ""))
+        sp_pose = ""
+        if isinstance(shot.get("poses"), dict):
+            sp_pose = str(shot["poses"].get(sp_id, ""))
+        emotion_hint = f"{sp_expr} {sp_pose}".strip()
         used_voice = await _synthesize_shot_voice(
             shot["voice_text"],
             style["voice"],
@@ -3080,6 +3094,8 @@ async def generate_3d_voices(episode: dict, audio_dir: Path) -> list[Path]:
             style["pitch"],
             out_path,
             speaker_id=sp_id,
+            hinglish_text=str(shot.get("text") or ""),
+            emotion_hint=emotion_hint,
         )
         generated.append(out_path)
         print(f"  [Audio] {out_path.name} -> {shot['speaker_name']} ({used_voice})")

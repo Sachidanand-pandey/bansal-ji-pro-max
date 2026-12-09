@@ -1,14 +1,12 @@
-"""Natural Voice Synthesis & Studio Broadcast Polish for Malik Ji Pro Max.
+"""Natural Human-Like Indian Hinglish Voice Engine for Malik Ji Pro Max.
 
-Replaces harsh/robotic TTS pitch warping with:
-1. Natural conversational pacing (+1% to +7%) and gentle pitch offsets (-3Hz to +3Hz max).
-2. Studio vocal warmth FFmpeg chain (48kHz, warm low-mid body, -2.8dB de-harshness at 3.2kHz,
-   gentle -50dB breath-preserving trim, smooth compression, and fade-in).
-3. Optional ultra-natural AI voice acting tiers when API keys are configured:
-   - ElevenLabs (`ELEVENLABS_API_KEY`)
-   - OpenAI Expressive TTS (`OPENAI_API_KEY`, `gpt-4o-mini-tts`)
-   - Gemini 2.5 Flash TTS (`GEMINI_API_KEY`, `gemini-2.5-flash-preview-tts`)
-   with automatic per-shot fallback to warm Studio Edge-TTS.
+Supports real conversational Indian voices across tiered providers:
+1. Sarvam AI Bulbul (`SARVAM_API_KEY`): Native Indian Hinglish conversational voices.
+2. ElevenLabs (`ELEVENLABS_API_KEY`): Multilingual expressive voice acting.
+3. OpenAI Expressive TTS (`OPENAI_API_KEY`, `gpt-4o-mini-tts`): Acting-prompted Hinglish speech.
+4. Gemini 2.5 Flash TTS (`GEMINI_API_KEY`, `gemini-2.5-flash-preview-tts`): Expressive Hinglish acting
+   enabled automatically in `auto` mode when GEMINI_API_KEY is configured (with 429 retry/backoff).
+5. Free fallback: Studio-warmed Edge-TTS (`hi-IN-MadhurNeural` / `hi-IN-SwaraNeural`).
 """
 
 from __future__ import annotations
@@ -19,6 +17,7 @@ import json
 import os
 import re
 import subprocess
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -27,14 +26,42 @@ import edge_tts
 
 from scripts.shorts_algorithm import _find_ffmpeg_optional
 
-# Gemini 2.5 Flash TTS expressive speaker mapping
+# Sarvam AI Bulbul v3 native Indian conversational speaker mapping
+SARVAM_VOICE_BY_SPEAKER: dict[str, tuple[str, float]] = {
+    "narrator": ("aditya", 1.05),
+    "malik": ("shubh", 1.02),
+    "chintu": ("rohan", 1.06),
+    "tanvi": ("kavya", 1.04),
+    "mona": ("simran", 1.05),
+    "chacha": ("rahul", 0.96),
+}
+
+# Gemini 2.5 Flash TTS expressive Hinglish character acting profiles
 GEMINI_VOICE_BY_SPEAKER: dict[str, tuple[str, str]] = {
-    "narrator": ("Achird", "Energetic, witty Indian Hindi comedy storyteller; natural conversational pace, crisp pauses."),
-    "malik": ("Orus", "Confident, slightly dramatic cheapskate Indian office boss; natural Hindi comic timing, assertive."),
-    "chintu": ("Puck", "Youthful, stressed yet relatable Gen-Z Indian office employee; natural expressive conversational Hindi."),
-    "tanvi": ("Aoede", "Sharp, witty, smart female Indian corporate colleague; sarcastic yet natural conversational Hindi."),
-    "mona": ("Kore", "Expressive, dramatic female Indian personal assistant; lively natural conversational Hindi."),
-    "chacha": ("Fenrir", "Warm, calm, wise yet mischievous senior Indian office uncle; relaxed natural conversational Hindi."),
+    "narrator": (
+        "Achird",
+        "Speak like an energetic, funny young Indian reel storyteller chatting casually in Hinglish. Natural everyday Indian cadence, never like a newsreader.",
+    ),
+    "malik": (
+        "Orus",
+        "Speak like a dramatic, overconfident, kanjoos Indian office boss talking casually in Hinglish. Expressive Indian accent, crisp comic emphasis.",
+    ),
+    "chintu": (
+        "Puck",
+        "Speak like a stressed, relatable 23-year-old Indian guy in Mumbai/Delhi complaining casually to his boss in Hinglish. Super natural conversational flow.",
+    ),
+    "tanvi": (
+        "Aoede",
+        "Speak like a sharp, witty, sarcastic young Indian female colleague talking casually in Hinglish with natural Indian intonation.",
+    ),
+    "mona": (
+        "Kore",
+        "Speak like a lively, gossip-loving young Indian female office PA talking fast and expressively in casual Hinglish.",
+    ),
+    "chacha": (
+        "Fenrir",
+        "Speak like a chilled-out, humorous 55-year-old Indian office uncle talking in relaxed, witty Hinglish with a warm smile.",
+    ),
 }
 
 # OpenAI gpt-4o-mini-tts expressive speaker mapping
@@ -52,8 +79,9 @@ def polish_voice_audio(
     mp3_path: Path,
     speaker_id: str = "",
     ffmpeg_exe: str | None = None,
+    apply_de_robot_eq: bool = True,
 ) -> bool:
-    """Apply studio vocal warmth, de-robotize 3kHz metallic spike, and trim dead air gently."""
+    """Apply clean broadcast polish and gently trim leading/trailing dead air without clipping speech."""
     if not mp3_path.exists() or mp3_path.stat().st_size == 0:
         return False
     ffmpeg = ffmpeg_exe or _find_ffmpeg_optional()
@@ -61,24 +89,29 @@ def polish_voice_audio(
         return False
 
     sp = (speaker_id or "").strip().lower()
-    # Subtle per-character acoustic warmth so cast stays distinct without robotic pitch shifting
-    low_warmth_db = 2.8 if sp in ("chacha", "malik") else 1.8
-    presence_db = 1.2 if sp in ("narrator", "tanvi", "mona") else 0.4
+    low_warmth_db = 2.6 if sp in ("chacha", "malik") else 1.5
+    presence_db = 1.0 if sp in ("narrator", "tanvi", "mona") else 0.4
+
+    eq_steps = (
+        f"equalizer=f=175:t=q:w=1.2:g={low_warmth_db},"
+        "equalizer=f=3150:t=q:w=1.8:g=-2.6,"
+        f"equalizer=f=5200:t=q:w=1.6:g={presence_db},"
+        "equalizer=f=7500:t=q:w=1.4:g=-1.2,"
+        if apply_de_robot_eq
+        else ""
+    )
 
     filter_chain = (
         "aresample=48000,"
-        "highpass=f=82,"
-        f"equalizer=f=175:t=q:w=1.2:g={low_warmth_db},"
-        "equalizer=f=3150:t=q:w=1.8:g=-2.8,"
-        f"equalizer=f=5200:t=q:w=1.6:g={presence_db},"
-        "equalizer=f=7500:t=q:w=1.4:g=-1.5,"
+        "highpass=f=80,"
+        f"{eq_steps}"
         "silenceremove=start_periods=1:start_duration=0.015:start_threshold=-50dB,"
         "areverse,"
         "silenceremove=start_periods=1:start_duration=0.04:start_threshold=-50dB,"
         "areverse,"
-        "acompressor=threshold=-18dB:ratio=2.2:attack=12:release=120:makeup=1.4,"
+        "acompressor=threshold=-18dB:ratio=2.0:attack=12:release=120:makeup=1.3,"
         "alimiter=limit=0.92,"
-        "afade=t=in:d=0.012"
+        "afade=t=in:d=0.010"
     )
 
     tmp_path = mp3_path.with_name(f"{mp3_path.stem}_warm.mp3")
@@ -127,17 +160,97 @@ def _convert_raw_to_mp3(raw_path: Path, out_mp3: Path, is_pcm_s16le: bool = Fals
         return False
 
 
-def _try_gemini_tts(text: str, speaker_id: str, out_path: Path) -> str | None:
+def _try_sarvam_tts(text: str, speaker_id: str, out_path: Path) -> str | None:
+    """Synthesize native Indian conversational Hinglish via Sarvam AI Bulbul."""
+    api_key = os.environ.get("SARVAM_API_KEY", "").strip()
+    if not api_key:
+        return None
+    sp_low = speaker_id.lower()
+    default_speaker, default_pace = SARVAM_VOICE_BY_SPEAKER.get(sp_low, ("shubh", 1.03))
+    speaker = os.environ.get(f"SARVAM_SPEAKER_{sp_low.upper()}", "").strip() or default_speaker
+    model = os.environ.get("SARVAM_TTS_MODEL", "bulbul:v3").strip()
+    payload = {
+        "text": text[:2400],
+        "language_code": "hi-IN",
+        "model": model,
+        "speaker": speaker,
+        "pace": default_pace,
+        "speech_sample_rate": 24000,
+    }
+    raw_wav = out_path.with_suffix(".wav")
+    try:
+        req = urllib.request.Request(
+            "https://api.sarvam.ai/text-to-speech",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "api-subscription-key": api_key,
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        audios = data.get("audios") or []
+        if not audios:
+            return None
+        raw_wav.write_bytes(base64.b64decode(audios[0]))
+        if _convert_raw_to_mp3(raw_wav, out_path, is_pcm_s16le=False):
+            return f"Sarvam:{speaker}"
+    except Exception as exc:
+        print(f"  [Voice] Sarvam TTS skipped ({exc})")
+    finally:
+        if raw_wav.exists():
+            raw_wav.unlink(missing_ok=True)
+    return None
+
+
+def _build_emotion_direction(speaker_id: str, emotion_hint: str = "") -> str:
+    _voice_name, base_style = GEMINI_VOICE_BY_SPEAKER.get(
+        speaker_id.lower(),
+        ("Puck", "Speak like a natural Indian office comedy character talking casually in Hinglish."),
+    )
+    hint = (emotion_hint or "").lower()
+    mood_add = ""
+    if "angry" in hint or "scold" in hint or "fist" in hint:
+        mood_add = " Sound genuinely annoyed and dramatic."
+    elif "shocked" in hint or "panic" in hint:
+        mood_add = " Sound shocked and panicked."
+    elif "tired" in hint or "plead" in hint or "facepalm" in hint:
+        mood_add = " Sound exhausted, pleading, and helpless."
+    elif "smug" in hint or "hype" in hint or "sigma" in hint:
+        mood_add = " Sound smug, playful, and cheeky."
+    return f"{base_style}{mood_add}"
+
+
+_GEMINI_QUOTA_EXHAUSTED = False
+
+
+def get_active_voice_provider(provider: str | None = None) -> str:
+    chosen = (provider or os.environ.get("TTS_PROVIDER", "auto")).strip().lower()
+    if chosen in ("auto", "sarvam") and os.environ.get("SARVAM_API_KEY", "").strip():
+        return "Sarvam AI Bulbul (Native Indian Hinglish)"
+    if chosen in ("auto", "elevenlabs") and os.environ.get("ELEVENLABS_API_KEY", "").strip():
+        return "ElevenLabs Multilingual"
+    if chosen in ("auto", "openai") and os.environ.get("OPENAI_API_KEY", "").strip():
+        return "OpenAI Expressive TTS (gpt-4o-mini-tts)"
+    if chosen in ("auto", "gemini") and os.environ.get("GEMINI_API_KEY", "").strip() and not _GEMINI_QUOTA_EXHAUSTED:
+        return "Gemini 2.5 Flash TTS (Expressive Hinglish)"
+    return "Edge-TTS Studio Warm (add SARVAM_API_KEY or GEMINI_API_KEY for real human Indian acting voices)"
+
+
+def _try_gemini_tts(text: str, speaker_id: str, out_path: Path, emotion_hint: str = "") -> str | None:
+    """Synthesize expressive human-acting Indian Hinglish speech via Gemini 2.5 Flash TTS."""
+    global _GEMINI_QUOTA_EXHAUSTED
+    if _GEMINI_QUOTA_EXHAUSTED:
+        return None
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         return None
-    voice_name, style_note = GEMINI_VOICE_BY_SPEAKER.get(
-        speaker_id.lower(),
-        ("Puck", "Expressive, natural Indian Hindi comedy character."),
-    )
+    voice_name, _base = GEMINI_VOICE_BY_SPEAKER.get(speaker_id.lower(), ("Puck", ""))
+    direction = _build_emotion_direction(speaker_id, emotion_hint)
     model = os.environ.get("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts").strip()
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-    prompt = f"{style_note} Say this line naturally in Indian Hindi/Hinglish without sounding robotic: {text}"
+    prompt = f"[Voice Direction: {direction}]\nSay only the exact dialogue naturally in everyday Indian Hinglish:\n{text}"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
@@ -150,39 +263,71 @@ def _try_gemini_tts(text: str, speaker_id: str, out_path: Path) -> str | None:
         },
     }
     raw_pcm = out_path.with_suffix(".pcm")
+    retry_waits = (5.0, 12.0, 22.0)
     try:
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=25) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        inline = data["candidates"][0]["content"]["parts"][0]["inlineData"]
-        audio_bytes = base64.b64decode(inline["data"])
-        mime = str(inline.get("mimeType", "")).lower()
-        if "mpeg" in mime or "mp3" in mime:
-            out_path.write_bytes(audio_bytes)
-            return f"Gemini:{voice_name}"
-        raw_pcm.write_bytes(audio_bytes)
-        sr = 24000
-        if "rate=" in mime:
+        for attempt in range(len(retry_waits) + 1):
             try:
-                sr = int(mime.split("rate=")[1].split(";")[0].strip())
-            except Exception:
+                req = urllib.request.Request(
+                    url,
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                inline = data["candidates"][0]["content"]["parts"][0]["inlineData"]
+                audio_bytes = base64.b64decode(inline["data"])
+                mime = str(inline.get("mimeType", "")).lower()
+                if "mpeg" in mime or "mp3" in mime:
+                    out_path.write_bytes(audio_bytes)
+                    return f"GeminiTTS:{voice_name}"
+                raw_pcm.write_bytes(audio_bytes)
                 sr = 24000
-        if _convert_raw_to_mp3(raw_pcm, out_path, is_pcm_s16le=("pcm" in mime or "l16" in mime), sample_rate=sr):
-            return f"Gemini:{voice_name}"
-    except Exception:
-        pass
+                if "rate=" in mime:
+                    try:
+                        sr = int(mime.split("rate=")[1].split(";")[0].strip())
+                    except Exception:
+                        sr = 24000
+                if _convert_raw_to_mp3(
+                    raw_pcm,
+                    out_path,
+                    is_pcm_s16le=("pcm" in mime or "l16" in mime),
+                    sample_rate=sr,
+                ):
+                    return f"GeminiTTS:{voice_name}"
+                return None
+            except urllib.error.HTTPError as exc:
+                err_txt = ""
+                try:
+                    err_txt = exc.read().decode("utf-8", errors="replace")[:220]
+                except Exception:
+                    pass
+                if exc.code == 429:
+                    if "PerDay" in err_txt or '"limit": 0' in err_txt or "limit: 0" in err_txt:
+                        _GEMINI_QUOTA_EXHAUSTED = True
+                        print(f"  [Voice] Gemini TTS daily/tier quota reached; switching cleanly ({err_txt[:120]})")
+                        return None
+                    if attempt < len(retry_waits):
+                        wait_s = retry_waits[attempt]
+                        print(f"  [Voice] Gemini TTS rate-limited (429); waiting {wait_s:.0f}s to keep natural voice...")
+                        time.sleep(wait_s)
+                        continue
+                    _GEMINI_QUOTA_EXHAUSTED = True
+                print(f"  [Voice] Gemini TTS HTTP {exc.code} ({err_txt})")
+                return None
+            except Exception as exc:
+                if attempt < 1:
+                    time.sleep(2.0)
+                    continue
+                print(f"  [Voice] Gemini TTS unavailable ({exc})")
+                return None
     finally:
         if raw_pcm.exists():
             raw_pcm.unlink(missing_ok=True)
     return None
 
 
-def _try_openai_tts(text: str, speaker_id: str, out_path: Path) -> str | None:
+def _try_openai_tts(text: str, speaker_id: str, out_path: Path, emotion_hint: str = "") -> str | None:
     api_key = os.environ.get("OPENAI_API_KEY", "").strip()
     if not api_key:
         return None
@@ -195,10 +340,7 @@ def _try_openai_tts(text: str, speaker_id: str, out_path: Path) -> str | None:
         "response_format": "mp3",
     }
     if "gpt-4o-mini-tts" in model:
-        payload["instructions"] = (
-            "Speak naturally in expressive Indian Hindi/Hinglish comedy style with human breathing, "
-            "warm conversational tone, and clear comic timing."
-        )
+        payload["instructions"] = _build_emotion_direction(speaker_id, emotion_hint)
     try:
         req = urllib.request.Request(
             "https://api.openai.com/v1/audio/speech",
@@ -214,8 +356,8 @@ def _try_openai_tts(text: str, speaker_id: str, out_path: Path) -> str | None:
         if len(audio_bytes) > 800:
             out_path.write_bytes(audio_bytes)
             return f"OpenAI:{voice_name}"
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"  [Voice] OpenAI TTS skipped ({exc})")
     return None
 
 
@@ -223,7 +365,6 @@ def _try_elevenlabs_tts(text: str, speaker_id: str, out_path: Path) -> str | Non
     api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
     if not api_key:
         return None
-    # Allow per-speaker voice ID env override (e.g. ELEVENLABS_VOICE_MALIK) or default ELEVENLABS_VOICE_ID
     sp_env = f"ELEVENLABS_VOICE_{speaker_id.upper()}"
     voice_id = os.environ.get(sp_env, "").strip() or os.environ.get("ELEVENLABS_VOICE_ID", "").strip()
     if not voice_id:
@@ -232,9 +373,9 @@ def _try_elevenlabs_tts(text: str, speaker_id: str, out_path: Path) -> str | Non
         "text": text,
         "model_id": os.environ.get("ELEVENLABS_MODEL_ID", "eleven_multilingual_v2").strip(),
         "voice_settings": {
-            "stability": 0.42,
+            "stability": 0.40,
             "similarity_boost": 0.78,
-            "style": 0.45,
+            "style": 0.50,
             "use_speaker_boost": True,
         },
     }
@@ -254,14 +395,13 @@ def _try_elevenlabs_tts(text: str, speaker_id: str, out_path: Path) -> str | Non
         if len(audio_bytes) > 800:
             out_path.write_bytes(audio_bytes)
             return f"ElevenLabs:{voice_id[:8]}"
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"  [Voice] ElevenLabs TTS skipped ({exc})")
     return None
 
 
-def _prepare_natural_tts_text(voice_text: str) -> str:
-    """Enhance punctuation spacing slightly so neural TTS pauses naturally without rushing."""
-    clean = " ".join(str(voice_text or "").split()).strip()
+def _prepare_natural_tts_text(raw_text: str) -> str:
+    clean = " ".join(str(raw_text or "").split()).strip()
     return re.sub(r"\s*\.{3,}\s*", ", ", clean)
 
 
@@ -272,47 +412,54 @@ async def synthesize_natural_voice(
     pitch: str,
     out_path: Path,
     speaker_id: str = "",
+    hinglish_text: str = "",
+    emotion_hint: str = "",
     provider: str | None = None,
     retry_delays: tuple[float, ...] = (1.5, 3.0, 5.0),
 ) -> str:
-    """Synthesize natural-sounding speech using configured AI provider or warm Studio Edge-TTS."""
+    """Synthesize conversational Indian speech via Sarvam/ElevenLabs/OpenAI/Gemini or Edge-TTS."""
     chosen_provider = (provider or os.environ.get("TTS_PROVIDER", "auto")).strip().lower()
-    natural_text = _prepare_natural_tts_text(voice_text)
+    # Human-level AI models sound far more authentic on natural Hinglish text; Edge-TTS hi-IN needs Devanagari.
+    ai_text = _prepare_natural_tts_text(hinglish_text or voice_text)
+    edge_text = _prepare_natural_tts_text(voice_text or hinglish_text)
+
+    if chosen_provider in ("auto", "sarvam") and os.environ.get("SARVAM_API_KEY"):
+        used = await asyncio.to_thread(_try_sarvam_tts, ai_text, speaker_id, out_path)
+        if used:
+            polish_voice_audio(out_path, speaker_id=speaker_id, apply_de_robot_eq=False)
+            return used
 
     if chosen_provider in ("auto", "elevenlabs") and os.environ.get("ELEVENLABS_API_KEY"):
-        used = await asyncio.to_thread(_try_elevenlabs_tts, natural_text, speaker_id, out_path)
+        used = await asyncio.to_thread(_try_elevenlabs_tts, ai_text, speaker_id, out_path)
         if used:
-            polish_voice_audio(out_path, speaker_id=speaker_id)
+            polish_voice_audio(out_path, speaker_id=speaker_id, apply_de_robot_eq=False)
             return used
 
     if chosen_provider in ("auto", "openai") and os.environ.get("OPENAI_API_KEY"):
-        used = await asyncio.to_thread(_try_openai_tts, natural_text, speaker_id, out_path)
+        used = await asyncio.to_thread(_try_openai_tts, ai_text, speaker_id, out_path, emotion_hint)
         if used:
-            polish_voice_audio(out_path, speaker_id=speaker_id)
+            polish_voice_audio(out_path, speaker_id=speaker_id, apply_de_robot_eq=False)
             return used
 
-    use_gemini_tts = chosen_provider == "gemini" or (
-        chosen_provider == "auto" and os.environ.get("USE_GEMINI_TTS", "").strip() == "1"
-    )
-    if use_gemini_tts and os.environ.get("GEMINI_API_KEY"):
-        used = await asyncio.to_thread(_try_gemini_tts, natural_text, speaker_id, out_path)
+    if chosen_provider in ("auto", "gemini") and os.environ.get("GEMINI_API_KEY"):
+        used = await asyncio.to_thread(_try_gemini_tts, ai_text, speaker_id, out_path, emotion_hint)
         if used:
-            polish_voice_audio(out_path, speaker_id=speaker_id)
+            polish_voice_audio(out_path, speaker_id=speaker_id, apply_de_robot_eq=False)
             return used
 
-    # Free high-clarity Studio Edge-TTS with gentle pitch/rate (zero metallic robot distortion)
+    # Free fallback: Studio-warmed Edge-TTS
     last_exc: Exception | None = None
     for attempt in range(1, len(retry_delays) + 3):
         try:
             if out_path.exists():
                 out_path.unlink()
             if attempt <= len(retry_delays) + 1:
-                communicate = edge_tts.Communicate(natural_text, edge_voice, rate=rate, pitch=pitch)
+                communicate = edge_tts.Communicate(edge_text, edge_voice, rate=rate, pitch=pitch)
             else:
-                communicate = edge_tts.Communicate(natural_text, edge_voice)
+                communicate = edge_tts.Communicate(edge_text, edge_voice)
             await asyncio.wait_for(communicate.save(str(out_path)), timeout=20)
             if out_path.exists() and out_path.stat().st_size > 0:
-                polish_voice_audio(out_path, speaker_id=speaker_id)
+                polish_voice_audio(out_path, speaker_id=speaker_id, apply_de_robot_eq=True)
                 return f"{edge_voice} (Studio Warm)"
             raise RuntimeError("Edge-TTS produced an empty audio file.")
         except Exception as exc:
@@ -325,9 +472,9 @@ async def synthesize_natural_voice(
     try:
         from gtts import gTTS
 
-        await asyncio.to_thread(lambda: gTTS(text=natural_text, lang="hi").save(str(out_path)))
+        await asyncio.to_thread(lambda: gTTS(text=edge_text, lang="hi").save(str(out_path)))
         if out_path.exists() and out_path.stat().st_size > 0:
-            polish_voice_audio(out_path, speaker_id=speaker_id)
+            polish_voice_audio(out_path, speaker_id=speaker_id, apply_de_robot_eq=True)
             return "gTTS (hi)"
     except Exception:
         pass

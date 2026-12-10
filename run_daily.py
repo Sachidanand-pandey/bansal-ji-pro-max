@@ -46,6 +46,11 @@ def main() -> None:
         action="store_true",
         help="Exit cleanly if a video was already uploaded to YouTube today (used by backup cron slots)",
     )
+    parser.add_argument(
+        "--one-youtube-per-day",
+        action="store_true",
+        help="Skip YouTube upload if 1 Short was already uploaded today (prevents YouTube burst throttling)",
+    )
     parser.add_argument("--force", action="store_true", help="Re-render even if today's MP4 exists")
     args = parser.parse_args()
 
@@ -66,6 +71,13 @@ def main() -> None:
             if ig_done and not skip_instagram and has_instagram_credentials():
                 print("Today's Instagram Reel is already uploaded; skipping Instagram.")
                 skip_instagram = True
+        elif args.one_youtube_per_day and not args.skip_upload and not skip_youtube:
+            if has_video_uploaded_today():
+                print(
+                    "YouTube already has 1 Short uploaded today; skipping extra YouTube upload "
+                    "to protect Shorts feed reach."
+                )
+                skip_youtube = True
         if mp4_path.exists() and not args.force:
             print(f"Today's 3D MP4 already exists: {mp4_path}")
         else:

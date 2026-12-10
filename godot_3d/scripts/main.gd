@@ -297,17 +297,17 @@ func _build_shorts_hud() -> void:
 	flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(flash_rect)
 
-	# Top Shorts Header: Sleek dark indigo brand pill + clean outlined episode title
+	# Top Shorts Header: Positioned cleanly inside 9:16 mobile safe zone (clear of top status bar)
 	var top_box := VBoxContainer.new()
 	top_box.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top_box.offset_top = 26
-	top_box.offset_left = 20
-	top_box.offset_right = -20
+	top_box.offset_top = 62
+	top_box.offset_left = 26
+	top_box.offset_right = -26
 	top_box.add_theme_constant_override("separation", 6)
 	top_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(top_box)
 
-	var brand_pill := _make_pill_label("MALIK JI PRO MAX", Color(0.11, 0.12, 0.25), Color(1.0, 0.88, 0.42), 16)
+	var brand_pill := _make_pill_label("MALIK JI PRO MAX", Color(0.11, 0.12, 0.25), Color(1.0, 0.88, 0.42), 15)
 	top_box.add_child(brand_pill)
 
 	title_lbl = Label.new()
@@ -315,17 +315,17 @@ func _build_shorts_hud() -> void:
 	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_lbl.add_theme_font_override("font", ui_font)
-	title_lbl.add_theme_font_size_override("font_size", 19)
-	title_lbl.add_theme_color_override("font_color", Color.WHITE)
-	title_lbl.add_theme_color_override("font_outline_color", Color(0.06, 0.06, 0.10))
-	title_lbl.add_theme_constant_override("outline_size", 7)
+	title_lbl.add_theme_font_size_override("font_size", 24)
+	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.90, 0.24))
+	title_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.04, 0.08))
+	title_lbl.add_theme_constant_override("outline_size", 9)
 	top_box.add_child(title_lbl)
 
 	# Floating Time-Skip / Context Double-Pill over live 3D scene (replaces full-screen blackout)
 	time_card_box = VBoxContainer.new()
 	time_card_box.set_anchors_preset(Control.PRESET_CENTER)
-	time_card_box.offset_top = 56
-	time_card_box.offset_bottom = 160
+	time_card_box.offset_top = -12
+	time_card_box.offset_bottom = 94
 	time_card_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	time_card_box.add_theme_constant_override("separation", 8)
 	time_card_box.visible = false
@@ -375,11 +375,11 @@ func _build_shorts_hud() -> void:
 	time_card_sub_lbl.modulate = Color(0.14, 0.14, 0.20)
 	time_card_sub_panel.add_child(time_card_sub_lbl)
 
-	# Tilted Reaction Stamp Pill (placed cleanly above speaker pill, clear of faces & badge!)
+	# Tilted Reaction Stamp Pill (placed cleanly above speaker pill, clear of faces & subtitle box)
 	stamp_panel = PanelContainer.new()
 	stamp_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	stamp_panel.offset_top = -345
-	stamp_panel.offset_bottom = -295
+	stamp_panel.offset_top = -388
+	stamp_panel.offset_bottom = -340
 	stamp_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	var st_style := StyleBoxFlat.new()
 	st_style.bg_color = Color(1.0, 0.93, 0.58)
@@ -396,17 +396,17 @@ func _build_shorts_hud() -> void:
 
 	stamp_lbl = Label.new()
 	stamp_lbl.add_theme_font_override("font", ui_font)
-	stamp_lbl.add_theme_font_size_override("font_size", 21)
+	stamp_lbl.add_theme_font_size_override("font_size", 20)
 	stamp_lbl.modulate = Color(0.14, 0.12, 0.18)
 	stamp_panel.add_child(stamp_lbl)
 
-	# Bottom Karaoke Subtitle Area (dead-center inside Shorts/Reels safe zone)
+	# Bottom Karaoke Subtitle Area (high-contrast pill box inside Shorts/Reels safe zone)
 	var sub_box := VBoxContainer.new()
 	sub_box.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	sub_box.offset_top = -262
-	sub_box.offset_bottom = -132
-	sub_box.offset_left = 24
-	sub_box.offset_right = -24
+	sub_box.offset_top = -316
+	sub_box.offset_bottom = -172
+	sub_box.offset_left = 34
+	sub_box.offset_right = -34
 	sub_box.add_theme_constant_override("separation", 6)
 	sub_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(sub_box)
@@ -433,18 +433,32 @@ func _build_shorts_hud() -> void:
 	speaker_lbl.modulate = Color(0.08, 0.08, 0.12)
 	speaker_badge.add_child(speaker_lbl)
 
+	var sub_pill := PanelContainer.new()
+	var sub_style := StyleBoxFlat.new()
+	sub_style.bg_color = Color(0.05, 0.06, 0.12, 0.80)
+	sub_style.border_color = Color(0.24, 0.28, 0.42, 0.85)
+	sub_style.set_border_width_all(2)
+	sub_style.set_corner_radius_all(14)
+	sub_style.content_margin_left = 14
+	sub_style.content_margin_right = 14
+	sub_style.content_margin_top = 8
+	sub_style.content_margin_bottom = 8
+	sub_pill.add_theme_stylebox_override("panel", sub_style)
+	sub_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sub_box.add_child(sub_pill)
+
 	subtitle_rtl = RichTextLabel.new()
 	subtitle_rtl.bbcode_enabled = true
 	subtitle_rtl.fit_content = true
 	subtitle_rtl.scroll_active = false
 	subtitle_rtl.add_theme_font_override("normal_font", ui_font)
 	subtitle_rtl.add_theme_font_override("bold_font", ui_font)
-	subtitle_rtl.add_theme_font_size_override("normal_font_size", 30)
-	subtitle_rtl.add_theme_font_size_override("bold_font_size", 30)
+	subtitle_rtl.add_theme_font_size_override("normal_font_size", 26)
+	subtitle_rtl.add_theme_font_size_override("bold_font_size", 26)
 	subtitle_rtl.add_theme_color_override("default_color", Color.WHITE)
-	subtitle_rtl.add_theme_color_override("font_outline_color", Color(0.04, 0.04, 0.06))
-	subtitle_rtl.add_theme_constant_override("outline_size", 11)
-	sub_box.add_child(subtitle_rtl)
+	subtitle_rtl.add_theme_color_override("font_outline_color", Color(0.03, 0.03, 0.06))
+	subtitle_rtl.add_theme_constant_override("outline_size", 9)
+	sub_pill.add_child(subtitle_rtl)
 
 	# Tiny bottom control hint (hidden in Movie Maker)
 	status_lbl = Label.new()
@@ -875,8 +889,8 @@ func _update_karaoke_subtitle(full_text: String, progress: float) -> void:
 		subtitle_rtl.text = ""
 		return
 
-	# Show short, punchy 4-5 word subtitle chunks (matching viral Shorts pacing)
-	var chunk_size := 5
+	# Show short, punchy 4-word subtitle chunks (matching viral Shorts pacing)
+	var chunk_size := 4
 	var active_global := mini(int(progress * float(words.size())), words.size() - 1)
 	var chunk_idx := active_global / chunk_size
 	var start_i := chunk_idx * chunk_size

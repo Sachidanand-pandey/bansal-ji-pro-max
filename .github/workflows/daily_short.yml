@@ -47,6 +47,16 @@ on:
         required: false
         default: false
         type: boolean
+      schedule_peak:
+        description: "Schedule YouTube upload to next peak IST Shorts window (08:15 / 13:10 / 19:30)"
+        required: false
+        default: true
+        type: boolean
+      allow_multiple_today:
+        description: "Allow uploading a 2nd YouTube Short today (not recommended - hurts Shorts feed)"
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: daily-3d-short
@@ -176,10 +186,18 @@ jobs:
           INPUT_SKIP_UPLOAD: ${{ inputs.skip_upload || false }}
           INPUT_SKIP_YOUTUBE: ${{ inputs.skip_youtube || false }}
           INPUT_SKIP_INSTAGRAM: ${{ inputs.skip_instagram || false }}
+          INPUT_SCHEDULE_PEAK: ${{ inputs.schedule_peak != false }}
+          INPUT_ALLOW_MULTIPLE_TODAY: ${{ inputs.allow_multiple_today || false }}
           EVENT_NAME: ${{ github.event_name }}
           HAS_CREDS: ${{ steps.yt-creds.outputs.has_creds }}
         run: |
           ARGS=(--force --privacy "$INPUT_PRIVACY" --pin-comment --playlist)
+          if [ "$INPUT_SCHEDULE_PEAK" = "true" ] && [ "$INPUT_PRIVACY" = "public" ]; then
+            ARGS+=(--schedule-peak)
+          fi
+          if [ "$INPUT_ALLOW_MULTIPLE_TODAY" != "true" ]; then
+            ARGS+=(--one-youtube-per-day)
+          fi
           if [ "$EVENT_NAME" = "schedule" ]; then
             ARGS+=(--skip-if-uploaded-today)
           fi

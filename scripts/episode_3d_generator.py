@@ -1425,9 +1425,129 @@ BRAINROT_ARCS = [
             "CHAI CLEANUP ☕",
         ),
     },
+    {
+        "slug": "client_surprise_visit",
+        "title": "US CLIENT OFFICE VISIT 🇺🇸",
+        "youtube_title": "Foreign client achanak office visit par aa gaya aur Chacha ne sab expose kar diya 😂 #Shorts",
+        "hook": (
+            "Alert! Foreign client bina bataye office visit par aa gaya... Malik Ji ke haath-paon phool gaye!",
+            "अलर्ट! फ़ॉरेन क्लाइंट बिना बताए ऑफ़िस विज़िट पर आ गया... मालिक जी के हाथ-पाँव फूल गए!",
+        ),
+        "malik_rule": (
+            "Sab chappal chhupao aur blank screen pe tez code type karne ki acting karo! Unicorn dikhna chahiye!",
+            "सब चप्पल छुपाओ और ब्लैंक स्क्रीन पर तेज़ कोड टाइप करने की एक्टिंग करो! यूनिकॉर्न दिखना चाहिए!",
+            "FAKE UNICORN 🦄",
+        ),
+        "monty_line": (
+            "Welcome client sir! Humari family mein koi leave nahi leta, sab sirf passion ke liye code karte hain!",
+            "वेलकम क्लाइंट सर! हमारी फ़ैमिली में कोई लीव नहीं लेता, सब सिर्फ़ पैशन के लिए कोड करते हैं!",
+            "HR FAKE ACCENT 🤡",
+        ),
+        "bunty_reply": (
+            "Sir client mera terminal zoom karke dekh raha hai... usme toh meri 'Hello World' wali error aa gayi!",
+            "सर क्लाइंट मेरा टर्मिनल ज़ूम करके देख रहा है... उसमें तो मेरी हैलो वर्ल्ड वाली एरर आ गई!",
+        ),
+        "shruti_burn": (
+            "Client ne Wi-Fi password maanga, Malik Ji ne usse bhi ₹500 ka VIP pass maang liya!",
+            "क्लाइंट ने वाई-फ़ाई पासवर्ड माँगा, मालिक जी ने उससे भी पाँच सौ रुपये का वीआईपी पास माँग लिया!",
+            "CLIENT SHOCKED 💀",
+        ),
+        "malik_double": (
+            "Yeh error nahi, humara naya AI cybersecurity firewall hai! Aap ₹10 lakh advance bhejiye!",
+            "यह एरर नहीं, हमारा नया एआई साइबरसिक्योरिटी फ़ायरवॉल है! आप दस लाख रुपये एडवांस भेजिए!",
+            "BLUFF LEVEL 100 🕶️",
+        ),
+        "chacha_twist": (
+            "Client ne meri adrak chai pee ke project cancel kiya aur mere saath tapri franchise khol li!",
+            "क्लाइंट ने मेरी अदरक चाय पीकर प्रोजेक्ट कैंसल किया और मेरे साथ टपरी फ़्रेंचाइज़ खोल ली!",
+            "TAPRI PARTNER ☕",
+        ),
+    },
+    {
+        "slug": "friday_deploy_crash",
+        "title": "FRIDAY DEPLOY BUG 💻",
+        "youtube_title": "Friday 6 baje coding bug ne poora production server uda diya 💀 #Shorts",
+        "hook": (
+            "Friday 5:59 PM! Bunty ne AI se copy kiya hua code bina test kiye live deploy kar diya!",
+            "फ़्राइडे पाँच बजकर उनसठ मिनट! बंटी ने एआई से कॉपी किया हुआ कोड बिना टेस्ट किए लाइव डिप्लॉय कर दिया!",
+        ),
+        "malik_rule": (
+            "Client ki website 404 dikha rahi hai! Jab tak bug fix na ho kisi ko weekend off nahi milega!",
+            "क्लाइंट की वेबसाइट फ़ोर ज़ीरो फ़ोर दिखा रही है! जब तक बग फ़िक्स न हो किसी को वीकेंड ऑफ़ नहीं मिलेगा!",
+            "PROD CRASH 🔥",
+        ),
+        "kajal_note": (
+            "Sir, error log mein sirf ek hi message aa raha hai: 'Bhagwan bharose deploy kiya gaya hai'!",
+            "सर, एरर लॉग में सिर्फ़ एक ही मैसेज आ रहा है: भगवान भरोसे डिप्लॉय किया गया है!",
+            "LOG EXPOSED 🚨",
+        ),
+        "bunty_reply": (
+            "Sir localhost pe ekdum makkhan chal raha tha... server ka mood kharab ho gaya shayad!",
+            "सर लोकलहोस्ट पर एकदम मक्खन चल रहा था... सर्वर का मूड ख़राब हो गया शायद!",
+        ),
+        "shruti_burn": (
+            "Git Blame mein Bunty ka naam dekh kar Senior Dev ne apna laptop hi switch off kar diya!",
+            "गिट ब्लेम में बंटी का नाम देखकर सीनियर डेव ने अपना लैपटॉप ही स्विच ऑफ़ कर दिया!",
+            "GIT BLAME 💀",
+        ),
+        "malik_double": (
+            "Koi roll-back nahi hoga! Live server pe hi ChatGPT khol ke live bug fix karo!",
+            "कोई रोल-बैक नहीं होगा! लाइव सर्वर पर ही चैटजीपीटी खोलकर लाइव बग फ़िक्स करो!",
+            "YOLO DEPLOY ⚡",
+        ),
+        "chacha_twist": (
+            "Maine toh office ke main router ka wire hi nikaal diya... ab zero error dikha raha hai!",
+            "मैंने तो ऑफ़िस के मेन राउटर का वायर ही निकाल दिया... अब ज़ीरो एरर दिखा रहा है!",
+            "ZERO ERRORS ☕",
+        ),
+    },
+    {
+        "slug": "ai_prompt_kaand",
+        "title": "AI SE CODING KAAND 🤖",
+        "youtube_title": "Developer ne AI se 10 sec mein coding karwayi aur boss ne salary kaat li 😂 #Shorts",
+        "hook": (
+            "Office mein AI revolution! Bunty ne 1 hafte ka coding sprint AI prompt se 10 second mein nipta diya!",
+            "ऑफ़िस में एआई रेवोल्यूशन! बंटी ने एक हफ़्ते का कोडिंग स्प्रिंट एआई प्रॉम्प्ट से दस सेकंड में निपटा दिया!",
+        ),
+        "malik_rule": (
+            "Agar AI ne itna jaldi code likha hai toh ab har developer roz 20 apps banayega — same salary mein!",
+            "अगर एआई ने इतना जल्दी कोड लिखा है तो अब हर डेवलपर रोज़ बीस ऐप्स बनाएगा — सेम सैलरी में!",
+            "10X WORKLOAD 📈",
+        ),
+        "monty_line": (
+            "Guys HR policy update! AI prompt use karne par salary ka 50% credit AI tool ko transfer hoga!",
+            "गाइज़ एचआर पॉलिसी अपडेट! एआई प्रॉम्प्ट यूज़ करने पर सैलरी का पचास परसेंट क्रेडिट एआई टूल को ट्रांसफ़र होगा!",
+            "AI TAX 50% 💸",
+        ),
+        "bunty_reply": (
+            "Sir AI ne code ke saath aapki kanjoosi pe 10 slide ki roast PPT bhi client ko bhej di!",
+            "सर एआई ने कोड के साथ आपकी कंजूसी पर दस स्लाइड की रोस्ट पीपीटी भी क्लाइंट को भेज दी!",
+        ),
+        "shruti_burn": (
+            "Prompt engineer banne chale the, ab AI ke bugs fix karne mein raat ke 2 baj rahe hain!",
+            "प्रॉम्प्ट इंजीनियर बनने चले थे, अब एआई के बग्स फ़िक्स करने में रात के दो बज रहे हैं!",
+            "AI BUGS PARADE 🤖",
+        ),
+        "malik_double": (
+            "Chup! AI ko prompt do: 'Salary freeze justify karne ke 5 motivational quotes likho'!",
+            "चुप! एआई को प्रॉम्प्ट दो: सैलरी फ़्रीज़ जस्टिफ़ाई करने के पाँच मोटिवेशनल कोट्स लिखो!",
+            "PROMPT BOSS 💀",
+        ),
+        "chacha_twist": (
+            "Maine AI se salary badhane ka script likhwaya... ab server har mahine mujhe bonus bhejta hai!",
+            "मैंने एआई से सैलरी बढ़ाने का स्क्रिप्ट लिखवाया... अब सर्वर हर महीने मुझे बोनस भेजता है!",
+            "CHACHA HACKED 💰",
+        ),
+    },
 ]
 
 DAILY_BRAINROT_ANGLES = [
+    "US client visiting office unannounced while staff hides snacks and acts busy",
+    "developer pushing AI-copied code directly to production on Friday 5:59 PM",
+    "Malik Ji forcing team to use AI tools to 10x work without salary hike",
+    "live coding demo crashing in front of foreign investor while Wi-Fi fails",
+    "junior dev fixing 1 bug and creating 99 errors right before client meeting",
+    "AI chatbot roasting Malik Ji's ₹0 budget and leaking salary spreadsheet",
     "office Wi-Fi bandwidth auction",
     "QR code on the office bathroom door",
     "Monday morning fake motivational speech",

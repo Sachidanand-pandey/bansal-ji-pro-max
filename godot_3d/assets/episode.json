@@ -1,47 +1,110 @@
 {
   "series": "MALIK JI PRO MAX",
   "date": "2026-12-10",
-  "slug": "monty_hr_rangoli_kaand",
-  "title": "MONTY HR KA RANGOLI SCAM • PART 1",
-  "bgm_mood": "quirky",
-  "location": "office",
+  "slug": "client_office_visit_kaand",
+  "title": "US CLIENT VISIT KAAND • PART 1",
+  "bgm_mood": "chaos",
+  "location": "meeting_room",
   "meeting_board": "Q4 BOARD MEETING\nTargets: +500%\nBudget: ₹500",
-  "notice_board": "HR NOTICE\nSalary Freeze!\nFun Friday Compulsory",
-  "characters": [],
-  "youtube_title": "Salary hike maangne par naya HR Monty Rangoli banane baitha... #hrmemes #shorts #youtubeshorts",
-  "youtube_description": "Office mein naya HR Monty aaya... bolta salary nahi, positive vibes dunga! Monty (HR): Guys good news! Increment ki jagah is Friday mega Rangoli competition hai!\nInterview ya HR ke saath aapka sabse funny moment kaunsa tha? Comment mein share karo! 📋👇\nMalik Ji Pro Max: daily 3D Hindi office comedy | Cast: Monty (HR) | Bunty | Shruti | Malik Ji (Boss) | Kajal (PA) | Chacha Ji\n\n#shorts #hrmemes #hindicomedy #officepolitics #toxicboss #corporatelife #jobinterview #officecomedy #appraisalseason #ytshorts #viralshorts #malikjipromax\n\n(hr interview comedy, hiring memes india, job interview funny hindi, intern vs boss comedy, hr interview comedy hindi, job hiring memes india, salary hike maangne par naya, office politics story, toxic boss story hindi, haan ji culture office, corporate life comedy, appraisal comedy hindi, salary hike memes, hindi comedy shorts, office comedy hindi, boss vs employee comedy, 3d cartoon comedy hindi, malik ji pro max, monty, bunty, shruti, malik ji, kajal, chacha ji, shorts, funny interview shorts, corporate hr jokes)",
+  "notice_board": "CLIENT VISIT ALERT!\nSab Busy Dikhna!\nChappal Hide Karo",
+  "characters": [
+    {
+      "id": "client_john",
+      "name": "CLIENT JOHN",
+      "label": "CLIENT JOHN",
+      "color": [
+        0.22,
+        0.72,
+        0.96
+      ],
+      "voice": "en-IN-PrabhatNeural",
+      "rate": "+4%",
+      "pitch": "-2Hz",
+      "role_style": "client",
+      "gender": "male",
+      "accent": [
+        0.22,
+        0.72,
+        0.96
+      ],
+      "skin": [
+        0.93,
+        0.78,
+        0.68
+      ],
+      "shirt": [
+        0.95,
+        0.96,
+        0.98
+      ],
+      "pants": [
+        0.14,
+        0.16,
+        0.22
+      ],
+      "shoes": [
+        0.12,
+        0.1,
+        0.12
+      ],
+      "hair": [
+        0.46,
+        0.32,
+        0.16
+      ],
+      "hair_style": "short",
+      "outfit_style": "blazer",
+      "glasses": true,
+      "tie": true,
+      "mustache": false,
+      "prop": "laptop",
+      "height_scale": 1.0,
+      "office_pos": [
+        -3.75,
+        0.0,
+        0.55
+      ],
+      "office_yaw": 22.0,
+      "office_seated": true,
+      "meeting_pos": [
+        -1.35,
+        0.0,
+        -1.4
+      ],
+      "meeting_yaw": 55.0,
+      "meeting_seated": true
+    }
+  ],
+  "youtube_title": "Foreign client office visit pe aaya aur bawal ho gaya 😂 #clientmeeting #shorts #youtubeshorts #funny",
+  "youtube_description": "Emergency! Foreign client John bina bataye office inspection par aa gaya! Malik Ji (Boss): Kajal! Sabko bolo blank terminal pe tez typing karein — unicorn startup dikhna chahiye!\nJab client office visit pe aata hai toh aapke boss bhi fake startup wala drama karte hain kya? Comment karo! 🤝👇\nMalik Ji Pro Max: daily 3D Hindi office comedy | Cast: Malik Ji (Boss) | Monty (HR) | Bunty | Client John | Shruti | Chacha Ji\n\n#shorts #clientmeeting #hindicomedy #officepolitics #toxicboss #corporatelife #officecomedy #officehumor #ytshorts #viralshorts #trendingshorts #malikjipromax\n\n(client visit office comedy, us client meeting funny hindi, indian it client drama, office inspection memes, client visit office comedy hindi, us client meeting funny shorts, foreign client office visit aaya, office politics story, toxic boss story hindi, haan ji culture office, corporate life comedy, corporate email memes, office meeting comedy, hindi comedy shorts, office comedy hindi, boss vs employee comedy, 3d cartoon comedy hindi, malik ji pro max, malik ji, monty, bunty, indian it office client drama, corporate client comedy)",
   "youtube_tags": [
-    "HR Interview Comedy",
-    "Hiring Memes India",
-    "Job Interview Funny Hindi",
-    "Intern vs Boss Comedy",
-    "hr interview comedy hindi",
-    "job hiring memes india",
-    "Salary hike maangne par naya",
+    "Client Visit Office Comedy",
+    "US Client Meeting Funny Hindi",
+    "Indian IT Client Drama",
+    "Office Inspection Memes",
+    "client visit office comedy hindi",
+    "us client meeting funny shorts",
+    "Foreign client office visit aaya",
     "office politics story",
     "toxic boss story hindi",
     "haan ji culture office",
     "corporate life comedy",
-    "Appraisal Comedy Hindi",
-    "Salary Hike Memes",
+    "Corporate Email Memes",
+    "Office Meeting Comedy",
     "hindi comedy shorts",
     "office comedy hindi",
     "boss vs employee comedy",
     "3d cartoon comedy hindi",
     "Malik Ji Pro Max",
-    "Monty",
-    "Bunty",
-    "Shruti",
     "Malik Ji",
-    "Kajal",
-    "Chacha Ji",
-    "Shorts"
+    "Monty",
+    "Bunty"
   ],
-  "instagram_caption": "Salary hike maangne par naya HR Monty Rangoli banane baitha diya 😂\nInterview ya HR ke saath aapka sabse funny moment kaunsa tha? Comment mein share karo! 📋👇\n\nLike ❤️ karo aur apne office group mein Share karo! 🔥\n📺 Full episodes on YouTube: https://youtube.com/@malikjipromax (Link in bio 🔗)\n🎭 Cast: Monty (HR) | Bunty | Shruti | Malik Ji (Boss) | Kajal (PA) | Chacha Ji\n\n#MalikJiProMax #HindiReels #OfficeComedy #CorporateMemes #DesiComedy #RelatableReels #ReelsIndia #HRMemes #JobInterview #3DAnimation",
+  "instagram_caption": "Foreign client office visit pe aaya aur bawal ho gaya 😂\nJab client office visit pe aata hai toh aapke boss bhi fake startup wala drama karte hain kya? Comment karo! 🤝👇\n\nLike ❤️ karo aur apne office group mein Share karo! 🔥\n📺 Full episodes on YouTube: https://youtube.com/@malikjipromax (Link in bio 🔗)\n🎭 Cast: Malik Ji (Boss) | Monty (HR) | Bunty | Client John | Shruti | Chacha Ji\n\n#MalikJiProMax #HindiReels #OfficeComedy #CorporateMemes #DesiComedy #RelatableReels #ReelsIndia #ClientMeeting #CorporateLife #3DAnimation",
   "shots": [
     {
       "index": 1,
-      "location": "office",
+      "location": "meeting_room",
       "speaker": "narrator",
       "speaker_name": "NARRATOR",
       "color": [
@@ -49,28 +112,28 @@
         0.97,
         0.98
       ],
-      "text": "Office mein naya HR Monty aaya... bolta salary nahi, positive vibes dunga!",
-      "voice_text": "ऑफ़िस में नया एचआर मोंटी आया... बोलता सैलरी नहीं, पॉज़िटिव वाइब्स दूँगा!",
-      "duration": 3.37,
+      "text": "Emergency! Foreign client John bina bataye office inspection par aa gaya!",
+      "voice_text": "इमरजेंसी! फ़ॉरेन क्लाइंट जॉन बिना बताए ऑफ़िस इंस्पेक्शन पर आ गया!",
+      "duration": 3.16,
       "cam_from": [
-        -1.85,
-        2.35,
-        4.15
+        -2.3,
+        2.3,
+        3.45
       ],
       "cam_to": [
-        1.65,
-        2.25,
-        3.85
+        2.0,
+        2.2,
+        3.25
       ],
       "look_from": [
-        -0.25,
-        1.05,
-        -1.35
+        -0.2,
+        1.08,
+        -0.8
       ],
       "look_to": [
-        0.25,
-        1.05,
-        -1.25
+        0.2,
+        1.08,
+        -0.8
       ],
       "fov_from": 50.0,
       "fov_to": 48.0,
@@ -82,7 +145,7 @@
       "expr": {},
       "actions": {},
       "poses": {
-        "monty": "hold_register",
+        "malik": "panic",
         "bunty": "typing",
         "shruti": "typing"
       },
@@ -90,75 +153,59 @@
       "look_targets": {},
       "shake": 0.0,
       "tilt": 0.0,
-      "flash": false,
-      "sfx": "whoosh",
-      "walks": [
-        {
-          "char": "monty",
-          "from": [
-            0.15,
-            0.0,
-            -2.0
-          ],
-          "to": [
-            0.15,
-            0.0,
-            0.3
-          ],
-          "face_cam": true
-        }
-      ]
+      "flash": true,
+      "sfx": "boom"
     },
     {
       "index": 2,
-      "location": "office",
-      "speaker": "monty",
-      "speaker_name": "MONTY (HR)",
+      "location": "meeting_room",
+      "speaker": "malik",
+      "speaker_name": "MALIK JI",
       "color": [
-        0.22,
-        0.8,
-        0.72
+        0.96,
+        0.78,
+        0.34
       ],
-      "text": "Guys good news! Increment ki jagah is Friday mega Rangoli competition hai!",
-      "voice_text": "गाइज़ गुड न्यूज़! इंक्रीमेंट की जगह इस फ़्राइडे मेगा रंगोली कॉम्पिटिशन है!",
-      "duration": 3.37,
+      "text": "Kajal! Sabko bolo blank terminal pe tez typing karein — unicorn startup dikhna chahiye!",
+      "voice_text": "काजल! सबको बोलो ब्लैंक टर्मिनल पर तेज़ टाइपिंग करें — यूनिकॉर्न स्टार्टअप दिखना चाहिए!",
+      "duration": 3.79,
       "cam_from": [
-        -1.51,
-        1.22,
-        0.29
+        -0.72,
+        1.26,
+        -0.62
       ],
       "cam_to": [
-        -1.54,
-        1.22,
-        0.13
+        -0.65,
+        1.26,
+        -0.79
       ],
       "look_from": [
-        -1.9,
-        1.14,
-        -1.55
+        0.0,
+        1.18,
+        -2.25
       ],
       "look_to": [
-        -1.9,
-        1.14,
-        -1.55
+        0.0,
+        1.18,
+        -2.25
       ],
       "fov_from": 48.0,
       "fov_to": 45.0,
       "fov_punch": 0.0,
       "speed_lines": false,
       "lights_dim": false,
-      "stamp": "0% SALARY HIKE",
+      "stamp": "FAKE UNICORN 🦄",
       "black_card": "",
       "expr": {
-        "monty": "smug"
+        "malik": "smug"
       },
       "actions": {},
       "poses": {
-        "monty": "explain"
+        "malik": "explain"
       },
       "vfx": {},
       "look_targets": {
-        "monty": "camera"
+        "malik": "camera"
       },
       "shake": 0.0,
       "tilt": 0.0,
@@ -167,7 +214,63 @@
     },
     {
       "index": 3,
-      "location": "office",
+      "location": "meeting_room",
+      "speaker": "monty",
+      "speaker_name": "MONTY (HR)",
+      "color": [
+        0.22,
+        0.8,
+        0.72
+      ],
+      "text": "Welcome Mr. John! In our family culture we code twenty hours with zero stress!",
+      "voice_text": "वेलकम मिस्टर जॉन! इन आवर फ़ैमिली कल्चर वी कोड ट्वेंटी आवर्स विद ज़ीरो स्ट्रेस!",
+      "duration": 3.79,
+      "cam_from": [
+        0.07,
+        1.22,
+        0.89
+      ],
+      "cam_to": [
+        0.2,
+        1.22,
+        0.76
+      ],
+      "look_from": [
+        1.35,
+        1.14,
+        -0.35
+      ],
+      "look_to": [
+        1.35,
+        1.14,
+        -0.35
+      ],
+      "fov_from": 48.0,
+      "fov_to": 45.0,
+      "fov_punch": 0.0,
+      "speed_lines": false,
+      "lights_dim": false,
+      "stamp": "",
+      "black_card": "",
+      "expr": {
+        "monty": "smug"
+      },
+      "actions": {},
+      "poses": {
+        "monty": "talk_hands"
+      },
+      "vfx": {},
+      "look_targets": {
+        "monty": "camera"
+      },
+      "shake": 0.0,
+      "tilt": 0.0,
+      "flash": false,
+      "sfx": "pop"
+    },
+    {
+      "index": 4,
+      "location": "meeting_room",
       "speaker": "bunty",
       "speaker_name": "BUNTY",
       "color": [
@@ -175,28 +278,28 @@
         0.92,
         0.72
       ],
-      "text": "Sir EMI wale uncle gulal accept karte hain kya? Mera rent pending hai!",
-      "voice_text": "सर ईएमआई वाले अंकल गुलाल एक्सेप्ट करते हैं क्या? मेरा रेंट पेंडिंग है!",
-      "duration": 3.58,
+      "text": "Sir maine fake hacker terminal khol liya hai... par screen pe sirf error ghoom raha hai!",
+      "voice_text": "सर मैंने फ़ेक हैकर टर्मिनल खोल लिया है... पर स्क्रीन पर सिर्फ़ एरर घूम रहा है!",
+      "duration": 4.0,
       "cam_from": [
-        -1.31,
+        -0.18,
         1.18,
-        2.17
+        2.04
       ],
       "cam_to": [
-        -1.37,
+        -0.3,
         1.18,
-        2.0
+        1.91
       ],
       "look_from": [
-        -1.9,
+        -1.35,
         1.1,
-        0.45
+        0.7
       ],
       "look_to": [
-        -1.9,
+        -1.35,
         1.1,
-        0.45
+        0.7
       ],
       "fov_from": 48.0,
       "fov_to": 45.0,
@@ -210,10 +313,10 @@
       },
       "actions": {},
       "poses": {
-        "bunty": "plead"
+        "bunty": "typing"
       },
       "vfx": {
-        "bunty": "raincloud"
+        "bunty": "sweatdrop"
       },
       "look_targets": {
         "bunty": "camera"
@@ -221,11 +324,67 @@
       "shake": 0.0,
       "tilt": 0.0,
       "flash": false,
-      "sfx": "sad"
+      "sfx": "glitch"
     },
     {
-      "index": 4,
-      "location": "office",
+      "index": 5,
+      "location": "meeting_room",
+      "speaker": "client_john",
+      "speaker_name": "CLIENT JOHN",
+      "color": [
+        0.22,
+        0.72,
+        0.96
+      ],
+      "text": "Nice boardroom! Par aapke Wi-Fi router ke upar masala chai ka cup kyun rakha hai?!",
+      "voice_text": "नाइस बोर्डरूम! पर आपके वाई-फ़ाई राउटर के ऊपर मसाला चाय का कप क्यों रखा है?!",
+      "duration": 4.0,
+      "cam_from": [
+        0.4,
+        1.22,
+        -1.06
+      ],
+      "cam_to": [
+        0.22,
+        1.22,
+        -1.09
+      ],
+      "look_from": [
+        -1.35,
+        1.14,
+        -1.4
+      ],
+      "look_to": [
+        -1.35,
+        1.14,
+        -1.4
+      ],
+      "fov_from": 48.0,
+      "fov_to": 45.0,
+      "fov_punch": 0.0,
+      "speed_lines": false,
+      "lights_dim": false,
+      "stamp": "",
+      "black_card": "",
+      "expr": {
+        "client_john": "shocked"
+      },
+      "actions": {},
+      "poses": {
+        "client_john": "point"
+      },
+      "vfx": {},
+      "look_targets": {
+        "client_john": "camera"
+      },
+      "shake": 0.0,
+      "tilt": 0.0,
+      "flash": false,
+      "sfx": "boom"
+    },
+    {
+      "index": 6,
+      "location": "meeting_room",
       "speaker": "shruti",
       "speaker_name": "SHRUTI",
       "color": [
@@ -233,42 +392,42 @@
         0.68,
         0.98
       ],
-      "text": "Monty ji, aapka Fun Friday matlab hum 6 baje tak kaam karein phir safai karein!",
-      "voice_text": "मोंटी जी, आपका फ़न फ़्राइडे मतलब हम छह बजे तक काम करें फिर सफ़ाई करें!",
+      "text": "Sir yeh fiber server nahi, Chacha Ji ka chai garam karne wala jugadu heater hai!",
+      "voice_text": "सर यह फ़ाइबर सर्वर नहीं, चाचा जी का चाय गरम करने वाला जुगाड़ू हीटर है!",
       "duration": 4.0,
       "cam_from": [
-        1.39,
-        1.16,
-        2.34
+        -0.43,
+        1.14,
+        0.73
       ],
       "cam_to": [
-        1.52,
-        1.16,
-        1.88
+        -0.25,
+        1.14,
+        0.73
       ],
       "look_from": [
-        1.9,
-        1.08,
-        0.45
+        1.35,
+        1.07,
+        0.7
       ],
       "look_to": [
-        1.9,
-        1.08,
-        0.45
+        1.35,
+        1.07,
+        0.7
       ],
       "fov_from": 48.0,
       "fov_to": 45.0,
       "fov_punch": 0.0,
       "speed_lines": true,
       "lights_dim": false,
-      "stamp": "",
+      "stamp": "EXPOSED ☕",
       "black_card": "",
       "expr": {
-        "shruti": "angry"
+        "shruti": "smug"
       },
       "actions": {},
       "poses": {
-        "shruti": "point"
+        "shruti": "explain"
       },
       "vfx": {},
       "look_targets": {
@@ -280,142 +439,8 @@
       "sfx": "pop"
     },
     {
-      "index": 5,
-      "location": "office",
-      "speaker": "malik",
-      "speaker_name": "MALIK JI",
-      "color": [
-        0.96,
-        0.78,
-        0.34
-      ],
-      "text": "Shabaash Monty! ₹200 ke gulal mein poora quarter shaant kar diya tune!",
-      "voice_text": "शाबाश मोंटी! दो सौ रुपये के गुलाल में पूरा क्वार्टर शांत कर दिया तूने!",
-      "duration": 3.37,
-      "cam_from": [
-        -0.25,
-        1.44,
-        -0.05
-      ],
-      "cam_to": [
-        -0.32,
-        1.43,
-        -0.15
-      ],
-      "look_from": [
-        -1.72,
-        1.14,
-        -1.45
-      ],
-      "look_to": [
-        -1.72,
-        1.14,
-        -1.45
-      ],
-      "fov_from": 54.0,
-      "fov_to": 50.0,
-      "fov_punch": 0.0,
-      "speed_lines": false,
-      "lights_dim": false,
-      "stamp": "HR GENIUS",
-      "black_card": "",
-      "expr": {
-        "malik": "smug",
-        "monty": "smug"
-      },
-      "actions": {},
-      "poses": {
-        "monty": "hold_register"
-      },
-      "vfx": {},
-      "look_targets": {
-        "malik": "monty",
-        "monty": "malik"
-      },
-      "shake": 0.0,
-      "tilt": 0.0,
-      "flash": false,
-      "sfx": "ding",
-      "placements": {
-        "monty": {
-          "pos": [
-            -1.9,
-            0.0,
-            -1.55
-          ],
-          "yaw": 32.0,
-          "seated": true
-        },
-        "malik": {
-          "pos": [
-            -0.55,
-            0.0,
-            -0.75
-          ],
-          "yaw": -135.0,
-          "seated": false
-        }
-      }
-    },
-    {
-      "index": 6,
-      "location": "office",
-      "speaker": "kajal",
-      "speaker_name": "KAJAL (PA)",
-      "color": [
-        0.96,
-        0.56,
-        0.74
-      ],
-      "text": "Sir, Monty ne rangoli ke ₹5000 bill ke saath Goa retreat bhi pass karwa liya!",
-      "voice_text": "सर, मोंटी ने रंगोली के पाँच हज़ार बिल के साथ गोवा रिट्रीट भी पास करवा लिया!",
-      "duration": 4.0,
-      "cam_from": [
-        0.29,
-        1.16,
-        -1.85
-      ],
-      "cam_to": [
-        0.4,
-        1.16,
-        -1.97
-      ],
-      "look_from": [
-        1.55,
-        1.08,
-        -3.25
-      ],
-      "look_to": [
-        1.55,
-        1.08,
-        -3.25
-      ],
-      "fov_from": 48.0,
-      "fov_to": 45.0,
-      "fov_punch": 0.0,
-      "speed_lines": false,
-      "lights_dim": false,
-      "stamp": "",
-      "black_card": "",
-      "expr": {
-        "kajal": "shocked"
-      },
-      "actions": {},
-      "poses": {
-        "kajal": "raise_hand"
-      },
-      "vfx": {},
-      "look_targets": {
-        "kajal": "camera"
-      },
-      "shake": 0.0,
-      "tilt": 0.0,
-      "flash": false,
-      "sfx": "notif"
-    },
-    {
       "index": 7,
-      "location": "office",
+      "location": "meeting_room",
       "speaker": "chacha",
       "speaker_name": "CHACHA JI",
       "color": [
@@ -423,35 +448,35 @@
         0.68,
         0.44
       ],
-      "text": "Maine rangoli pe adrak chai gira di... ab HR ka culture wash ho gaya!",
-      "voice_text": "मैंने रंगोली पर अदरक चाय गिरा दी... अब एचआर का कल्चर वॉश हो गया!",
-      "duration": 3.79,
+      "text": "John bhaiya! Special adrak chai plus two samosa VIP pack — only fifty dollar, card ya UPI?",
+      "voice_text": "जॉन भैया! स्पेशल अदरक चाय प्लस टू समोसा वीआईपी पैक — ओनली फ़िफ़्टी डॉलर, कार्ड या यूपीआई?",
+      "duration": 4.0,
       "cam_from": [
-        0.58,
+        0.43,
         1.2,
-        -0.52
+        -0.47
       ],
       "cam_to": [
-        0.84,
+        0.25,
         1.2,
-        -0.73
+        -0.46
       ],
       "look_from": [
-        1.9,
+        -1.35,
         1.13,
-        -1.55
+        -0.35
       ],
       "look_to": [
-        1.9,
+        -1.35,
         1.13,
-        -1.55
+        -0.35
       ],
       "fov_from": 48.0,
       "fov_to": 45.0,
       "fov_punch": 0.0,
       "speed_lines": false,
       "lights_dim": false,
-      "stamp": "CHAI KAAND",
+      "stamp": "CHACHA DEAL 💰",
       "black_card": "",
       "expr": {
         "chacha": "smug"
@@ -467,11 +492,11 @@
       "shake": 0.0,
       "tilt": 0.0,
       "flash": false,
-      "sfx": "boom"
+      "sfx": "ding"
     },
     {
       "index": 8,
-      "location": "office",
+      "location": "meeting_room",
       "speaker": "narrator",
       "speaker_name": "NARRATOR",
       "color": [
@@ -479,31 +504,31 @@
         0.97,
         0.98
       ],
-      "text": "Kya aapka HR bhi hike ki jagah Rangoli karwata hai? Comment mein batao!",
-      "voice_text": "क्या आपका एचआर भी हाइक की जगह रंगोली करवाता है? कमेंट में बताओ!",
-      "duration": 3.58,
+      "text": "Client ne deal sign ki ya wapas flight pakdi? Comment karo Part 2 ke liye!",
+      "voice_text": "क्लाइंट ने डील साइन की या वापस फ़्लाइट पकड़ी? कमेंट करो पार्ट टू के लिए!",
+      "duration": 4.0,
       "cam_from": [
-        0.0,
-        2.48,
-        4.45
+        -2.3,
+        2.3,
+        3.45
       ],
       "cam_to": [
-        0.35,
-        2.66,
-        5.1
+        2.0,
+        2.2,
+        3.25
       ],
       "look_from": [
-        0.0,
-        1.1,
-        -1.1
+        -0.2,
+        1.08,
+        -0.8
       ],
       "look_to": [
-        0.0,
-        1.1,
-        -1.1
+        0.2,
+        1.08,
+        -0.8
       ],
       "fov_from": 50.0,
-      "fov_to": 52.0,
+      "fov_to": 48.0,
       "fov_punch": 0.0,
       "speed_lines": false,
       "lights_dim": false,
@@ -512,7 +537,7 @@
       "expr": {},
       "actions": {},
       "poses": {
-        "malik": "angry_fist",
+        "malik": "facepalm",
         "bunty": "hype"
       },
       "vfx": {
@@ -526,38 +551,36 @@
     }
   ],
   "laptop_chat": {
-    "header": "HR Monty Family Vibes",
+    "header": "Secret Client Prep",
     "messages": [
       {
-        "text": "Sir appraisal mail kab?",
-        "mine": false
-      },
-      {
-        "text": "5 PM Rangoli + Musical Chair!",
+        "text": "Client lobby mein hai!",
         "mine": true
       },
       {
-        "text": "Bhai ghar kaise chalega 😭",
+        "text": "Blank terminal khol liya",
+        "mine": false
+      },
+      {
+        "text": "Chacha chai chhupao!",
         "mine": false
       }
     ]
   },
-  "pinned_comment": "Aap kiske side ho? Team Monty (HR) 🔥 vs Team Bunty ❤️ — comment mein apna vote likho! Part 2 chahiye toh 'PART 2' likho 👇",
+  "pinned_comment": "Meeting Room Poll: Team Malik Ji 🔥 vs Team Monty (HR) ❤️ — is meeting mein sabse zyada sahi kaun tha? Vote in comments! 👇",
   "playlist_title": "Malik Ji Pro Max — Office Comedy Shorts",
   "algorithm_report": {
-    "total_score": 90,
+    "total_score": 95,
     "grade": "S (Viral Ready)",
-    "estimated_duration_sec": 29.06,
-    "avg_shot_sec": 3.63,
+    "estimated_duration_sec": 30.74,
+    "avg_shot_sec": 3.84,
     "breakdown": {
-      "hook_0_2s": "17/25",
+      "hook_0_2s": "22/25",
       "retention_pacing": "23/25",
       "loop_replay": "15/15",
       "engagement_velocity": "20/20",
       "seo_discovery": "15/15"
     },
-    "tips": [
-      "Add flash + SFX on Shot 1 to cut swipe-away rate in the first 1.5s."
-    ]
+    "tips": []
   }
 }

@@ -239,8 +239,8 @@ _SEO_TOPIC_RULES: list[dict] = [
     },
     {
         "id": "appraisal_salary",
-        "title_keywords": ("appraisal", "hike", "salary", "bonus", "soan papdi", "aura points", "samosa coin", "crypto", "red flags"),
-        "body_keywords": ("appraisal", "hike", "salary", "bonus", "soan papdi", "0%", "exposure", "ctc"),
+        "title_keywords": ("appraisal", "hike", "salary", "bonus", "soan papdi", "aura points", "samosa coin", "crypto", "red flags", "1 tarikh", "salary slip", "bhatije"),
+        "body_keywords": ("appraisal", "hike", "salary", "bonus", "soan papdi", "0%", "exposure", "ctc", "salary slip", "1.5 lakh", "bhatija"),
         "tags": [
             "Appraisal Comedy Hindi",
             "Salary Hike Memes",
@@ -254,8 +254,8 @@ _SEO_TOPIC_RULES: list[dict] = [
     },
     {
         "id": "office_emails_meetings",
-        "title_keywords": ("email", "emails", "mail", "sync", "gentle reminder", "eod", "meeting room", "dubai", "client"),
-        "body_keywords": ("email", "gentle reminder", "quick 2-minute", "we are like family", "noted with thanks", "eod"),
+        "title_keywords": ("email", "emails", "mail", "sync", "gentle reminder", "eod", "meeting room", "dubai", "quick call", "5:59"),
+        "body_keywords": ("email", "gentle reminder", "quick 2-minute", "we are like family", "noted with thanks", "eod", "quick sync", "circle back"),
         "tags": [
             "Corporate Email Memes",
             "Office Meeting Comedy",
@@ -269,8 +269,8 @@ _SEO_TOPIC_RULES: list[dict] = [
     },
     {
         "id": "client_visit_meeting",
-        "title_keywords": ("client", "foreign client", "us client", "inspection", "visitor", "investor"),
-        "body_keywords": ("client", "john", "foreign", "inspection", "unicorn", "tapri", "deal sign"),
+        "title_keywords": ("client", "foreign client", "us client", "inspection", "visitor", "investor", "sofa", "screen share", "naukri"),
+        "body_keywords": ("client", "john", "vikram", "investor", "foreign", "inspection", "unicorn", "tapri", "deal sign", "rented"),
         "tags": [
             "Client Visit Office Comedy",
             "US Client Meeting Funny Hindi",
@@ -279,12 +279,12 @@ _SEO_TOPIC_RULES: list[dict] = [
             "Corporate Client Comedy",
         ],
         "hashtags": ["#ClientMeeting", "#CorporateLife", "#OfficeComedy"],
-        "cta": "Jab client office visit pe aata hai toh aapke boss bhi fake startup wala drama karte hain kya? Comment karo! 🤝👇",
+        "cta": "Jab client ya investor office visit pe aata hai toh aapke boss bhi fake startup wala drama karte hain kya? Comment karo! 🤝👇",
         "search_phrases": ["client visit office comedy hindi", "us client meeting funny shorts", "indian it office client drama"],
     },
     {
         "id": "ai_boss",
-        "title_keywords": ("ai ", "ai ne", "chatgpt", "clone", "robot", "sasta ai", "prompt"),
+        "title_keywords": ("ai ", "ai ne", "chatgpt", "clone", "robot", "sasta ai", "prompt", "ai prompt"),
         "body_keywords": ("ai boss", "chatgpt", "ai ne", "ai clone", "prompt", "robot", "ai tool", "ai coding"),
         "tags": [
             "AI Office Comedy",
@@ -299,8 +299,8 @@ _SEO_TOPIC_RULES: list[dict] = [
     },
     {
         "id": "developer_tech_work",
-        "title_keywords": ("metaverse", "developer", "developers", "blinkit", "coding", "code crash", "deploy", "server", "bug", "git"),
-        "body_keywords": ("metaverse", "vs code", "coding", "developer", "bug", "deploy", "localhost", "git blame", "server", "terminal", "production"),
+        "title_keywords": ("metaverse", "developer", "developers", "blinkit", "coding", "code crash", "deploy", "server", "bug", "git", "database", "200 line", "screenshare"),
+        "body_keywords": ("metaverse", "vs code", "coding", "developer", "bug", "deploy", "localhost", "git blame", "server", "terminal", "production", "database"),
         "tags": [
             "Coding Comedy Hindi",
             "Developer Comedy Hindi",
@@ -344,8 +344,8 @@ _SEO_TOPIC_RULES: list[dict] = [
     },
     {
         "id": "leave_excuses",
-        "title_keywords": ("chhutti", "leave", "bahane", "bahana", "resign", "notice", "naukri", "sick"),
-        "body_keywords": ("chhutti", "sick leave", "bahane", "resign", "notice period", "shaadi"),
+        "title_keywords": ("chhutti", "leave", "bahane", "bahana", "resign", "notice", "naukri", "sick", "bukhar", "shaadi"),
+        "body_keywords": ("chhutti", "sick leave", "bahane", "resign", "notice period", "shaadi", "104 bukhar", "wedding buffet"),
         "tags": [
             "Leave Excuse Comedy",
             "Chhutti Ke Bahane",
@@ -404,8 +404,8 @@ _SEO_TOPIC_RULES: list[dict] = [
     },
     {
         "id": "chai_samosa_canteen",
-        "title_keywords": ("chai", "samosa", "canteen", "coffee", "sharbat", "pantry"),
-        "body_keywords": ("chai break", "chai subscription", "free chai", "canteen", "pantry", "samosa coin"),
+        "title_keywords": ("chai", "samosa", "canteen", "coffee", "sharbat", "pantry", "qr"),
+        "body_keywords": ("chai break", "chai subscription", "free chai", "canteen", "pantry", "samosa coin", "scan qr", "fintech"),
         "tags": [
             "Office Chai Memes",
             "Chai Samosa Comedy",

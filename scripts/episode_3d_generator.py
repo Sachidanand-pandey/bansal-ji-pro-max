@@ -1539,9 +1539,133 @@ BRAINROT_ARCS = [
             "CHACHA HACKED 💰",
         ),
     },
+    {
+        "slug": "screenshare_naukri_leak",
+        "title": "LIVE CALL SCREENSHARE KAAND 😳",
+        "youtube_title": "Client call pe Bunty ka Naukri tab khul gaya 😳 #Shorts",
+        "hook": (
+            "Client ke saamne live demo chal raha tha... aur Bunty ne poori browser window share kar di!",
+            "क्लाइंट के सामने लाइव डेमो चल रहा था... और बंटी ने पूरी ब्राउज़र विंडो शेयर कर दी!",
+        ),
+        "malik_rule": (
+            "Jaldi Swiggy aur Naukri.com wala tab band kar! Client ko bolo yeh UI competitor research hai!",
+            "जल्दी स्विगी और नौकरी डॉट कॉम वाला टैब बंद कर! क्लाइंट को बोलो यह यूआई कॉम्पिटिटर रिसर्च है!",
+            "BLUFF LEVEL 999 😳",
+        ),
+        "monty_line": (
+            "Awesome transparency guys! Call ke baad Bunty HR cabin mein aao, exit interview kar lete hain!",
+            "ऑसम ट्रांसपेरेंसी गाइज़! कॉल के बाद बंटी एचआर केबिन में आओ, एग्ज़िट इंटरव्यू कर लेते हैं!",
+            "EXIT INTERVIEW 📋",
+        ),
+        "bunty_reply": (
+            "Sir screen freeze ho gayi — close button click nahi ho raha aur mera resignation draft dikh gaya!",
+            "सर स्क्रीन फ़्रीज़ हो गई — क्लोज़ बटन क्लिक नहीं हो रहा और मेरा रेज़िग्नेशन ड्राफ़्ट दिख गया!",
+        ),
+        "shruti_burn": (
+            "Kam se kam ₹180 ke samose pe EMI dekh kar client ko hamari salary samajh aa gayi!",
+            "कम से कम एक सौ अस्सी के समोसे पर ईएमआई देखकर क्लाइंट को हमारी सैलरी समझ आ गई!",
+            "EXPOSED IN 4K 📸",
+        ),
+        "malik_double": (
+            "Aaj se live call pe sirf calculator aur Notepad khulega! Chrome khola toh ₹500 fine!",
+            "आज से लाइव कॉल पर सिर्फ़ कैलकुलेटर और नोटपैड खुलेगा! क्रोम खोला तो पाँच सौ रुपये फ़ाइन!",
+            "NO CHROME ALLOWED 🚫",
+        ),
+        "chacha_twist": (
+            "Maine toh client ke email pe bhi apna side-hustle samosa resume attach karke bhej diya!",
+            "मैंने तो क्लाइंट के ईमेल पर भी अपना साइड-हसल समोसा रिज़्यूमे अटैच करके भेज दिया!",
+            "CHACHA SWITCHED 💰",
+        ),
+    },
+    {
+        "slug": "five_fiftynine_quick_sync",
+        "title": "5:59 PM QUICK CALL SCAM 💀",
+        "youtube_title": "Shaam 5:59 pe boss ne 2 min call bolke raat bhar bithaya 💀 #Shorts",
+        "hook": (
+            "Shaam 5:59 PM! Bag pack tha... tabhi boss ka message aaya: '2 minute ki quick call!'",
+            "शाम पाँच बजकर उनसठ मिनट! बैग पैक था... तभी बॉस का मैसेज आया: दो मिनट की क्विक कॉल!",
+        ),
+        "malik_rule": (
+            "Bas chhota sa circle back hai... do ghante mein khatam kar denge! Laptop wapas kholo!",
+            "बस छोटा सा सर्कल बैक है... दो घंटे में ख़त्म कर देंगे! लैपटॉप वापस खोलो!",
+            "2 MIN = 3 HOURS 💀",
+        ),
+        "monty_line": (
+            "Team spirit guys! Overtime ke badle sabko tomorrow 8 AM pe free smile aur clap milegi!",
+            "टीम स्पिरिट गाइज़! ओवरटाइम के बदले सबको टुमॉरो आठ एएम पर फ़्री स्माइल और क्लैप मिलेगी!",
+            "0% OVERTIME 💸",
+        ),
+        "bunty_reply": (
+            "Sir mummy kehti hai ghar aake sabzi thandi ho jaati hai... aap 2 minute bolke web series bana dete ho!",
+            "सर मम्मी कहती है घर आकर सब्ज़ी ठंडी हो जाती है... आप दो मिनट बोलकर वेब सीरीज़ बना देते हो!",
+        ),
+        "shruti_burn": (
+            "Teen ghante ki call ke baad conclusion nikla: 'Is par kal subah fresh ho kar discuss karenge!'",
+            "तीन घंटे की कॉल के बाद कन्क्लूज़न निकला: इस पर कल सुबह फ़्रेश होकर डिस्कस करेंगे!",
+            "ZERO RESULT 🤡",
+        ),
+        "malik_double": (
+            "Jo 6 baje bag pack karega uske calendar pe main 6:05 PM daily mandatory standup laga dunga!",
+            "जो छह बजे बैग पैक करेगा उसके कैलेंडर पर मैं छह बजकर पाँच मिनट डेली मैंडेटरी स्टैंडअप लगा दूँगा!",
+            "6:05 PM TRAP 🚨",
+        ),
+        "chacha_twist": (
+            "Main toh 5:55 PM ko hi flight mode on karke bhaag jaata hoon — no network, no quick call!",
+            "मैं तो पाँच पचपन को ही फ़्लाइट मोड ऑन करके भाग जाता हूँ — नो नेटवर्क, नो क्विक कॉल!",
+            "FLIGHT MODE KING 😎",
+        ),
+    },
+    {
+        "slug": "printer_salary_slip_chaos",
+        "title": "PRINTER SALARY SLIP LEAK 🤯",
+        "youtube_title": "Printer pe Malik Ji ke bhatije ki ₹1.5L slip chhoot gayi 🤯 #Shorts",
+        "hook": (
+            "Office printer pe ek galti se chhooti salary slip ne poori company mein bawal macha diya!",
+            "ऑफ़िस प्रिंटर पर एक ग़लती से छूटी सैलरी स्लिप ने पूरी कंपनी में बवाल मचा दिया!",
+        ),
+        "malik_rule": (
+            "Woh mera bhatija fresher 'Chief Vibe Advisor' hai! Tum log apne ₹18,000 pe focus karo!",
+            "वो मेरा भतीजा फ़्रेशर चीफ़ वाइब एडवाइज़र है! तुम लोग अपने अठारह हज़ार पर फ़ोकस करो!",
+            "BHATIJA BONUS 💸",
+        ),
+        "kajal_note": (
+            "Sir, uss slip ki photo kisi ne poore WhatsApp group mein 'Inspiration of the Day' likh ke daal di!",
+            "सर, उस स्लिप की फ़ोटो किसी ने पूरे व्हाट्सऐप ग्रुप में इंस्पिरेशन ऑफ़ द डे लिखकर डाल दी!",
+            "GROUP VIRAL 🔥",
+        ),
+        "bunty_reply": (
+            "Sir main 3 saal se server aur bugs sambhal raha hoon... aur bhatija sofa pe reels scroll karta hai!",
+            "सर मैं तीन साल से सर्वर और बग्स सँभाल रहा हूँ... और भतीजा सोफ़े पर रील्स स्क्रॉल करता है!",
+        ),
+        "shruti_burn": (
+            "Company mein growth sirf do hi logon ki hoti hai: Malik Ji aur unke rishtedaron ki!",
+            "कंपनी में ग्रोथ सिर्फ़ दो ही लोगों की होती है: मालिक जी और उनके रिश्तेदारों की!",
+            "FAMILY PAYROLL 💀",
+        ),
+        "malik_double": (
+            "Aaj se printer pe password lag gaya hai — har print pe ₹50 aur HR permission lagegi!",
+            "आज से प्रिंटर पर पासवर्ड लग गया है — हर प्रिंट पर पचास रुपये और एचआर परमिशन लगेगी!",
+            "PRINTER LOCKED 🔐",
+        ),
+        "chacha_twist": (
+            "Maine apni voter ID mein apna naam 'Malik Ji Ka Bhatija' karwa liya — ab salary double!",
+            "मैंने अपनी वोटर आईडी में अपना नाम मालिक जी का भतीजा करवा लिया — अब सैलरी डबल!",
+            "CHACHA GENIUS 💰",
+        ),
+    },
 ]
 
 DAILY_BRAINROT_ANGLES = [
+    "live Zoom screen share accidentally revealing Naukri.com and resignation draft",
+    "developer writing 200 lines vs colleague finishing it with 1 AI prompt",
+    "fresher joining 'cool flat-hierarchy startup' only to become AC remote guard",
+    "intern deleting production database while HR blames senior dev for 'No Blame Culture'",
+    "employees waiting for 1st of month salary SMS and getting HR motivational quote PDF",
+    "boss's fresher nephew earning ₹1.5L salary slip left accidentally on printer",
+    "boss trapping staff at 5:59 PM for '2-minute quick call' lasting 3 hours",
+    "employee taking 104-fever sick leave caught dancing at wedding buffet on Instagram",
+    "rented tent-house sofa taken back mid-meeting during ₹5 crore investor demo",
+    "Chacha Ji installing QR code on office canteen and out-earning employees",
     "US client visiting office unannounced while staff hides snacks and acts busy",
     "developer pushing AI-copied code directly to production on Friday 5:59 PM",
     "Malik Ji forcing team to use AI tools to 10x work without salary hike",

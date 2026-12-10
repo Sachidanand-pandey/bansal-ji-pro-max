@@ -152,29 +152,20 @@ def optimize_youtube_title(
     location: str = "office",
     total_duration_sec: float = 35.0,
 ) -> str:
-    """Keep mobile Shorts title hook punchy (<62 chars core) and properly tagged."""
-    cleaned = " ".join(str(raw_title or "").split()).strip()
-    is_short = total_duration_sec <= 180.0
-    core = re.sub(r"#shorts\b", "", cleaned, flags=re.IGNORECASE).strip(" |-:")
-    if not core:
-        core = ep_title.strip() or "Malik Ji Office Drama"
+    """Keep mobile Shorts title hook punchy with clickable multi-hashtags up to 100 chars."""
+    from scripts.trending_seo import classify_episode_topic, format_shorts_title_with_hashtags
 
-    if location == "meeting_room" and "meeting" not in core.lower():
-        if len(core) <= 44:
-            core = f"{core} (Meeting Room)"
-
-    # Mobile Shorts player truncates long titles around ~55-65 chars; drop trailing brand suffix if core hook is long.
-    if len(core) > 48:
-        without_suffix = re.sub(r"\s*\|\s*Malik Ji Pro(?:\s*Max)?\s*$", "", core, flags=re.IGNORECASE).strip()
-        if without_suffix:
-            core = without_suffix
-    if len(core) > 74:
-        trimmed = core[:72].rsplit(" ", 1)[0].rstrip(" ,;:-|")
-        core = (trimmed or core[:71].rstrip(" ,;:-|")) + "..."
-
-    if is_short:
-        return f"{core} #Shorts"[:100].strip()
-    return core[:100].strip()
+    clean = re.sub(r"#\w+", "", str(raw_title or "")).strip()
+    topic_info = classify_episode_topic(title=ep_title, yt_title=clean)
+    primary_ht = (topic_info["primary"].get("hashtags") or ["#corporatelife"])[0]
+    return format_shorts_title_with_hashtags(
+        raw_title,
+        ep_title=ep_title,
+        primary_hashtag=primary_ht,
+        is_short=(total_duration_sec <= 180.0),
+        preserve_hook=False,
+        location=location,
+    )
 
 
 def score_episode_for_algorithm(episode: dict) -> dict:
@@ -254,7 +245,7 @@ def score_episode_for_algorithm(episode: dict) -> dict:
 
     # 5. Discovery & Metadata SEO (0-15)
     seo_score = 4
-    if "#shorts" in yt_title.lower() and len(yt_title) <= 85:
+    if "#shorts" in yt_title.lower() and len(yt_title) <= 100:
         seo_score += 4
     if 5 <= len(tags) <= 25:
         seo_score += 4

@@ -2193,7 +2193,7 @@ def _get_recent_youtube_titles(root: Path, max_results: int = 200) -> list[str]:
 
 
 def _norm_title_tokens(text: str) -> str:
-    cleaned = re.sub(r"#shorts\b", "", text.lower())
+    cleaned = re.sub(r"#\w+", "", text.lower())
     return re.sub(r"[^a-z0-9\s]", "", cleaned).strip()
 
 
@@ -2206,7 +2206,7 @@ _ARC_STOPWORDS = {
 
 
 def _arc_keywords(text: str) -> set[str]:
-    clean = re.sub(r"#shorts\b", "", (text or "").lower())
+    clean = re.sub(r"#\w+", "", (text or "").lower())
     return {
         w for w in re.findall(r"[a-z0-9]+", clean)
         if (len(w) >= 4 or w.isdigit()) and w not in _ARC_STOPWORDS

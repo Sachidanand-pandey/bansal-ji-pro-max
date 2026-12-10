@@ -1800,19 +1800,19 @@ _GENERIC_TOPIC_WORDS = {
 
 def _topic_keywords(text: str) -> set[str]:
     import re
-    clean = re.sub(r"#shorts\b", "", (text or "").lower())
+    clean = re.sub(r"#\w+", "", (text or "").lower())
     words = re.findall(r"[a-z0-9]+", clean)
     return {w for w in words if (len(w) >= 4 or w.isdigit()) and w not in _GENERIC_TOPIC_WORDS}
 
 
 def _is_title_similar(cand_title: str, cand_yt: str, recent_low: list[str]) -> bool:
     import re
-    clean_c = re.sub(r"#shorts\b", "", cand_yt.lower()).strip()
+    clean_c = re.sub(r"#\w+", "", cand_yt.lower()).strip()
     core_c = re.sub(r"[^a-z0-9\s]", "", cand_title.lower()).strip()
     core_yt = re.sub(r"[^a-z0-9\s]", "", clean_c).strip()
     cand_kw = _topic_keywords(f"{cand_title} {cand_yt}")
     for up in recent_low:
-        clean_up = re.sub(r"#shorts\b", "", up).strip()
+        clean_up = re.sub(r"#\w+", "", up).strip()
         core_up = re.sub(r"[^a-z0-9\s]", "", clean_up).strip()
         if clean_c == clean_up or (core_c and core_c in core_up) or (core_yt and core_yt == core_up):
             return True

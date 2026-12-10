@@ -240,7 +240,7 @@ def _get_boost_youtube_service(primary_yt, prefer_comment_scope: bool = False):
 
 
 def _normalize_title_key(title: str) -> str:
-    cleaned = re.sub(r"#shorts\b", "", (title or "").lower())
+    cleaned = re.sub(r"#\w+", "", (title or "").lower())
     return re.sub(r"[^a-z0-9\u0900-\u097f]+", " ", cleaned).strip()
 
 
@@ -499,7 +499,8 @@ def boost_existing_videos(
             or (
                 force_seo
                 and (
-                    existing_desc != boost_meta["description"].strip()
+                    snip.get("title", "").strip() != boost_meta["title"].strip()
+                    or existing_desc != boost_meta["description"].strip()
                     or [t.lower() for t in existing_tags] != [t.lower() for t in merged_tags]
                 )
             )

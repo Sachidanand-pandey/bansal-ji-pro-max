@@ -451,7 +451,7 @@ _CANONICAL_HASHTAG_CASE: dict[str, str] = {
 
 def _canon_hashtag(tag: str) -> str:
     clean = str(tag).strip().lstrip("#")
-    return _CANONICAL_HASHTAG_CASE.get(clean.lower(), f"#{clean}")
+    return f"#{clean.lower()}" if clean else ""
 
 
 def _now_utc() -> datetime:
@@ -807,7 +807,7 @@ def classify_episode_topic(
 
 
 def _normalize_match_key(text: str) -> str:
-    cleaned = re.sub(r"#shorts\b", "", (text or "").lower())
+    cleaned = re.sub(r"#\w+", "", (text or "").lower())
     cleaned = re.sub(r"\|\s*malik ji pro\.{0,3}(?:\s*max)?", "", cleaned)
     return re.sub(r"[^a-z0-9\u0900-\u097f]+", " ", cleaned).strip()
 
@@ -933,17 +933,7 @@ def _summarize_episode_story(
             if second_line and second_line != first_line:
                 selected_beats.append(second_line)
 
-        extra_context = ""
-        if isinstance(laptop_chat, dict) and laptop_chat.get("header"):
-            extra_context = f" Office group '{laptop_chat['header']}' mein bhi iska full tamasha mach gaya!"
-        elif notice_board:
-            nb_clean = " / ".join(line.strip() for line in notice_board.splitlines() if line.strip())
-            if nb_clean:
-                extra_context = f" Notice Board Alert: {nb_clean}."
-
-        parts = [opening, *selected_beats[:2]]
-        if extra_context:
-            parts.append(extra_context.strip())
+        parts = [opening, *selected_beats[:1]]
 
         recap_parts: list[str] = []
         total_len = 0
@@ -952,13 +942,13 @@ def _summarize_episode_story(
             if not p:
                 continue
             added = len(p) + (1 if recap_parts else 0)
-            if total_len + added > 460 and recap_parts:
+            if total_len + added > 260 and recap_parts:
                 break
             recap_parts.append(p)
             total_len += added
         recap = " ".join(recap_parts).strip()
-        if len(recap) > 470:
-            recap = recap[:465].rsplit(" ", 1)[0].rstrip(" ,;:-") + "..."
+        if len(recap) > 270:
+            recap = recap[:265].rsplit(" ", 1)[0].rstrip(" ,;:-") + "..."
         return recap, cast_names, lines
 
     # Title-only fallback (no local script matched)
@@ -1054,10 +1044,9 @@ def _build_ranked_hashtags(
     primary = topic_info["primary"]
     secondary = topic_info.get("secondary")
 
-    # First 3 hashtags appear above the YouTube video title on mobile & Shorts!
-    # Put high-volume discovery tags first (NOT low-volume brand tag).
-    primary_topic_tag = primary["hashtags"][0] if primary.get("hashtags") else "#OfficeComedy"
-    priority_first_three = ["#Shorts", primary_topic_tag, "#HindiComedy"]
+    # First 3 hashtags appear in discovery metadata; keep lowercase style consistent across YouTube Shorts.
+    primary_topic_tag = primary["hashtags"][0] if primary.get("hashtags") else "#officecomedy"
+    priority_first_three = ["#shorts", primary_topic_tag, "#hindicomedy"]
 
     live_5h_raw = list(live_trends.get("youtube_5h_raw") or [])
     live_5h = list(live_trends.get("trending_hashtags_5h") or [])
@@ -1094,8 +1083,64 @@ def _build_ranked_hashtags(
         if len(final_tags) >= max(1, max_hashtags - reserve_slots):
             break
     if "#malikjipromax" not in seen and len(final_tags) < max_hashtags:
-        final_tags.append("#MalikJiProMax")
+        final_tags.append("#malikjipromax")
     return final_tags
+
+
+def format_shorts_title_with_hashtags(
+    raw_title: str,
+    ep_title: str = "",
+    primary_hashtag: str = "#officecomedy",
+    is_short: bool = True,
+    preserve_hook: bool = False,
+    location: str = "office",
+) -> str:
+    """Format Shorts title with punchy hook + multiple clickable lowercase hashtags up to 100 chars."""
+    raw_str = " ".join(str(raw_title or "").split()).strip()
+    core = re.sub(r"#\w+", "", raw_str).strip(" |-:")
+    core = re.sub(r"\s*\|\s*Malik Ji Pro\.{0,3}(?:\s*Max)?\s*$", "", core, flags=re.IGNORECASE).strip(" |-:")
+    if not core:
+        core = str(ep_title or "").strip() or "Malik Ji Office Comedy"
+
+    if not preserve_hook and location == "meeting_room" and "meeting" not in core.lower() and len(core) <= 44:
+        core = f"{core} (Meeting Room)"
+
+    if not is_short:
+        return core[:100].strip()
+
+    if not preserve_hook and len(core) > 62:
+        trimmed = core[:60].rsplit(" ", 1)[0].rstrip(" ,;:-|")
+        core = (trimmed or core[:59].rstrip(" ,;:-|")) + "..."
+
+    topic_clean = re.sub(r"[^a-z0-9]", "", (primary_hashtag or "corporatelife").lstrip("#").lower())
+    topic_ht = f"#{topic_clean}" if len(topic_clean) >= 3 else "#corporatelife"
+    if topic_ht in ("#shorts", "#youtubeshorts", "#ytshorts", "#viralshorts", "#funny"):
+        topic_ht = "#corporatelife"
+
+    candidates = [topic_ht, "#shorts", "#youtubeshorts", "#ytshorts", "#viralshorts", "#funny", "#officecomedy"]
+    title_tags: list[str] = []
+    seen: set[str] = set()
+    cur_len = len(core)
+    for ht in candidates:
+        if ht in seen:
+            continue
+        if cur_len + 1 + len(ht) > 100:
+            continue
+        seen.add(ht)
+        title_tags.append(ht)
+        cur_len += 1 + len(ht)
+
+    if "#shorts" not in seen:
+        while title_tags and cur_len + len(" #shorts") > 100:
+            removed = title_tags.pop()
+            cur_len -= 1 + len(removed)
+        if cur_len + len(" #shorts") <= 100:
+            title_tags.append("#shorts")
+            seen.add("#shorts")
+
+    if title_tags:
+        return f"{core} {' '.join(title_tags)}"[:100].strip()
+    return f"{core[:92].strip()} #shorts"[:100].strip()
 
 
 def _build_ranked_youtube_tags(
@@ -1174,7 +1219,7 @@ def build_video_seo_package(
 ) -> dict:
     """Build complete YouTube Rank Builder SEO metadata tailored to this exact video."""
     trends = live_trends or fetch_live_trending_hashtags(youtube=youtube)
-    clean_title = re.sub(r"#shorts\b", "", str(title or ep_title), flags=re.IGNORECASE).strip(" |-:")
+    clean_title = re.sub(r"#\w+", "", str(title or ep_title)).strip(" |-:")
     clean_title = re.sub(r"\s*\|\s*Malik Ji Pro\.{0,3}(?:\s*Max)?\s*$", "", clean_title, flags=re.IGNORECASE).strip()
     if not clean_title:
         clean_title = ep_title.strip() or "Malik Ji Office Comedy"
@@ -1218,16 +1263,28 @@ def build_video_seo_package(
     yt_tags = _build_ranked_youtube_tags(clean_title, topic_info, cast_names, trends)
 
     is_short = duration_sec <= 180.0
+    primary_topic_ht = (primary.get("hashtags") or ["#corporatelife"])[0]
     if preserve_title:
-        opt_title = re.sub(r"\s*\|\s*Malik Ji Pro\.{3}\s*", " ", str(title or clean_title)).strip()
-        if is_short and "#shorts" not in opt_title.lower():
-            opt_title = f"{opt_title[:90].strip()} #Shorts"
-        opt_title = opt_title[:100].strip()
+        raw_preserved = re.sub(r"\s*\|\s*Malik Ji Pro\.{3}\s*", " ", str(title or clean_title)).strip()
+        existing_hash_count = len(re.findall(r"#\w+", raw_preserved))
+        if existing_hash_count >= 2:
+            opt_title = raw_preserved[:100].strip()
+        else:
+            opt_title = format_shorts_title_with_hashtags(
+                raw_preserved,
+                ep_title=ep_title,
+                primary_hashtag=primary_topic_ht,
+                is_short=is_short,
+                preserve_hook=True,
+            )
     else:
-        hook_core = clean_title
-        if len(hook_core) > 74:
-            hook_core = hook_core[:72].rsplit(" ", 1)[0].rstrip(" ,;:-|") + "..."
-        opt_title = f"{hook_core} #Shorts"[:100].strip() if is_short else hook_core[:100].strip()
+        opt_title = format_shorts_title_with_hashtags(
+            clean_title,
+            ep_title=ep_title,
+            primary_hashtag=primary_topic_ht,
+            is_short=is_short,
+            preserve_hook=False,
+        )
 
     cast_line = " | ".join(cast_names[:6])
     cta_line = primary.get("cta") or "Aapke office mein bhi aisa hota hai kya? Comment mein batao! 😂👇"
@@ -1250,10 +1307,9 @@ def build_video_seo_package(
     desc_tags_block = f"({', '.join(desc_tag_pool)})" if desc_tag_pool else ""
 
     description = (
-        f"{final_story}\n\n"
-        f"💬 {cta_line}\n\n"
-        f"🎭 Cast: {cast_line} | 🏢 Malik Ji Pro Max\n"
-        "🔔 Subscribe karein roz naye 3D Hindi office comedy Shorts ke liye!\n\n"
+        f"{final_story}\n"
+        f"{cta_line}\n"
+        f"Malik Ji Pro Max: daily 3D Hindi office comedy | Cast: {cast_line}\n\n"
         f"{' '.join(hashtags)}\n\n"
         f"{desc_tags_block}"
     ).strip()[:4800]

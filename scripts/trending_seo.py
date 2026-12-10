@@ -34,15 +34,19 @@ EVERGREEN_SHORTS_HASHTAGS: list[str] = [
     "#YouTubeShorts",
     "#HindiComedy",
     "#OfficeComedy",
+    "#OfficePolitics",
+    "#ToxicBoss",
+    "#CorporateLife",
     "#ViralShorts",
     "#TrendingShorts",
+    "#ShortsFeed",
     "#ComedyShorts",
     "#FunnyShorts",
     "#DesiComedy",
     "#CorporateMemes",
     "#3DAnimation",
     "#CartoonComedy",
-    "#Relatable",
+    "#ViralVideo",
     "#YTShorts",
 ]
 
@@ -156,6 +160,12 @@ _ALLOWED_DISCOVERY_TOKENS: tuple[str, ...] = (
     "explore",
     "laugh",
     "masti",
+    "politics",
+    "toxic",
+    "culture",
+    "haanji",
+    "story",
+    "hindistory",
 )
 
 # Fine-grained 14-topic taxonomy so one casual word (e.g. "chai") never hijacks unrelated videos
@@ -429,6 +439,12 @@ _CANONICAL_HASHTAG_CASE: dict[str, str] = {
     "bosscomedy": "#BossComedy",
     "bossvsemployee": "#BossVsEmployee",
     "employeevsboss": "#EmployeeVsBoss",
+    "officepolitics": "#OfficePolitics",
+    "toxicboss": "#ToxicBoss",
+    "meetingculture": "#MeetingCulture",
+    "haanjiculture": "#HaanJiCulture",
+    "corporateculture": "#CorporateCulture",
+    "viralvideo": "#ViralVideo",
     "malikjipromax": "#MalikJiProMax",
 }
 
@@ -974,10 +990,11 @@ def _try_ai_seo_summary(
         f"Topic Category: {topic_label}\n"
         f"Trending 5h Hashtags: {' '.join(trending_hashtags[:6])}\n"
         "Script lines:\n- " + "\n- ".join(story_lines[:10]) + "\n\n"
-        "Write a crisp, high-CTR, search-optimized 2-to-3 sentence Hinglish description summary "
-        "strictly about THIS video's exact story and funny moments. Include natural search phrases "
-        "Indians type on YouTube (e.g. office comedy, boss vs employee, hindi 3d comedy). "
-        "Do NOT include hashtags or boilerplate 'Subscribe' lines — return ONLY plain text (max 340 chars)."
+        "Write a crisp, high-CTR, curiosity-driven 3-line Hinglish story hook summary "
+        "strictly about THIS video's exact plot and characters (Malik Ji, Bunty, Shruti, Kajal, Monty HR, Chacha Ji). "
+        "End with a suspenseful punchy hook line like 'aur aakhir mein jo twist aaya woh dekh kar aap has padoge 😳' "
+        "matching the exact story. Include natural Indian YouTube search phrases (office comedy, toxic boss, office politics). "
+        "Do NOT copy 'Lala' brand names, hashtags, or boilerplate 'Subscribe' lines — return ONLY plain text (max 340 chars)."
     )
     try:
         if gemini_key:
@@ -1046,33 +1063,38 @@ def _build_ranked_hashtags(
     live_5h = list(live_trends.get("trending_hashtags_5h") or [])
     candidate_pool: list[str] = [
         *priority_first_three,
-        "#YouTubeShorts",
-        "#ViralShorts",
-        "#TrendingShorts",
+        "#OfficePolitics",
+        "#ToxicBoss",
+        "#CorporateLife",
         *(primary.get("hashtags") or [])[1:],
         *((secondary.get("hashtags") or [])[:1] if secondary else []),
-        *live_5h_raw[:5],
-        "#FunnyShorts",
+        *live_5h_raw[:4],
+        "#YTShorts",
+        "#ViralShorts",
+        "#TrendingShorts",
+        "#ShortsFeed",
+        "#ViralVideo",
+        "#Trending",
         "#DesiComedy",
-        "#3DAnimation",
-        "#CartoonComedy",
         *live_5h,
-        "#MalikJiProMax",
     ]
 
     final_tags: list[str] = []
     seen: set[str] = set()
+    reserve_slots = 1  # Always reserve room for channel tag #MalikJiProMax
     for raw_tag in candidate_pool:
         clean = _canon_hashtag(raw_tag)
         key = clean.lower()
-        if key in seen or len(clean) < 3:
+        if key in seen or key == "#malikjipromax" or len(clean) < 3:
             continue
-        if key != "#malikjipromax" and not _is_acceptable_trending_hashtag(clean, channel_count=2):
+        if not _is_acceptable_trending_hashtag(clean, channel_count=2):
             continue
         seen.add(key)
         final_tags.append(clean)
-        if len(final_tags) >= max_hashtags:
+        if len(final_tags) >= max(1, max_hashtags - reserve_slots):
             break
+    if "#malikjipromax" not in seen and len(final_tags) < max_hashtags:
+        final_tags.append("#MalikJiProMax")
     return final_tags
 
 
@@ -1101,21 +1123,20 @@ def _build_ranked_youtube_tags(
     autocomplete = list(live_trends.get("youtube_autocomplete") or [])
 
     candidates: list[str] = [
-        *(primary.get("tags") or []),
-        *(primary.get("search_phrases") or []),
-        *(secondary.get("tags")[:3] if secondary else []),
+        *(primary.get("tags") or [])[:4],
+        *(primary.get("search_phrases") or [])[:2],
         short_title_tag,
+        "office politics story",
+        "toxic boss story hindi",
+        "haan ji culture office",
+        "corporate life comedy",
+        *live_5h_words[:3],
+        *autocomplete[:3],
+        *(secondary.get("tags")[:2] if secondary else []),
         "hindi comedy shorts",
         "office comedy hindi",
-        "indian corporate memes",
         "boss vs employee comedy",
         "3d cartoon comedy hindi",
-        "funny hindi shorts",
-        "desi office jokes",
-        "relatable office shorts",
-        "hindi 3d animation comedy",
-        *autocomplete[:5],
-        *live_5h_words[:5],
         "Malik Ji Pro Max",
         *[c.split(" (")[0] for c in cast_names[:6]],
         "Shorts",
@@ -1208,23 +1229,33 @@ def build_video_seo_package(
             hook_core = hook_core[:72].rsplit(" ", 1)[0].rstrip(" ,;:-|") + "..."
         opt_title = f"{hook_core} #Shorts"[:100].strip() if is_short else hook_core[:100].strip()
 
-    search_line = ", ".join(
-        dict.fromkeys([*(primary.get("search_phrases") or []), *(primary.get("tags") or [])[:3]])
-    )
     cast_line = " | ".join(cast_names[:6])
     cta_line = primary.get("cta") or "Aapke office mein bhi aisa hota hai kya? Comment mein batao! 😂👇"
     has_trailing_emoji = any(ord(ch) > 0x2600 for ch in clean_title[-3:])
     heading_title = clean_title if has_trailing_emoji else f"{clean_title} 😂"
 
+    desc_tag_pool: list[str] = []
+    seen_dt: set[str] = set()
+    dt_chars = 0
+    for raw_dt in [*yt_tags, *(primary.get("search_phrases") or []), *(primary.get("tags") or [])]:
+        dt = " ".join(str(raw_dt or "").split()).strip().lower()
+        if not dt or len(dt) < 2 or dt in seen_dt:
+            continue
+        added = len(dt) + (2 if desc_tag_pool else 0)
+        if dt_chars + added > 560:
+            break
+        seen_dt.add(dt)
+        desc_tag_pool.append(dt)
+        dt_chars += added
+    desc_tags_block = f"({', '.join(desc_tag_pool)})" if desc_tag_pool else ""
+
     description = (
-        f"{heading_title}\n\n"
         f"{final_story}\n\n"
         f"💬 {cta_line}\n\n"
-        f"🎭 Featured Characters: {cast_line}\n"
-        "🏢 Malik Ji Pro Max — Roz naye relatable 3D Hindi office comedy & corporate humor Shorts!\n"
-        "🔔 Subscribe karein daily office comedy episodes ke liye.\n\n"
-        f"📌 Topics: {search_line}\n\n"
-        f"{' '.join(hashtags)}"
+        f"🎭 Cast: {cast_line} | 🏢 Malik Ji Pro Max\n"
+        "🔔 Subscribe karein roz naye 3D Hindi office comedy Shorts ke liye!\n\n"
+        f"{' '.join(hashtags)}\n\n"
+        f"{desc_tags_block}"
     ).strip()[:4800]
 
     ig_hashtags = ["#MalikJiProMax", "#HindiReels", "#OfficeComedy", "#CorporateMemes", "#DesiComedy", "#RelatableReels", "#ReelsIndia"]

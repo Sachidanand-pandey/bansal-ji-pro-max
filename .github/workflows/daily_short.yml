@@ -160,6 +160,14 @@ jobs:
             echo "has_creds=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Restore and persist episode upload history
+        uses: actions/cache@v4
+        with:
+          path: scenes/upload_history.json
+          key: upload-history-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            upload-history-
+
       - name: Generate, render 3D Short, and upload
         env:
           GODOT_PATH: ${{ github.workspace }}/.godot-bin/godot

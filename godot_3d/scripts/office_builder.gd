@@ -445,7 +445,7 @@ static func _build_cubicle_cluster(parent: Node3D, ui_font: Font) -> void:
 	var stations := [
 		# Left Sitting Area Bay (2 rows x 2 columns)
 		{"seat": Vector3(-1.90, 0.0, 0.45), "yaw": 35.0, "label": "Q4 SHEET\n₹500 | 0%", "outer_side": -1.0, "is_chacha": false},
-		{"seat": Vector3(-3.75, 0.0, 0.55), "yaw": 22.0, "label": "SALES\nTARGET 10X", "outer_side": -1.0, "is_chacha": false},
+		{"seat": Vector3(-3.75, 0.0, 0.55), "yaw": 22.0, "label": "GOLI DESK\nCHAI + GOSSIP", "outer_side": -1.0, "is_chacha": false},
 		{"seat": Vector3(-1.90, 0.0, -1.55), "yaw": 32.0, "label": "HR DESK\n0% HIKE ZONE", "outer_side": -1.0, "is_chacha": false},
 		{"seat": Vector3(-3.75, 0.0, -1.45), "yaw": 22.0, "label": "REVENUE\n404 ERROR", "outer_side": -1.0, "is_chacha": false},
 		# Right Sitting Area Bay (2 rows x 2 columns)

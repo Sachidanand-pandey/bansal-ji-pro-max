@@ -40,7 +40,7 @@ def build_reel_caption(
         "Save & Share karo apne office group mein! 🔥\n\n"
         f"📺 Follow on YouTube for more videos: {YOUTUBE_CHANNEL_URL} (Link in bio 🔗)\n"
         "🏢 Malik Ji Pro Max Pvt. Ltd. — Roz subah 8 baje naya 3D Hindi office drama!\n"
-        "Cast: Malik Ji (Boss) | Kajal (PA) | Monty (HR) | Bunty | Shruti | Chacha Ji\n\n"
+        "Cast: Malik Ji (Boss) | Kajal (PA) | Monty (HR) | Bunty | Goli | Shruti | Chacha Ji\n\n"
         "#MalikJiProMax #HindiReels #OfficeComedy #CorporateMemes #DesiComedy #ReelsIndia"
     )
     return caption[:2200]
@@ -692,8 +692,18 @@ def upload_reel(
 
     final_caption = caption or build_reel_caption(title=title, episode_json=episode_json)
     if has_graph_api_credentials():
-        return _upload_via_graph_api(video_path, final_caption, video_url=video_url)
-    return _upload_via_playwright(video_path, final_caption, session_path=session_path, headless=headless)
+        media_id = _upload_via_graph_api(video_path, final_caption, video_url=video_url)
+    else:
+        media_id = _upload_via_playwright(video_path, final_caption, session_path=session_path, headless=headless)
+
+    meta = load_episode_metadata(episode_json)
+    if meta:
+        try:
+            from scripts.episode_3d_generator import record_upload_history
+            record_upload_history(ROOT, meta, video_id=str(media_id or ""))
+        except Exception:
+            pass
+    return media_id
 
 
 def upload_reel_if_configured(

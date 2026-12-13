@@ -424,6 +424,7 @@ _CAST_MAP = {
     "kajal": "Kajal (PA)",
     "monty": "Monty (HR)",
     "bunty": "Bunty",
+    "goli": "Goli",
     "shruti": "Shruti",
     "chacha": "Chacha Ji",
 }
@@ -921,7 +922,7 @@ def _summarize_episode_story(
         cast_names.append(label)
 
     if not cast_names:
-        cast_names = ["Malik Ji (Boss)", "Bunty", "Shruti", "Kajal (PA)", "Monty (HR)", "Chacha Ji"]
+        cast_names = ["Malik Ji (Boss)", "Bunty", "Goli", "Shruti", "Kajal (PA)", "Monty (HR)", "Chacha Ji"]
 
     lines: list[str] = []
     for s in shots:
@@ -1205,7 +1206,7 @@ def _build_ranked_youtube_tags(
         "boss vs employee comedy",
         "3d cartoon comedy hindi",
         "Malik Ji Pro Max",
-        *[c.split(" (")[0] for c in cast_names[:6]],
+        *[c.split(" (")[0] for c in cast_names[:7]],
         "Shorts",
     ]
 
@@ -1308,7 +1309,7 @@ def build_video_seo_package(
             preserve_hook=False,
         )
 
-    cast_line = " | ".join(cast_names[:6])
+    cast_line = " | ".join(cast_names[:7])
     cta_line = primary.get("cta") or "Aapke office mein bhi aisa hota hai kya? Comment mein batao! 😂👇"
     has_trailing_emoji = any(ord(ch) > 0x2600 for ch in clean_title[-3:])
     heading_title = clean_title if has_trailing_emoji else f"{clean_title} 😂"

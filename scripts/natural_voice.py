@@ -34,6 +34,7 @@ SARVAM_VOICE_BY_SPEAKER: dict[str, tuple[str, float]] = {
     "shruti": ("kavya", 1.04),
     "kajal": ("simran", 1.05),
     "monty": ("aditya", 1.03),
+    "goli": ("rohan", 1.08),
     "chacha": ("rahul", 0.96),
 }
 
@@ -63,6 +64,10 @@ GEMINI_VOICE_BY_SPEAKER: dict[str, tuple[str, str]] = {
         "Charon",
         "Speak like a overly dramatic, buzzword-loving Indian corporate HR manager saying 0% hike and fun-friday policies with fake sweet enthusiasm in Hinglish.",
     ),
+    "goli": (
+        "Fenrir",
+        "Speak like a cheeky, unfiltered, energetic 24-year-old Indian office coworker gossiping mischievously in casual Hinglish behind the boss's back.",
+    ),
     "chacha": (
         "Fenrir",
         "Speak like a chilled-out, humorous 55-year-old Indian office uncle talking in relaxed, witty Hinglish with a warm smile.",
@@ -77,6 +82,7 @@ OPENAI_VOICE_BY_SPEAKER: dict[str, str] = {
     "shruti": "nova",
     "kajal": "shimmer",
     "monty": "sage",
+    "goli": "echo",
     "chacha": "fable",
 }
 
@@ -219,6 +225,7 @@ def _build_emotion_direction(speaker_id: str, emotion_hint: str = "") -> str:
         "shruti": "witty sarcastic young Indian female colleague",
         "kajal": "lively expressive Indian female office assistant",
         "monty": "over-dramatic fake-sweet Indian corporate HR manager",
+        "goli": "cheeky unfiltered young Indian male coworker gossiping behind boss's back",
         "chacha": "relaxed humorous senior Indian uncle",
     }
     base = base_styles.get(speaker_id.lower(), "conversational Indian comedy")

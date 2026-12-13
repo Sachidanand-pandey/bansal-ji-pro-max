@@ -1,110 +1,44 @@
 {
   "series": "MALIK JI PRO MAX",
-  "date": "2026-12-10",
-  "slug": "client_office_visit_kaand",
-  "title": "US CLIENT VISIT KAAND • PART 1",
+  "date": "2026-12-13",
+  "slug": "goli_boss_absent_gossip_kaand",
+  "title": "BOSS BAHAR GAYE, GOLI SHURU 😂",
   "bgm_mood": "chaos",
-  "location": "meeting_room",
+  "location": "office",
   "meeting_board": "Q4 BOARD MEETING\nTargets: +500%\nBudget: ₹500",
-  "notice_board": "CLIENT VISIT ALERT!\nSab Busy Dikhna!\nChappal Hide Karo",
-  "characters": [
-    {
-      "id": "client_john",
-      "name": "CLIENT JOHN",
-      "label": "CLIENT JOHN",
-      "color": [
-        0.22,
-        0.72,
-        0.96
-      ],
-      "voice": "en-IN-PrabhatNeural",
-      "rate": "+4%",
-      "pitch": "-2Hz",
-      "role_style": "client",
-      "gender": "male",
-      "accent": [
-        0.22,
-        0.72,
-        0.96
-      ],
-      "skin": [
-        0.93,
-        0.78,
-        0.68
-      ],
-      "shirt": [
-        0.95,
-        0.96,
-        0.98
-      ],
-      "pants": [
-        0.14,
-        0.16,
-        0.22
-      ],
-      "shoes": [
-        0.12,
-        0.1,
-        0.12
-      ],
-      "hair": [
-        0.46,
-        0.32,
-        0.16
-      ],
-      "hair_style": "short",
-      "outfit_style": "blazer",
-      "glasses": true,
-      "tie": true,
-      "mustache": false,
-      "prop": "laptop",
-      "height_scale": 1.0,
-      "office_pos": [
-        -3.75,
-        0.0,
-        0.55
-      ],
-      "office_yaw": 22.0,
-      "office_seated": true,
-      "meeting_pos": [
-        -1.35,
-        0.0,
-        -1.4
-      ],
-      "meeting_yaw": 55.0,
-      "meeting_seated": true
-    }
-  ],
-  "youtube_title": "Foreign client office visit pe aaya aur bawal ho gaya 😂 #clientmeeting #shorts #youtubeshorts #funny",
-  "youtube_description": "Emergency! Foreign client John bina bataye office inspection par aa gaya! Malik Ji (Boss): Kajal! Sabko bolo blank terminal pe tez typing karein — unicorn startup dikhna chahiye!\nJab client office visit pe aata hai toh aapke boss bhi fake startup wala drama karte hain kya? Comment karo! 🤝👇\nMalik Ji Pro Max: daily 3D Hindi office comedy | Cast: Malik Ji (Boss) | Monty (HR) | Bunty | Client John | Shruti | Chacha Ji\n\n#shorts #clientmeeting #hindicomedy #officepolitics #toxicboss #corporatelife #officecomedy #officehumor #ytshorts #viralshorts #trendingshorts #malikjipromax\n\n(client visit office comedy, us client meeting funny hindi, indian it client drama, office inspection memes, client visit office comedy hindi, us client meeting funny shorts, foreign client office visit aaya, office politics story, toxic boss story hindi, haan ji culture office, corporate life comedy, corporate email memes, office meeting comedy, hindi comedy shorts, office comedy hindi, boss vs employee comedy, 3d cartoon comedy hindi, malik ji pro max, malik ji, monty, bunty, indian it office client drama, corporate client comedy)",
+  "notice_board": "OFFICE RULE\nTalk Sweetly!\nCCTV Has Mic ON!",
+  "characters": [],
+  "youtube_title": "Boss cabin se bahar gaye aur Goli ki baatein sunke sab has... #officecomedy #shorts #youtubeshorts",
+  "youtube_description": "Malik Ji 10 minute ke liye bahar kya gaye... office ka naya ladka Goli filter hata baitha! Goli: Saala yeh kanjoos makkhi-choos Malik subah se dimag ka dahi kar raha hai — bhaad mein jaaye iska target!\nIs saal appraisal mein kitna % hike mila ya sirf 'learning & exposure' mila? Comment mein likho! 💸👇\nMalik Ji Pro Max: daily 3D Hindi office comedy | Cast: Goli | Bunty | Shruti | Malik Ji (Boss) | Chacha Ji\n\n#shorts #appraisalseason #hindicomedy #officepolitics #toxicboss #corporatelife #salarymemes #corporateindia #ytshorts #viralshorts #trendingshorts #malikjipromax\n\n(appraisal comedy hindi, salary hike memes, indian corporate appraisal, zero hike comedy, appraisal comedy hindi shorts, salary hike memes india, boss cabin bahar gaye aur, office politics story, toxic boss story hindi, haan ji culture office, corporate life comedy, hindi comedy shorts, office comedy hindi, boss vs employee comedy, 3d cartoon comedy hindi, malik ji pro max, goli, bunty, shruti, malik ji, chacha ji, shorts, boss appraisal funny video, office salary jokes)",
   "youtube_tags": [
-    "Client Visit Office Comedy",
-    "US Client Meeting Funny Hindi",
-    "Indian IT Client Drama",
-    "Office Inspection Memes",
-    "client visit office comedy hindi",
-    "us client meeting funny shorts",
-    "Foreign client office visit aaya",
+    "Appraisal Comedy Hindi",
+    "Salary Hike Memes",
+    "Indian Corporate Appraisal",
+    "Zero Hike Comedy",
+    "appraisal comedy hindi shorts",
+    "salary hike memes india",
+    "Boss cabin bahar gaye aur",
     "office politics story",
     "toxic boss story hindi",
     "haan ji culture office",
     "corporate life comedy",
-    "Corporate Email Memes",
-    "Office Meeting Comedy",
     "hindi comedy shorts",
     "office comedy hindi",
     "boss vs employee comedy",
     "3d cartoon comedy hindi",
     "Malik Ji Pro Max",
+    "Goli",
+    "Bunty",
+    "Shruti",
     "Malik Ji",
-    "Monty",
-    "Bunty"
+    "Chacha Ji",
+    "Shorts"
   ],
-  "instagram_caption": "Foreign client office visit pe aaya aur bawal ho gaya 😂\nJab client office visit pe aata hai toh aapke boss bhi fake startup wala drama karte hain kya? Comment karo! 🤝👇\n\nLike ❤️ karo aur apne office group mein Share karo! 🔥\n📺 Full episodes on YouTube: https://youtube.com/@malikjipromax (Link in bio 🔗)\n🎭 Cast: Malik Ji (Boss) | Monty (HR) | Bunty | Client John | Shruti | Chacha Ji\n\n#MalikJiProMax #HindiReels #OfficeComedy #CorporateMemes #DesiComedy #RelatableReels #ReelsIndia #ClientMeeting #CorporateLife #3DAnimation",
+  "instagram_caption": "Boss cabin se bahar gaye aur Goli ki baatein sunke sab has pade 😂\nIs saal appraisal mein kitna % hike mila ya sirf 'learning & exposure' mila? Comment mein likho! 💸👇\n\nLike ❤️ karo aur apne office group mein Share karo! 🔥\n📺 Full episodes on YouTube: https://youtube.com/@malikjipromax (Link in bio 🔗)\n🎭 Cast: Goli | Bunty | Shruti | Malik Ji (Boss) | Chacha Ji\n\n#MalikJiProMax #HindiReels #OfficeComedy #CorporateMemes #DesiComedy #RelatableReels #ReelsIndia #AppraisalSeason #SalaryMemes #CorporateIndia",
   "shots": [
     {
       "index": 1,
-      "location": "meeting_room",
+      "location": "office",
       "speaker": "narrator",
       "speaker_name": "NARRATOR",
       "color": [
@@ -112,28 +46,28 @@
         0.97,
         0.98
       ],
-      "text": "Emergency! Foreign client John bina bataye office inspection par aa gaya!",
-      "voice_text": "इमरजेंसी! फ़ॉरेन क्लाइंट जॉन बिना बताए ऑफ़िस इंस्पेक्शन पर आ गया!",
-      "duration": 3.16,
+      "text": "Malik Ji 10 minute ke liye bahar kya gaye... office ka naya ladka Goli filter hata baitha!",
+      "voice_text": "मालिक जी दस मिनट के लिए बाहर क्या गए... ऑफ़िस का नया लड़का गोली फ़िल्टर हटा बैठा!",
+      "duration": 4.0,
       "cam_from": [
-        -2.3,
-        2.3,
-        3.45
+        -1.85,
+        2.35,
+        4.15
       ],
       "cam_to": [
-        2.0,
-        2.2,
-        3.25
+        1.65,
+        2.25,
+        3.85
       ],
       "look_from": [
-        -0.2,
-        1.08,
-        -0.8
+        -0.25,
+        1.05,
+        -1.35
       ],
       "look_to": [
-        0.2,
-        1.08,
-        -0.8
+        0.25,
+        1.05,
+        -1.25
       ],
       "fov_from": 50.0,
       "fov_to": 48.0,
@@ -145,132 +79,97 @@
       "expr": {},
       "actions": {},
       "poses": {
-        "malik": "panic",
-        "bunty": "typing",
-        "shruti": "typing"
+        "goli": "talk_hands",
+        "bunty": "hype"
       },
       "vfx": {},
       "look_targets": {},
       "shake": 0.0,
       "tilt": 0.0,
       "flash": true,
-      "sfx": "boom"
+      "sfx": "boom",
+      "placements": {
+        "malik": {
+          "pos": [
+            0.85,
+            0.0,
+            -4.45
+          ],
+          "yaw": 175.0,
+          "seated": false
+        },
+        "goli": {
+          "pos": [
+            -3.75,
+            0.0,
+            0.55
+          ],
+          "yaw": 22.0,
+          "seated": true
+        }
+      }
     },
     {
       "index": 2,
-      "location": "meeting_room",
-      "speaker": "malik",
-      "speaker_name": "MALIK JI",
+      "location": "office",
+      "speaker": "goli",
+      "speaker_name": "GOLI",
       "color": [
-        0.96,
-        0.78,
-        0.34
+        1.0,
+        0.62,
+        0.24
       ],
-      "text": "Kajal! Sabko bolo blank terminal pe tez typing karein — unicorn startup dikhna chahiye!",
-      "voice_text": "काजल! सबको बोलो ब्लैंक टर्मिनल पर तेज़ टाइपिंग करें — यूनिकॉर्न स्टार्टअप दिखना चाहिए!",
-      "duration": 3.79,
+      "text": "Saala yeh kanjoos makkhi-choos Malik subah se dimag ka dahi kar raha hai — bhaad mein jaaye iska target!",
+      "voice_text": "साला यह कंजूस मक्खी-चूस मालिक सुबह से दिमाग़ का दही कर रहा है — भाड़ में जाए इसका टारगेट!",
+      "duration": 4.0,
       "cam_from": [
-        -0.72,
-        1.26,
-        -0.62
+        -3.68,
+        1.19,
+        2.43
       ],
       "cam_to": [
-        -0.65,
-        1.26,
-        -0.79
+        -3.69,
+        1.19,
+        2.27
       ],
       "look_from": [
-        0.0,
-        1.18,
-        -2.25
+        -3.75,
+        1.11,
+        0.55
       ],
       "look_to": [
-        0.0,
-        1.18,
-        -2.25
+        -3.75,
+        1.11,
+        0.55
       ],
       "fov_from": 48.0,
       "fov_to": 45.0,
       "fov_punch": 0.0,
       "speed_lines": false,
       "lights_dim": false,
-      "stamp": "FAKE UNICORN 🦄",
+      "stamp": "BOSS ABSENT 😈",
       "black_card": "",
       "expr": {
-        "malik": "smug"
+        "goli": "smug"
       },
-      "actions": {},
+      "actions": {
+        "goli": "big_head"
+      },
       "poses": {
-        "malik": "explain"
+        "goli": "explain"
       },
       "vfx": {},
       "look_targets": {
-        "malik": "camera"
+        "goli": "camera"
       },
       "shake": 0.0,
       "tilt": 0.0,
       "flash": false,
-      "sfx": "boom"
+      "sfx": "laugh"
     },
     {
       "index": 3,
-      "location": "meeting_room",
-      "speaker": "monty",
-      "speaker_name": "MONTY (HR)",
-      "color": [
-        0.22,
-        0.8,
-        0.72
-      ],
-      "text": "Welcome Mr. John! In our family culture we code twenty hours with zero stress!",
-      "voice_text": "वेलकम मिस्टर जॉन! इन आवर फ़ैमिली कल्चर वी कोड ट्वेंटी आवर्स विद ज़ीरो स्ट्रेस!",
-      "duration": 3.79,
-      "cam_from": [
-        0.07,
-        1.22,
-        0.89
-      ],
-      "cam_to": [
-        0.2,
-        1.22,
-        0.76
-      ],
-      "look_from": [
-        1.35,
-        1.14,
-        -0.35
-      ],
-      "look_to": [
-        1.35,
-        1.14,
-        -0.35
-      ],
-      "fov_from": 48.0,
-      "fov_to": 45.0,
-      "fov_punch": 0.0,
-      "speed_lines": false,
-      "lights_dim": false,
-      "stamp": "",
-      "black_card": "",
-      "expr": {
-        "monty": "smug"
-      },
-      "actions": {},
-      "poses": {
-        "monty": "talk_hands"
-      },
-      "vfx": {},
-      "look_targets": {
-        "monty": "camera"
-      },
-      "shake": 0.0,
-      "tilt": 0.0,
-      "flash": false,
-      "sfx": "pop"
-    },
-    {
-      "index": 4,
-      "location": "meeting_room",
+      "location": "office",
       "speaker": "bunty",
       "speaker_name": "BUNTY",
       "color": [
@@ -278,28 +177,28 @@
         0.92,
         0.72
       ],
-      "text": "Sir maine fake hacker terminal khol liya hai... par screen pe sirf error ghoom raha hai!",
-      "voice_text": "सर मैंने फ़ेक हैकर टर्मिनल खोल लिया है... पर स्क्रीन पर सिर्फ़ एरर घूम रहा है!",
+      "text": "Sahi bola Goli! Woh fuddu HR Monty aur kamina boss dono 0% hike deke gadha banate hain!",
+      "voice_text": "सही बोला गोली! वो फ़ुद्दू एचआर मोंटी और कमीना बॉस दोनों ज़ीरो परसेंट हाइक देकर गधा बनाते हैं!",
       "duration": 4.0,
       "cam_from": [
-        -0.18,
+        -1.31,
         1.18,
-        2.04
+        2.17
       ],
       "cam_to": [
-        -0.3,
+        -1.37,
         1.18,
-        1.91
+        2.0
       ],
       "look_from": [
-        -1.35,
+        -1.9,
         1.1,
-        0.7
+        0.45
       ],
       "look_to": [
-        -1.35,
+        -1.9,
         1.1,
-        0.7
+        0.45
       ],
       "fov_from": 48.0,
       "fov_to": 45.0,
@@ -309,82 +208,26 @@
       "stamp": "",
       "black_card": "",
       "expr": {
-        "bunty": "shocked"
+        "bunty": "smug"
       },
-      "actions": {},
+      "actions": {
+        "bunty": "hype"
+      },
       "poses": {
-        "bunty": "typing"
+        "bunty": "talk_hands"
       },
-      "vfx": {
-        "bunty": "sweatdrop"
-      },
+      "vfx": {},
       "look_targets": {
         "bunty": "camera"
       },
       "shake": 0.0,
       "tilt": 0.0,
       "flash": false,
-      "sfx": "glitch"
+      "sfx": "laugh"
     },
     {
-      "index": 5,
-      "location": "meeting_room",
-      "speaker": "client_john",
-      "speaker_name": "CLIENT JOHN",
-      "color": [
-        0.22,
-        0.72,
-        0.96
-      ],
-      "text": "Nice boardroom! Par aapke Wi-Fi router ke upar masala chai ka cup kyun rakha hai?!",
-      "voice_text": "नाइस बोर्डरूम! पर आपके वाई-फ़ाई राउटर के ऊपर मसाला चाय का कप क्यों रखा है?!",
-      "duration": 4.0,
-      "cam_from": [
-        0.4,
-        1.22,
-        -1.06
-      ],
-      "cam_to": [
-        0.22,
-        1.22,
-        -1.09
-      ],
-      "look_from": [
-        -1.35,
-        1.14,
-        -1.4
-      ],
-      "look_to": [
-        -1.35,
-        1.14,
-        -1.4
-      ],
-      "fov_from": 48.0,
-      "fov_to": 45.0,
-      "fov_punch": 0.0,
-      "speed_lines": false,
-      "lights_dim": false,
-      "stamp": "",
-      "black_card": "",
-      "expr": {
-        "client_john": "shocked"
-      },
-      "actions": {},
-      "poses": {
-        "client_john": "point"
-      },
-      "vfx": {},
-      "look_targets": {
-        "client_john": "camera"
-      },
-      "shake": 0.0,
-      "tilt": 0.0,
-      "flash": false,
-      "sfx": "boom"
-    },
-    {
-      "index": 6,
-      "location": "meeting_room",
+      "index": 4,
+      "location": "office",
       "speaker": "shruti",
       "speaker_name": "SHRUTI",
       "color": [
@@ -392,42 +235,42 @@
         0.68,
         0.98
       ],
-      "text": "Sir yeh fiber server nahi, Chacha Ji ka chai garam karne wala jugadu heater hai!",
-      "voice_text": "सर यह फ़ाइबर सर्वर नहीं, चाचा जी का चाय गरम करने वाला जुगाड़ू हीटर है!",
+      "text": "Abe chomu Goli chup ho ja! Peechhe dekh... Malik Ji cabin gate ke mic pe sab sun rahe the!",
+      "voice_text": "अबे चोमू गोली चुप हो जा! पीछे देख... मालिक जी केबिन गेट के माइक पर सब सुन रहे थे!",
       "duration": 4.0,
       "cam_from": [
-        -0.43,
-        1.14,
-        0.73
+        1.39,
+        1.16,
+        2.34
       ],
       "cam_to": [
-        -0.25,
-        1.14,
-        0.73
+        1.52,
+        1.16,
+        1.88
       ],
       "look_from": [
-        1.35,
-        1.07,
-        0.7
+        1.9,
+        1.08,
+        0.45
       ],
       "look_to": [
-        1.35,
-        1.07,
-        0.7
+        1.9,
+        1.08,
+        0.45
       ],
       "fov_from": 48.0,
       "fov_to": 45.0,
       "fov_punch": 0.0,
       "speed_lines": true,
       "lights_dim": false,
-      "stamp": "EXPOSED ☕",
+      "stamp": "",
       "black_card": "",
       "expr": {
-        "shruti": "smug"
+        "shruti": "shocked"
       },
       "actions": {},
       "poses": {
-        "shruti": "explain"
+        "shruti": "point"
       },
       "vfx": {},
       "look_targets": {
@@ -436,11 +279,143 @@
       "shake": 0.0,
       "tilt": 0.0,
       "flash": false,
-      "sfx": "pop"
+      "sfx": "glitch"
+    },
+    {
+      "index": 5,
+      "location": "office",
+      "speaker": "malik",
+      "speaker_name": "MALIK JI",
+      "color": [
+        0.96,
+        0.78,
+        0.34
+      ],
+      "text": "Kaun bol raha tha kanjoos aur kamina?! Goli tera aaj ka chai, lunch aur Diwali bonus sab cancel!",
+      "voice_text": "कौन बोल रहा था कंजूस और कमीना?! गोली तेरा आज का चाय, लंच और दिवाली बोनस सब कैंसल!",
+      "duration": 4.0,
+      "cam_from": [
+        0.25,
+        1.15,
+        -2.17
+      ],
+      "cam_to": [
+        0.13,
+        1.15,
+        -2.55
+      ],
+      "look_from": [
+        -0.35,
+        1.18,
+        -4.02
+      ],
+      "look_to": [
+        -0.35,
+        1.18,
+        -4.02
+      ],
+      "fov_from": 48.0,
+      "fov_to": 45.0,
+      "fov_punch": 0.0,
+      "speed_lines": false,
+      "lights_dim": false,
+      "stamp": "CAUGHT LIVE 💀",
+      "black_card": "",
+      "expr": {
+        "malik": "angry"
+      },
+      "actions": {},
+      "poses": {
+        "malik": "angry_fist"
+      },
+      "vfx": {
+        "malik": "anger_vein"
+      },
+      "look_targets": {
+        "malik": "camera"
+      },
+      "shake": 0.0,
+      "tilt": 0.0,
+      "flash": false,
+      "sfx": "thunder",
+      "walks": [
+        {
+          "char": "malik",
+          "from": [
+            -0.35,
+            0.0,
+            -3.5
+          ],
+          "to": [
+            -1.25,
+            0.0,
+            -0.45
+          ],
+          "face_cam": false
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "location": "office",
+      "speaker": "goli",
+      "speaker_name": "GOLI",
+      "color": [
+        1.0,
+        0.62,
+        0.24
+      ],
+      "text": "Arre Sir aap toh devta ho! Main toh HR ke puraane dabbe laptop ko gaali de raha tha kasam se!",
+      "voice_text": "अरे सर आप तो देवता हो! मैं तो एचआर के पुराने डब्बे लैपटॉप को गाली दे रहा था क़सम से!",
+      "duration": 4.0,
+      "cam_from": [
+        -3.63,
+        1.19,
+        2.23
+      ],
+      "cam_to": [
+        -3.66,
+        1.19,
+        1.89
+      ],
+      "look_from": [
+        -3.75,
+        1.11,
+        0.55
+      ],
+      "look_to": [
+        -3.75,
+        1.11,
+        0.55
+      ],
+      "fov_from": 48.0,
+      "fov_to": 45.0,
+      "fov_punch": 0.0,
+      "speed_lines": false,
+      "lights_dim": false,
+      "stamp": "PALTI LEVEL 100 😂",
+      "black_card": "",
+      "expr": {
+        "goli": "shocked"
+      },
+      "actions": {
+        "goli": "panic"
+      },
+      "poses": {
+        "goli": "plead"
+      },
+      "vfx": {},
+      "look_targets": {
+        "goli": "camera"
+      },
+      "shake": 0.0,
+      "tilt": 0.0,
+      "flash": false,
+      "sfx": "laugh"
     },
     {
       "index": 7,
-      "location": "meeting_room",
+      "location": "office",
       "speaker": "chacha",
       "speaker_name": "CHACHA JI",
       "color": [
@@ -448,35 +423,35 @@
         0.68,
         0.44
       ],
-      "text": "John bhaiya! Special adrak chai plus two samosa VIP pack — only fifty dollar, card ya UPI?",
-      "voice_text": "जॉन भैया! स्पेशल अदरक चाय प्लस टू समोसा वीआईपी पैक — ओनली फ़िफ़्टी डॉलर, कार्ड या यूपीआई?",
+      "text": "Maine toh jab boss bahar jaata hai tab Wi-Fi ka password 'KanjoosBoss123' rakh ke chill karta hoon!",
+      "voice_text": "मैंने तो जब बॉस बाहर जाता है तब वाई-फ़ाई का पासवर्ड कंजूस बॉस वन टू थ्री रखकर चिल करता हूँ!",
       "duration": 4.0,
       "cam_from": [
-        0.43,
+        0.58,
         1.2,
-        -0.47
+        -0.52
       ],
       "cam_to": [
-        0.25,
+        0.84,
         1.2,
-        -0.46
+        -0.73
       ],
       "look_from": [
-        -1.35,
+        1.9,
         1.13,
-        -0.35
+        -1.55
       ],
       "look_to": [
-        -1.35,
+        1.9,
         1.13,
-        -0.35
+        -1.55
       ],
       "fov_from": 48.0,
       "fov_to": 45.0,
       "fov_punch": 0.0,
       "speed_lines": false,
       "lights_dim": false,
-      "stamp": "CHACHA DEAL 💰",
+      "stamp": "PASSWORD LEAKED 🤣",
       "black_card": "",
       "expr": {
         "chacha": "smug"
@@ -492,11 +467,11 @@
       "shake": 0.0,
       "tilt": 0.0,
       "flash": false,
-      "sfx": "ding"
+      "sfx": "laugh"
     },
     {
       "index": 8,
-      "location": "meeting_room",
+      "location": "office",
       "speaker": "narrator",
       "speaker_name": "NARRATOR",
       "color": [
@@ -504,31 +479,31 @@
         0.97,
         0.98
       ],
-      "text": "Client ne deal sign ki ya wapas flight pakdi? Comment karo Part 2 ke liye!",
-      "voice_text": "क्लाइंट ने डील साइन की या वापस फ़्लाइट पकड़ी? कमेंट करो पार्ट टू के लिए!",
+      "text": "Boss peeche se aap bhi aise roast karte ho kya? Apne office Goli ko tag karo!",
+      "voice_text": "बॉस पीछे से आप भी ऐसे रोस्ट करते हो क्या? अपने ऑफ़िस गोली को टैग करो!",
       "duration": 4.0,
       "cam_from": [
-        -2.3,
-        2.3,
-        3.45
+        0.0,
+        2.48,
+        4.45
       ],
       "cam_to": [
-        2.0,
-        2.2,
-        3.25
+        0.35,
+        2.66,
+        5.1
       ],
       "look_from": [
-        -0.2,
-        1.08,
-        -0.8
+        0.0,
+        1.1,
+        -1.1
       ],
       "look_to": [
-        0.2,
-        1.08,
-        -0.8
+        0.0,
+        1.1,
+        -1.1
       ],
       "fov_from": 50.0,
-      "fov_to": 48.0,
+      "fov_to": 52.0,
       "fov_punch": 0.0,
       "speed_lines": false,
       "lights_dim": false,
@@ -537,8 +512,8 @@
       "expr": {},
       "actions": {},
       "poses": {
-        "malik": "facepalm",
-        "bunty": "hype"
+        "goli": "facepalm",
+        "malik": "angry_fist"
       },
       "vfx": {
         "malik": "anger_vein"
@@ -550,30 +525,13 @@
       "sfx": "ding"
     }
   ],
-  "laptop_chat": {
-    "header": "Secret Client Prep",
-    "messages": [
-      {
-        "text": "Client lobby mein hai!",
-        "mine": true
-      },
-      {
-        "text": "Blank terminal khol liya",
-        "mine": false
-      },
-      {
-        "text": "Chacha chai chhupao!",
-        "mine": false
-      }
-    ]
-  },
-  "pinned_comment": "Meeting Room Poll: Team Malik Ji 🔥 vs Team Monty (HR) ❤️ — is meeting mein sabse zyada sahi kaun tha? Vote in comments! 👇",
+  "pinned_comment": "Aap kiske side ho? Team Goli 🔥 vs Team Bunty ❤️ — comment mein apna vote likho! Part 2 chahiye toh 'PART 2' likho 👇",
   "playlist_title": "Malik Ji Pro Max — Office Comedy Shorts",
   "algorithm_report": {
     "total_score": 95,
     "grade": "S (Viral Ready)",
-    "estimated_duration_sec": 30.74,
-    "avg_shot_sec": 3.84,
+    "estimated_duration_sec": 32.0,
+    "avg_shot_sec": 4.0,
     "breakdown": {
       "hook_0_2s": "22/25",
       "retention_pacing": "23/25",
@@ -581,6 +539,8 @@
       "engagement_velocity": "20/20",
       "seo_discovery": "15/15"
     },
-    "tips": []
+    "tips": [
+      "Average shot is 4.0s; faster 2.5-3.4s cuts boost retention."
+    ]
   }
 }

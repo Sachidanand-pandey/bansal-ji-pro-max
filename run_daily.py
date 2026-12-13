@@ -82,6 +82,16 @@ def main() -> None:
             print(f"Today's 3D MP4 already exists: {mp4_path}")
         else:
             mp4_path = render_short(day_string=args.date, episode_idx=episode_idx, topic=topic)
+            ep_json = ROOT / "godot_3d" / "assets" / "episode.json"
+            if ep_json.exists():
+                try:
+                    import json as _json
+                    import time as _time
+                    from scripts.episode_3d_generator import record_upload_history
+                    _meta = _json.loads(ep_json.read_text(encoding="utf-8"))
+                    record_upload_history(ROOT, _meta, video_id=f"rendered_{args.date}_{int(_time.time())}")
+                except Exception:
+                    pass
 
         if args.skip_upload:
             print("Skipping YouTube & Instagram uploads (--skip-upload).")

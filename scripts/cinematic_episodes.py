@@ -87,6 +87,8 @@ CINEMATIC_CAMERA_PRESETS = {
     "kajal_zoom": char_focus_preset((1.55, 0.0, -3.25), -22.0, 0.96, dist_from=1.56, dist_to=1.26, seated=True, angle_offset_deg=-26.0),
     "monty_closeup": char_focus_preset((-1.90, 0.0, -1.55), 32.0, 1.00, dist_from=1.62, dist_to=1.44, seated=True, angle_offset_deg=-18.0),
     "monty_zoom": char_focus_preset((-1.90, 0.0, -1.55), 32.0, 1.00, dist_from=1.68, dist_to=1.34, seated=True, angle_offset_deg=-20.0),
+    "goli_closeup": char_focus_preset((-3.75, 0.0, 0.55), 22.0, 0.98, dist_from=1.62, dist_to=1.44, seated=True, angle_offset_deg=-16.0),
+    "goli_zoom": char_focus_preset((-3.75, 0.0, 0.55), 22.0, 0.98, dist_from=1.68, dist_to=1.34, seated=True, angle_offset_deg=-18.0),
     # Over-The-Shoulder & Multi-Layer Framing (calibrated for seated Employee Sitting Area)
     "ots_malik_bunty": {
         "cam_from": [-0.12, 1.44, 1.98],
@@ -2977,6 +2979,103 @@ FORMAT_B_SKITS: list[dict] = [
             },
         ],
     },
+    {
+        "slug": "goli_boss_absent_gossip_kaand",
+        "format": "skit",
+        "bgm_mood": "chaos",
+        "location": "office",
+        "title": "BOSS BAHAR GAYE, GOLI SHURU 😂",
+        "youtube_title": "Boss cabin se bahar gaye aur Goli ki baatein sunke sab has pade 😂",
+        "notice_board": "OFFICE RULE\nTalk Sweetly!\nCCTV Has Mic ON!",
+        "shots": [
+            {
+                "speaker": "narrator",
+                "camera": "wide_office",
+                "text": "Malik Ji 10 minute ke liye bahar kya gaye... office ka naya ladka Goli filter hata baitha!",
+                "voice_text": "मालिक जी दस मिनट के लिए बाहर क्या गए... ऑफ़िस का नया लड़का गोली फ़िल्टर हटा बैठा!",
+                "placements": {
+                    "malik": {"pos": [0.85, 0.0, -4.45], "yaw": 175.0, "seated": False},
+                    "goli": {"pos": [-3.75, 0.0, 0.55], "yaw": 22.0, "seated": True},
+                },
+                "poses": {"goli": "talk_hands", "bunty": "hype"},
+                "flash": True,
+                "sfx": "boom",
+            },
+            {
+                "speaker": "goli",
+                "camera": "goli_closeup",
+                "text": "Saala yeh kanjoos makkhi-choos Malik subah se dimag ka dahi kar raha hai — bhaad mein jaaye iska target!",
+                "voice_text": "साला यह कंजूस मक्खी-चूस मालिक सुबह से दिमाग़ का दही कर रहा है — भाड़ में जाए इसका टारगेट!",
+                "poses": {"goli": "explain"},
+                "expr": {"goli": "smug"},
+                "actions": {"goli": "big_head"},
+                "stamp": "BOSS ABSENT 😈",
+                "sfx": "laugh",
+            },
+            {
+                "speaker": "bunty",
+                "camera": "bunty_closeup",
+                "text": "Sahi bola Goli! Woh fuddu HR Monty aur kamina boss dono 0% hike deke gadha banate hain!",
+                "voice_text": "सही बोला गोली! वो फ़ुद्दू एचआर मोंटी और कमीना बॉस दोनों ज़ीरो परसेंट हाइक देकर गधा बनाते हैं!",
+                "poses": {"bunty": "talk_hands"},
+                "expr": {"bunty": "smug"},
+                "actions": {"bunty": "hype"},
+                "sfx": "laugh",
+            },
+            {
+                "speaker": "shruti",
+                "camera": "shruti_zoom",
+                "text": "Abe chomu Goli chup ho ja! Peechhe dekh... Malik Ji cabin gate ke mic pe sab sun rahe the!",
+                "voice_text": "अबे चोमू गोली चुप हो जा! पीछे देख... मालिक जी केबिन गेट के माइक पर सब सुन रहे थे!",
+                "poses": {"shruti": "point"},
+                "expr": {"shruti": "shocked"},
+                "speed_lines": True,
+                "sfx": "glitch",
+            },
+            {
+                "speaker": "malik",
+                "camera": "malik_low_power",
+                "text": "Kaun bol raha tha kanjoos aur kamina?! Goli tera aaj ka chai, lunch aur Diwali bonus sab cancel!",
+                "voice_text": "कौन बोल रहा था कंजूस और कमीना?! गोली तेरा आज का चाय, लंच और दिवाली बोनस सब कैंसल!",
+                "walks": [{"char": "malik", "from": [-0.35, 0.0, -3.5], "to": [-1.25, 0.0, -0.45], "face_cam": False}],
+                "poses": {"malik": "angry_fist"},
+                "expr": {"malik": "angry"},
+                "vfx": {"malik": "anger_vein"},
+                "stamp": "CAUGHT LIVE 💀",
+                "sfx": "thunder",
+            },
+            {
+                "speaker": "goli",
+                "camera": "goli_zoom",
+                "text": "Arre Sir aap toh devta ho! Main toh HR ke puraane dabbe laptop ko gaali de raha tha kasam se!",
+                "voice_text": "अरे सर आप तो देवता हो! मैं तो एचआर के पुराने डब्बे लैपटॉप को गाली दे रहा था क़सम से!",
+                "poses": {"goli": "plead"},
+                "expr": {"goli": "shocked"},
+                "actions": {"goli": "panic"},
+                "stamp": "PALTI LEVEL 100 😂",
+                "sfx": "laugh",
+            },
+            {
+                "speaker": "chacha",
+                "camera": "chacha_zoom",
+                "text": "Maine toh jab boss bahar jaata hai tab Wi-Fi ka password 'KanjoosBoss123' rakh ke chill karta hoon!",
+                "voice_text": "मैंने तो जब बॉस बाहर जाता है तब वाई-फ़ाई का पासवर्ड कंजूस बॉस वन टू थ्री रखकर चिल करता हूँ!",
+                "poses": {"chacha": "raise_hand"},
+                "expr": {"chacha": "smug"},
+                "stamp": "PASSWORD LEAKED 🤣",
+                "sfx": "laugh",
+            },
+            {
+                "speaker": "narrator",
+                "camera": "outro_wide",
+                "text": "Boss peeche se aap bhi aise roast karte ho kya? Apne office Goli ko tag karo!",
+                "voice_text": "बॉस पीछे से आप भी ऐसे रोस्ट करते हो क्या? अपने ऑफ़िस गोली को टैग करो!",
+                "poses": {"goli": "facepalm", "malik": "angry_fist"},
+                "vfx": {"malik": "anger_vein"},
+                "sfx": "ding",
+            },
+        ],
+    },
 ]
 
 
@@ -2989,7 +3088,7 @@ for _i in range(max(len(FORMAT_A_LISTICLES), len(FORMAT_B_SKITS))):
 
 
 _GENERIC_TOPIC_WORDS = {
-    "malik", "bunty", "shruti", "chacha", "kajal", "monty", "chintu", "tanvi", "mona",
+    "malik", "bunty", "goli", "shruti", "chacha", "kajal", "monty", "chintu", "tanvi", "mona",
     "office", "shorts", "part", "mein", "liye", "naam", "ne", "ka", "ki", "ke", "se",
     "ko", "aur", "bhi", "par", "toh", "hai", "haan", "nahi", "kar", "kiya", "karna",
     "diya", "gaya", "gaye", "walon", "wale", "types", "stages", "rules", "comedy",
@@ -3027,6 +3126,7 @@ def pick_cinematic_episode(
     episode_idx: int | None = None,
     recent_titles: list[str] | None = None,
     topic: str | None = None,
+    run_salt: int = 0,
 ) -> dict:
     """Select an original, non-repeating Format A or Format B cinematic episode."""
     n = len(ALL_CINEMATIC_EPISODES)
@@ -3035,7 +3135,7 @@ def pick_cinematic_episode(
         chosen = ALL_CINEMATIC_EPISODES[episode_idx % n]
     else:
         day_ord = date.fromisoformat(day_string).toordinal()
-        pos = day_ord % n
+        pos = (day_ord + max(0, int(run_salt))) % n
         indices = list(range(n))
         random.Random("malik-cinematic-v3").shuffle(indices)
         ordered = indices[pos:] + indices[:pos]

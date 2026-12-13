@@ -162,6 +162,29 @@ def _gen_chaos() -> list[float]:
     return out
 
 
+def _gen_laugh() -> list[float]:
+    """Synthesize a playful 5-burst cartoon chuckle/laugh SFX for comedy punchlines."""
+    duration = 0.72
+    n = int(SAMPLE_RATE * duration)
+    out = [0.0] * n
+    bursts = [(0.0, 520.0), (0.14, 490.0), (0.28, 460.0), (0.42, 430.0), (0.55, 395.0)]
+    for start_t, base_f in bursts:
+        b_len = int(0.115 * SAMPLE_RATE)
+        s_idx = int(start_t * SAMPLE_RATE)
+        phase = 0.0
+        for j in range(b_len):
+            idx = s_idx + j
+            if idx >= n:
+                break
+            lt = j / SAMPLE_RATE
+            f = base_f * (1.0 - 0.16 * (lt / 0.115)) + 18.0 * math.sin(lt * 52.0)
+            phase += 2.0 * math.pi * f / SAMPLE_RATE
+            env = min(1.0, lt / 0.008) * math.exp(-lt * 19.0)
+            voice = 0.65 * math.sin(phase) + 0.25 * math.sin(2.0 * phase) + 0.10 * math.sin(3.0 * phase)
+            out[idx] += voice * env * 0.72
+    return [max(-0.92, min(0.92, s)) for s in out]
+
+
 SFX_GENERATORS = {
     "boom": _gen_boom,
     "whoosh": _gen_whoosh,
@@ -172,6 +195,7 @@ SFX_GENERATORS = {
     "glitch": _gen_glitch,
     "ding": _gen_ding,
     "chaos": _gen_chaos,
+    "laugh": _gen_laugh,
 }
 
 

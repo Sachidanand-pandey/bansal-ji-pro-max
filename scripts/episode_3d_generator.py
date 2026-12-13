@@ -6,6 +6,7 @@ import os
 import random
 import re
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import date
 from pathlib import Path
@@ -75,6 +76,13 @@ SPEAKER_STYLE = {
         "rate": "+2%",
         "pitch": "-1Hz",
     },
+    "goli": {
+        "name": "GOLI",
+        "color": [1.0, 0.62, 0.24],
+        "voice": "hi-IN-MadhurNeural",
+        "rate": "+7%",
+        "pitch": "+4Hz",
+    },
 }
 
 def _char_focus_preset(
@@ -102,6 +110,7 @@ def _char_focus_preset(
 CORE_OFFICE_LAYOUT = {
     "malik": {"pos": (-0.35, 0.0, -4.02), "yaw": 4.0, "height_scale": 1.03, "seated": True},
     "bunty": {"pos": (-1.90, 0.0, 0.45), "yaw": 35.0, "height_scale": 0.97, "seated": True},
+    "goli": {"pos": (-3.75, 0.0, 0.55), "yaw": 22.0, "height_scale": 0.98, "seated": True},
     "shruti": {"pos": (1.90, 0.0, 0.45), "yaw": -35.0, "height_scale": 0.96, "seated": True},
     "chacha": {"pos": (1.90, 0.0, -1.55), "yaw": -32.0, "height_scale": 0.99, "seated": True},
     "kajal": {"pos": (1.55, 0.0, -3.25), "yaw": -22.0, "height_scale": 0.96, "seated": True},
@@ -112,20 +121,19 @@ CORE_MEETING_LAYOUT = {
     "malik": {"pos": (0.0, 0.0, -2.25), "yaw": 0.0, "height_scale": 1.03, "seated": True},
     "kajal": {"pos": (1.35, 0.0, -1.40), "yaw": -55.0, "height_scale": 0.96, "seated": True},
     "bunty": {"pos": (-1.35, 0.0, 0.70), "yaw": 65.0, "height_scale": 0.97, "seated": True},
+    "goli": {"pos": (-1.35, 0.0, -1.40), "yaw": 55.0, "height_scale": 0.98, "seated": True},
     "shruti": {"pos": (1.35, 0.0, 0.70), "yaw": -65.0, "height_scale": 0.95, "seated": True},
     "chacha": {"pos": (-1.35, 0.0, -0.35), "yaw": 70.0, "height_scale": 0.99, "seated": True},
     "monty": {"pos": (1.35, 0.0, -0.35), "yaw": -70.0, "height_scale": 1.00, "seated": True},
 }
 
 EXTRA_OFFICE_SPOTS: list[tuple[tuple[float, float, float], float]] = [
-    ((-3.75, 0.0, 0.55), 22.0),
     ((3.75, 0.0, 0.55), -22.0),
     ((-3.75, 0.0, -1.45), 22.0),
     ((3.75, 0.0, -1.45), -22.0),
 ]
 
 EXTRA_MEETING_SPOTS: list[tuple[tuple[float, float, float], float, bool]] = [
-    ((-1.35, 0.0, -1.40), 55.0, True),
     ((-2.25, 0.0, -2.35), 26.0, False),
     ((2.25, 0.0, -2.35), -26.0, False),
     ((0.0, 0.0, 1.85), 180.0, False),
@@ -144,7 +152,7 @@ VALID_POSES = {
     "sigma_lean", "hype", "panic",
 }
 VALID_VFX = {"", "raincloud", "sweatdrop", "anger_vein"}
-VALID_SFX = {"", "boom", "whoosh", "pop", "notif", "thunder", "sad", "glitch", "ding", "chaos"}
+VALID_SFX = {"", "boom", "whoosh", "pop", "notif", "thunder", "sad", "glitch", "ding", "chaos", "laugh"}
 
 # Style reference shown to the optional AI writer so daily scripts match the vibe.
 REFERENCE_EXAMPLE = {
@@ -1791,6 +1799,30 @@ MALIK_BRAINROT_ACTIONS = ["sigma_lean", ""]
 CHACHA_BRAINROT_ACTIONS = ["sigma_lean", ""]
 KAJAL_BRAINROT_ACTIONS = ["sigma_lean", ""]
 MONTY_BRAINROT_ACTIONS = ["sigma_lean", ""]
+GOLI_BRAINROT_ACTIONS = ["big_head", "hype", ""]
+
+GOLI_BOSS_ABSENT_BANTER = [
+    (
+        "Boss bahar gaya! Saala yeh kanjoos makkhi-choos Malik subah se dimag ka dahi kar raha hai!",
+        "बॉस बाहर गया! साला यह कंजूस मक्खी-चूस मालिक सुबह से दिमाग़ का दही कर रहा है!",
+        "BOSS ABSENT 😈",
+    ),
+    (
+        "Abbe chomu HR aur kamina boss dono milke 0% hike pe ullu bana rahe hain, bhaad mein jaaye target!",
+        "अबे चोमू एचआर और कमीना बॉस दोनों मिलकर ज़ीरो परसेंट हाइक पर उल्लू बना रहे हैं, भाड़ में जाए टारगेट!",
+        "NO FILTER GOLI 😂",
+    ),
+    (
+        "Boss gayab hai toh suno: fuddu rules bana ke gadha mazdoori karwa raha hai saala kanjoos!",
+        "बॉस ग़ायब है तो सुनो: फ़ुद्दू रूल्स बनाकर गधा मज़दूरी करवा रहा है साला कंजूस!",
+        "BACKBENCH ROAST 🤣",
+    ),
+    (
+        "Jab tak boss cabin mein nahi hai, aaram se chai piyo yaar — kaun dekhta hai kamina ka target!",
+        "जब तक बॉस केबिन में नहीं है, आराम से चाय पियो यार — कौन देखता है कमीना का टारगेट!",
+        "CHAI TIME 😎",
+    ),
+]
 
 MONTY_HR_NOTES = [
     (
@@ -2132,7 +2164,7 @@ def _infer_auto_poses(speaker: str, text: str, expr: dict, index: int) -> dict[s
         else:
             poses[speaker] = "explain" if index % 2 == 0 else "talk_hands"
 
-    for bg_id, default_pose in (("bunty", "typing"), ("shruti", "typing"), ("kajal", "hold_register"), ("monty", "hold_register")):
+    for bg_id, default_pose in (("bunty", "typing"), ("goli", "typing"), ("shruti", "typing"), ("kajal", "hold_register"), ("monty", "hold_register")):
         if bg_id != speaker and bg_id not in poses:
             poses[bg_id] = default_pose
     return poses
@@ -2380,8 +2412,52 @@ def _load_local_history_titles(root: Path) -> list[str]:
         return []
 
 
+def _compute_run_salt(root: Path, recent_titles: list[str] | None, day_string: str) -> int:
+    same_day_count = 0
+    hist_path = root / "scenes" / "upload_history.json"
+    if hist_path.exists():
+        try:
+            raw = json.loads(hist_path.read_text(encoding="utf-8"))
+            same_day_count = sum(
+                1 for it in (raw.get("uploaded") or [])
+                if isinstance(it, dict) and str(it.get("date", "")) == day_string
+            )
+        except Exception:
+            same_day_count = 0
+    gh_run = int(os.environ.get("GITHUB_RUN_NUMBER", "0") or 0)
+    return len(recent_titles or []) + same_day_count + gh_run
+
+
+def _get_recent_instagram_titles(max_results: int = 40) -> list[str]:
+    ig_user = os.environ.get("IG_USER_ID", "").strip()
+    ig_token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
+    if not ig_user or not ig_token:
+        return []
+    host = os.environ.get("IG_GRAPH_HOST", "graph.facebook.com").strip().strip("/")
+    ver = os.environ.get("IG_GRAPH_VERSION", "v26.0").strip().strip("/")
+    url = f"https://{host}/{ver}/{ig_user}/media?fields=caption,timestamp&limit={max_results}&access_token={urllib.parse.quote(ig_token)}"
+    titles: list[str] = []
+    try:
+        req = urllib.request.Request(url, method="GET")
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        for item in data.get("data", []) or []:
+            cap = str(item.get("caption", "")).strip()
+            if not cap:
+                continue
+            first_line = cap.splitlines()[0].strip()
+            if first_line and first_line not in titles:
+                titles.append(first_line)
+    except Exception:
+        pass
+    return titles
+
+
 def _get_recent_youtube_titles(root: Path, max_results: int = 200) -> list[str]:
     titles: list[str] = _load_local_history_titles(root)
+    for ig_title in _get_recent_instagram_titles():
+        if ig_title not in titles:
+            titles.append(ig_title)
     cred_candidates = [
         (root / "token_channel.json", ["https://www.googleapis.com/auth/youtube"]),
         (root / "token.json", ["https://www.googleapis.com/auth/youtube.readonly"]),
@@ -2442,7 +2518,7 @@ def _norm_title_tokens(text: str) -> str:
 
 
 _ARC_STOPWORDS = {
-    "malik", "bunty", "shruti", "chacha", "kajal", "monty", "chintu", "tanvi", "mona",
+    "malik", "bunty", "goli", "shruti", "chacha", "kajal", "monty", "chintu", "tanvi", "mona",
     "office", "shorts", "part", "mein", "liye", "naam", "aur", "bhi", "par", "toh",
     "hai", "nahi", "kar", "kiya", "diya", "gaya", "gaye", "bana", "wale", "comedy",
     "kaand", "max", "pro", "lala",
@@ -2478,10 +2554,10 @@ def _is_already_uploaded(arc: dict, recent_titles: list[str]) -> bool:
     return False
 
 
-def _pick_non_repeating_arc(day_string: str, recent_titles: list[str]) -> dict:
+def _pick_non_repeating_arc(day_string: str, recent_titles: list[str], run_salt: int = 0) -> dict:
     day_ord = date.fromisoformat(day_string).toordinal()
     n = len(BRAINROT_ARCS)
-    pos = day_ord % n
+    pos = (day_ord + max(0, int(run_salt))) % n
     indices = list(range(n))
     random.Random("malik-cycle-v1").shuffle(indices)
     ordered = indices[pos:] + indices[:pos]
@@ -2514,6 +2590,7 @@ def _try_generate_ai_episode(
     day_string: str,
     topic: str | None = None,
     recent_titles: list[str] | None = None,
+    run_salt: int = 0,
 ) -> dict | None:
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
@@ -2522,7 +2599,7 @@ def _try_generate_ai_episode(
         return None
 
     day_ord = date.fromisoformat(day_string).toordinal()
-    angle = DAILY_BRAINROT_ANGLES[day_ord % len(DAILY_BRAINROT_ANGLES)]
+    angle = DAILY_BRAINROT_ANGLES[(day_ord + max(0, int(run_salt))) % len(DAILY_BRAINROT_ANGLES)]
     recent_block = ""
     if recent_titles:
         joined = "\n".join(f"- {t}" for t in recent_titles[:20])
@@ -2545,16 +2622,18 @@ def _try_generate_ai_episode(
         "1) Walk-and-Talk Relatable Office Satire Listicle ('5 Types of ...', '5 Stages of ...', '5 Scams of ...') where Shruti or Bunty walks down the central aisle past an employee sitting area of cubicles, cutting to seated coworkers with deadpan 1-liners (e.g. 'Sir, 5 minute ki call 2 ghante se chal rahi hai!') and ending with a comment-number CTA + funny follow line.\n"
         "2) Fast Multi-Gag Episodic Office Drama ('... • PART 1') with original Malik Ji Pvt. Ltd. corporate/startup comedy (Malik Ji's bizarre office policies, PA Kajal's dramatic memos, HR Monty's Fun-Friday/0%-hike scams, LinkedIn hustle stunts, client call chaos, WFH mixups), seated employees reacting at their cubicle desks, Chacha Ji register twists, WhatsApp laptop screen gags (camera='insert_laptop', unique group name like 'Malik Ji Squad'), floating time-skip cards (black_card='15 MINUTE BAAD\\nHR: Report bhejo!'), and a cliffhanger Part 2 ending.\n"
         "BRAND & COPYRIGHT RULE: NEVER copy or mention 'Lala', 'Lala Ji', or 'Lala company', and NEVER reuse reference phrases/jokes ('Office Family (48)', '9:01', 'Ek Naukri Jaayegi', 'Salary Ki Tareekh', '3 Ghante Baad', 'Passion se ghar') — create 100% original Malik Ji / Malik Ji Pro Max Pvt. Ltd. storylines inspired only by the pacing and editing style.\n"
-        "Keep humor relatable, conversational, and sharp in Indian corporate Hinglish — avoid forced slang like 'skibidi', 'ohio', 'delulu', or 'rizz'.\n\n"
-        "Core cast speaker IDs: malik (cheapskate boss Malik Ji, seated behind boss desk), kajal (dramatic PA at her desk), monty (over-dramatic fake-sweet HR manager in left-back cubicle), bunty (Gen-Z employee seated in left cubicle), shruti (witty colleague seated in right cubicle), chacha (chai/samosa-loving senior uncle at his desk), narrator.\n"
-        "Characters sit at their cubicle desks by default in the employee sitting area — only use walks when Shruti/Bunty/Monty walks down the central aisle (`x = -0.5..0.5`).\n"
+        "COMEDY & LAUGHING BRAINROT VIBE: Make it super punchy, chaotic, laugh-out-loud Hinglish corporate brainrot with `sfx='laugh'` on punchlines, comic actions (`big_head`, `hype`, `panic`), and relatable gags.\n"
+        "MILD BANTER RULE (Boss-Absent Only): Whenever Malik Ji is NOT in the room / behind Boss's back, employees (especially `goli`, `bunty`, `shruti`) can drop small, funny YouTube-safe Hinglish banter words like 'saala', 'kamina', 'gadha', 'chomu', 'fuddu', 'bhaad mein jaaye', 'kanjoos makkhi-choos' — NEVER use harsh/NSFW profanity! When Malik Ji walks back in, they instantly flip to fake sweet 'Sir aap toh devta ho!'.\n\n"
+        "Core cast speaker IDs: malik (cheapskate boss Malik Ji, seated behind boss desk), kajal (dramatic PA at her desk), monty (over-dramatic fake-sweet HR manager in left-back cubicle), bunty (Gen-Z employee seated in left cubicle), goli (cheeky unfiltered male coworker next to Bunty who gossips whenever boss is away), shruti (witty colleague seated in right cubicle), chacha (chai/samosa-loving senior uncle at his desk), narrator.\n"
+        "Characters sit at their cubicle desks by default in the employee sitting area — only use walks when Shruti/Bunty/Goli/Monty walks down the central aisle (`x = -0.5..0.5`).\n"
         "If the topic/script introduces ANY new character (e.g. Client John, CA Verma), use snake_case speaker ID and include them in optional `characters` list.\n"
         f"Allowed cameras: {', '.join(CAMERA_PRESETS.keys())}.\n"
         f"Allowed expressions: {', '.join(sorted(VALID_EXPRS))}.\n"
         f"Allowed poses (per character dict): {', '.join(sorted(p for p in VALID_POSES if p))}.\n"
+        "Allowed actions (per character dict): panic, hype, big_head, sigma_lean, float.\n"
         "Allowed vfx (per character dict): raincloud, sweatdrop, anger_vein.\n"
         f"Allowed sfx: {', '.join(sorted(s for s in VALID_SFX if s))}.\n"
-        "Always write Malik Ji in Devanagari voice_text as 'मालिक जी', Kajal as 'काजल', Monty as 'मोंटी', Bunty as 'बंटी', Shruti as 'श्रुति'.\n"
+        "Always write Malik Ji in Devanagari voice_text as 'मालिक जी', Kajal as 'काजल', Monty as 'मोंटी', Bunty as 'बंटी', Goli as 'गोली', Shruti as 'श्रुति'.\n"
         f"{topic_line}\n"
         f"{recent_block}"
         "Return ONLY valid JSON with keys: title (max 34 chars), youtube_title (with #Shorts, max 95 chars), "
@@ -2640,26 +2719,39 @@ def _build_procedural_brainrot_episode(
     episode_idx: int | None = None,
     topic: str | None = None,
     recent_titles: list[str] | None = None,
+    run_salt: int = 0,
 ) -> dict:
     location = _detect_location_from_text(topic or "", default="office")
     new_char_names = _extract_new_characters_from_prompt(topic or "")
 
-    # For standard daily episodes without custom topic, serve an un-uploaded Format A / B cinematic episode
+    # Prefer an unused Format A / B cinematic episode first; if all fixed catalog episodes
+    # were already used, fall through to fresh procedural Laughing Brainrot remixes instead of repeating!
     if location != "meeting_room" and not new_char_names and not topic:
-        return pick_cinematic_episode(
+        if episode_idx is not None:
+            return pick_cinematic_episode(
+                day_string=day_string,
+                episode_idx=episode_idx,
+                recent_titles=recent_titles,
+                topic=topic,
+                run_salt=run_salt,
+            )
+        cand_ep = pick_cinematic_episode(
             day_string=day_string,
-            episode_idx=episode_idx,
+            episode_idx=None,
             recent_titles=recent_titles,
             topic=topic,
+            run_salt=run_salt,
         )
+        if not _is_already_uploaded(cand_ep, recent_titles or []):
+            return cand_ep
 
-    seed_hex = hashlib.sha256(f"{day_string}:{topic or ''}".encode("utf-8")).hexdigest()
+    seed_hex = hashlib.sha256(f"{day_string}:{run_salt}:{topic or ''}".encode("utf-8")).hexdigest()
     rng = random.Random(int(seed_hex[:16], 16))
 
     if episode_idx is not None:
         arc = BRAINROT_ARCS[episode_idx % len(BRAINROT_ARCS)]
     else:
-        arc = _pick_non_repeating_arc(day_string, recent_titles or [])
+        arc = _pick_non_repeating_arc(day_string, recent_titles or [], run_salt=run_salt)
         if topic:
             topic_words = set(re.findall(r"[a-z0-9]+", topic.lower()))
             best_score = 0
@@ -2692,10 +2784,18 @@ def _build_procedural_brainrot_episode(
     kajal_act = rng.choice(KAJAL_BRAINROT_ACTIONS)
     bunty_act = rng.choice(BUNTY_BRAINROT_ACTIONS)
     monty_act = rng.choice(MONTY_BRAINROT_ACTIONS)
+    goli_act = rng.choice(GOLI_BRAINROT_ACTIONS)
+    goli_text, goli_voice, goli_stamp = rng.choice(GOLI_BOSS_ABSENT_BANTER)
     chacha_act = rng.choice(CHACHA_BRAINROT_ACTIONS)
 
     title = arc["title"]
     yt_title = arc["youtube_title"]
+    if _is_already_uploaded(arc, recent_titles or []) and not topic:
+        remix_angle = DAILY_BRAINROT_ANGLES[(date.fromisoformat(day_string).toordinal() + max(0, run_salt)) % len(DAILY_BRAINROT_ANGLES)]
+        title = f"{remix_angle[:24].upper()} 😂"
+        yt_title = f"{remix_angle[:54].capitalize()} 😂"
+        hook_text = f"Breaking Brainrot! {remix_angle[:45]} — aur Goli ne sab bol diya!"
+        hook_voice = f"ब्रेकिंग ब्रेनरॉट! {hook_voice}"
     meeting_board = "EMERGENCY MEETING\nQ4 TARGET: +500%\nBUDGET: ₹0"
     if topic:
         clean_topic = " ".join(topic.strip().split())
@@ -2824,6 +2924,18 @@ def _build_procedural_brainrot_episode(
 
     shots.extend([
         {
+            "speaker": "goli",
+            "location": location,
+            "camera": rng.choice(["goli_closeup", "goli_zoom"]),
+            "text": goli_text,
+            "voice_text": goli_voice,
+            "stamp": goli_stamp,
+            "stamp_color": [1.0, 0.76, 0.42],
+            "sfx": "laugh",
+            "expr": {"goli": "smug"},
+            "actions": {"goli": goli_act} if goli_act else {},
+        },
+        {
             "speaker": "shruti",
             "location": location,
             "camera": rng.choice(["shruti_zoom", "shruti_closeup"]),
@@ -2831,7 +2943,7 @@ def _build_procedural_brainrot_episode(
             "voice_text": shruti_voice,
             "stamp": shruti_stamp,
             "stamp_color": [0.88, 0.76, 1.0],
-            "sfx": "ding",
+            "sfx": "laugh",
             "expr": {"shruti": "smug"},
         },
         {
@@ -2855,7 +2967,7 @@ def _build_procedural_brainrot_episode(
             "sfx": "chaos",
             "flash": True,
             "expr": {"malik": "angry"},
-            "actions": {"bunty": "panic"},
+            "actions": {"bunty": "panic", "goli": "panic"},
         },
         {
             "speaker": "chacha",
@@ -2865,7 +2977,7 @@ def _build_procedural_brainrot_episode(
             "voice_text": chacha_voice,
             "stamp": chacha_stamp,
             "stamp_color": [0.70, 1.0, 0.78],
-            "sfx": "boom",
+            "sfx": "laugh",
             "expr": {"chacha": "smug", "bunty": "shocked"},
             "actions": {"chacha": chacha_act} if chacha_act else {},
         },
@@ -2921,6 +3033,8 @@ _SPEAKER_ALIAS_MAP = {
     "chintu": "bunty",
     "बंटी": "bunty",
     "चिंटू": "bunty",
+    "goli": "goli",
+    "गोली": "goli",
     "shruti": "shruti",
     "tanvi": "shruti",
     "श्रुति": "shruti",
@@ -3037,7 +3151,7 @@ def _infer_line_expr(speaker: str, line_text: str, cue_text: str = "") -> dict[s
         if "?" in line_text or any(w in combined for w in ("भाई", "फैमिली", "सैलरी", "दोगुनी", "sir", "kya")):
             return {"bunty": "shocked"}
         return {"bunty": "tired"}
-    if speaker in ("shruti", "kajal", "monty", "chacha"):
+    if speaker in ("shruti", "kajal", "monty", "chacha", "goli"):
         return {speaker: "smug"}
     if "?" in line_text or "!" in line_text:
         return {speaker: "shocked"}
@@ -3055,6 +3169,7 @@ def _parse_custom_script_episode(script_text: str, day_string: str) -> dict | No
         "kajal": "kajal_closeup",
         "monty": "monty_closeup",
         "bunty": "bunty_closeup",
+        "goli": "goli_closeup",
         "shruti": "shruti_closeup",
         "chacha": "chacha_closeup",
         "narrator": "wide_office",
@@ -3349,6 +3464,7 @@ def build_3d_episode(
     repo_root = root or Path(__file__).resolve().parent.parent
     if recent_titles is None and episode_idx is None:
         recent_titles = _get_recent_youtube_titles(repo_root)
+    run_salt = _compute_run_salt(repo_root, recent_titles, day_string)
 
     template = None
     if topic and episode_idx is None:
@@ -3358,6 +3474,7 @@ def build_3d_episode(
             day_string,
             topic=topic,
             recent_titles=recent_titles,
+            run_salt=run_salt,
         )
     if template is None:
         template = _build_procedural_brainrot_episode(
@@ -3365,6 +3482,7 @@ def build_3d_episode(
             episode_idx=episode_idx,
             topic=topic,
             recent_titles=recent_titles,
+            run_salt=run_salt,
         )
     template = _sanitize_malik_branding(template)
 

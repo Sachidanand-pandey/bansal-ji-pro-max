@@ -13,6 +13,7 @@ TOTAL_FRAMES = FPS * SCENE_SECONDS
 CHARACTER_FILES = {
     "malik": "malik.png",
     "bunty": "chintu.png",
+    "goli": "chintu.png",
     "shruti": "tanvi.png",
     "kajal": "tanvi.png",
     "monty": "chintu.png",
@@ -22,6 +23,7 @@ CHARACTER_FILES = {
 CHARACTER_NAMES = {
     "malik": "मालिक जी",
     "bunty": "बंटी",
+    "goli": "गोली",
     "shruti": "श्रुति",
     "kajal": "काजल (PA)",
     "monty": "मोंटी (HR)",

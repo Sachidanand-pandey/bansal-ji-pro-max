@@ -9,6 +9,7 @@ VOICE_BY_SPEAKER = {
     "shruti": ("hi-IN-SwaraNeural", "+4%", "+0Hz"),
     "kajal": ("hi-IN-SwaraNeural", "+5%", "+2Hz"),
     "monty": ("hi-IN-MadhurNeural", "+2%", "-1Hz"),
+    "goli": ("hi-IN-MadhurNeural", "+7%", "+4Hz"),
     "chacha": ("hi-IN-MadhurNeural", "+1%", "-3Hz"),
 }
 

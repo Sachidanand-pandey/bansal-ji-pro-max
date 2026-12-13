@@ -153,9 +153,27 @@ static func build_cast(root: Node3D, ui_font: Font, extra_specs: Array = []) -> 
 			"hair": Color(0.10, 0.08, 0.08),
 			"style": "monty",
 		},
+		{
+			"id": "goli",
+			"label": "GOLI",
+			"pos": Vector3(-3.75, 0.0, 0.55),
+			"yaw": 22.0,
+			"office_seated": true,
+			"meeting_pos": Vector3(-1.35, 0.0, -1.40),
+			"meeting_yaw": 55.0,
+			"meeting_seated": true,
+			"height_scale": 0.98,
+			"accent": Color(1.0, 0.72, 0.18),
+			"skin": Color(0.83, 0.60, 0.44),
+			"shirt": Color(0.92, 0.44, 0.14),
+			"pants": Color(0.16, 0.18, 0.24),
+			"shoes": Color(0.94, 0.94, 0.96),
+			"hair": Color(0.08, 0.08, 0.10),
+			"style": "goli",
+		},
 	]
 
-	var core_ids := {"malik": true, "bunty": true, "shruti": true, "chacha": true, "kajal": true, "monty": true}
+	var core_ids := {"malik": true, "bunty": true, "shruti": true, "chacha": true, "kajal": true, "monty": true, "goli": true}
 	for raw_extra in extra_specs:
 		if not (raw_extra is Dictionary):
 			continue
@@ -207,6 +225,7 @@ static func build_background_crew(office_root: Node3D, extra_specs: Array = []) 
 		Vector2(1.90, -1.55),
 		Vector2(1.55, -3.25),
 		Vector2(-1.90, -1.55),
+		Vector2(-3.75, 0.55),
 	]
 	for raw_extra in extra_specs:
 		if raw_extra is Dictionary:
@@ -217,8 +236,8 @@ static func build_background_crew(office_root: Node3D, extra_specs: Array = []) 
 		{
 			"id": "bg_emp_1",
 			"label": "RIYA",
-			"pos": Vector3(-3.75, 0.0, 0.55),
-			"yaw": 22.0,
+			"pos": Vector3(4.65, 0.0, -3.12),
+			"yaw": 180.0,
 			"height_scale": 0.95,
 			"accent": Color(0.18, 0.72, 0.66),
 			"skin": Color(0.89, 0.70, 0.56),
@@ -411,6 +430,13 @@ static func _build_character(parent: Node3D, spec: Dictionary) -> Dictionary:
 		OB.add_box(body_pivot, Vector3(0.070, 1.18, 0.186), Vector3(0.050, 0.30, 0.022), shirt_mat, Vector3(0.0, 0.0, 14.0))
 		OB.add_box(body_pivot, Vector3(0.0, 1.14, 0.196), Vector3(0.040, 0.24, 0.016), tie_mat)
 		OB.add_box(body_pivot, Vector3(0.105, 1.14, 0.188), Vector3(0.052, 0.072, 0.014), OB.make_mat(Color(0.98, 0.98, 0.99), 0.4))
+	elif style == "goli":
+		# Cool street-smart burnt-orange hoodie with navy trim + front chest pocket
+		var trim_navy := OB.make_mat(Color(0.14, 0.18, 0.30), 0.65)
+		var stripe_white := OB.make_mat(Color(0.97, 0.97, 0.98), 0.5)
+		OB.add_cylinder(body_pivot, Vector3(0.0, 1.32, -0.01), 0.138, 0.156, 0.09, trim_navy)
+		OB.add_box(body_pivot, Vector3(0.0, 1.18, 0.184), Vector3(0.26, 0.042, 0.024), stripe_white)
+		OB.add_box(body_pivot, Vector3(0.0, 0.92, 0.180), Vector3(0.24, 0.13, 0.03), OB.make_mat(Color(0.76, 0.34, 0.10), 0.8))
 	elif style == "dynamic":
 		var outfit: String = str(spec.get("outfit_style", "formal"))
 		var accent_mat := OB.make_mat(spec["accent"], 0.65)
@@ -455,7 +481,7 @@ static func _build_character(parent: Node3D, spec: Dictionary) -> Dictionary:
 		false,
 		style == "chacha" or prop_str == "register",
 		false,
-		style == "bunty" or prop_str == "phone"
+		style == "bunty" or style == "goli" or prop_str == "phone"
 	)
 
 	# Head & Rich Expressive Face
@@ -690,6 +716,13 @@ static func _build_head(
 		OB.add_sphere(head_pivot, Vector3(0.0, 0.298, -0.018), 0.176, hair_mat, Vector3(1.04, 0.62, 1.04))
 		OB.add_box(head_pivot, Vector3(0.055, 0.345, 0.055), Vector3(0.13, 0.040, 0.11), hair_mat, Vector3(-8.0, 0.0, -14.0))
 		_add_glasses(head_pivot, left_eye_x, right_eye_x, Color(0.18, 0.20, 0.26))
+	elif style == "goli":
+		# Bold spiky undercut + sleek mustache + sunglasses look
+		OB.add_sphere(head_pivot, Vector3(0.0, 0.296, -0.015), 0.175, hair_mat, Vector3(1.02, 0.64, 1.02))
+		for sx in [-0.06, 0.0, 0.06]:
+			_add_capsule(head_pivot, Vector3(sx, 0.388, 0.03), 0.020, 0.095, hair_mat, Vector3(14.0, 0.0, sx * -150.0))
+		OB.add_box(head_pivot, Vector3(0.0, 0.124, 0.172), Vector3(0.072, 0.014, 0.016), hair_mat)
+		OB.add_box(head_pivot, Vector3(0.0, 0.068, 0.165), Vector3(0.038, 0.016, 0.016), hair_mat)
 	elif style == "dynamic":
 		var h_style := str(spec.get("hair_style", "short"))
 		if h_style == "spiky":

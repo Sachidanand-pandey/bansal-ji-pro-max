@@ -1015,23 +1015,35 @@ def _try_ai_seo_summary(
 
             explicit = os.environ.get("GEMINI_MODEL", "").strip()
             txt = ""
-            for model in ([explicit] if explicit else discover_gemini_models(gemini_key, kind="text")[:3]):
+            models = [explicit] if explicit else discover_gemini_models(gemini_key, kind="text")[:5]
+            if not explicit and "gemini-2.5-flash" not in models:
+                models.append("gemini-2.5-flash")
+            for model in models:
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
-                body = json.dumps({
-                    "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"temperature": 0.6, "maxOutputTokens": 180},
-                }).encode("utf-8")
-                req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
-                try:
-                    with urllib.request.urlopen(req, timeout=12) as resp:
-                        data = json.loads(resp.read().decode("utf-8"))
-                    txt = str(data["candidates"][0]["content"]["parts"][0]["text"]).strip()
-                    if txt:
+                use_thinking_zero = True
+                while True:
+                    gen_cfg: dict = {"temperature": 0.6, "maxOutputTokens": 220}
+                    if use_thinking_zero:
+                        gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
+                    body = json.dumps({
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": gen_cfg,
+                    }).encode("utf-8")
+                    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
+                    try:
+                        with urllib.request.urlopen(req, timeout=20) as resp:
+                            data = json.loads(resp.read().decode("utf-8"))
+                        txt = str(data["candidates"][0]["content"]["parts"][0]["text"]).strip()
                         break
-                except urllib.error.HTTPError as http_exc:
-                    if http_exc.code in (404, 429):
-                        continue
-                    raise
+                    except urllib.error.HTTPError as http_exc:
+                        if http_exc.code == 400 and use_thinking_zero:
+                            use_thinking_zero = False
+                            continue
+                        break
+                    except (urllib.error.URLError, TimeoutError, OSError, KeyError, IndexError, ValueError):
+                        break
+                if txt:
+                    break
         else:
             is_groq = bool(groq_key)
             key = groq_key if is_groq else openai_key

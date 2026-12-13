@@ -2649,32 +2649,51 @@ def _try_generate_ai_episode(
             from scripts.natural_voice import discover_gemini_models
 
             explicit = os.environ.get("GEMINI_MODEL", "").strip()
-            candidates = [explicit] if explicit else discover_gemini_models(gemini_key, kind="text")[:4]
+            candidates = [explicit] if explicit else discover_gemini_models(gemini_key, kind="text")[:6]
+            if not explicit:
+                for fast_fb in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
+                    if fast_fb not in candidates:
+                        candidates.append(fast_fb)
             last_err: Exception | None = None
             for model in candidates:
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
-                try:
-                    resp = _http_post_json(
-                        url,
-                        {
-                            "contents": [{"parts": [{"text": prompt}]}],
-                            "generationConfig": {
-                                "temperature": 1.0,
-                                "responseMimeType": "application/json",
+                use_thinking_zero = True
+                while True:
+                    gen_cfg: dict = {
+                        "temperature": 1.0,
+                        "responseMimeType": "application/json",
+                        "maxOutputTokens": 2400,
+                    }
+                    if use_thinking_zero:
+                        gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
+                    try:
+                        resp = _http_post_json(
+                            url,
+                            {
+                                "contents": [{"parts": [{"text": prompt}]}],
+                                "generationConfig": gen_cfg,
                             },
-                        },
-                        {"Content-Type": "application/json"},
-                    )
-                    raw_content = resp["candidates"][0]["content"]["parts"][0]["text"]
+                            {"Content-Type": "application/json"},
+                            timeout=28,
+                        )
+                        raw_content = resp["candidates"][0]["content"]["parts"][0]["text"]
+                        break
+                    except urllib.error.HTTPError as http_exc:
+                        last_err = http_exc
+                        if http_exc.code == 400 and use_thinking_zero:
+                            use_thinking_zero = False
+                            continue
+                        print(f"  [Story] Gemini model {model} failed (HTTP {http_exc.code}); trying next...")
+                        break
+                    except (urllib.error.URLError, TimeoutError, OSError, KeyError, IndexError, ValueError) as exc:
+                        last_err = exc
+                        print(f"  [Story] Gemini model {model} failed ({exc}); trying next...")
+                        break
+                if raw_content:
                     break
-                except urllib.error.HTTPError as http_exc:
-                    last_err = http_exc
-                    if http_exc.code in (404, 429):
-                        continue
-                    raise
-            if not raw_content and last_err is not None:
+            if not raw_content and not (groq_key or openai_key) and last_err is not None:
                 raise last_err
-        elif groq_key or openai_key:
+        if not raw_content and (groq_key or openai_key):
             is_groq = bool(groq_key)
             api_key = groq_key if is_groq else openai_key
             url = (

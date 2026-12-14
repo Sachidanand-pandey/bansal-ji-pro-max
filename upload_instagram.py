@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 DEFAULT_WEB_SESSION_PATH = ROOT / "ig_web_session.json"
 DEFAULT_IG_GRAPH_VERSION = "v26.0"
+_RESOLVED_IG_USER_CACHE: dict[tuple[str, str], str] = {}
 
 
 YOUTUBE_CHANNEL_URL = "https://youtube.com/@malikjipromax"
@@ -85,6 +86,9 @@ def _graph_config() -> tuple[str, str, str, str]:
 
 def _resolve_ig_login_user_id(base: str, token: str, configured_user_id: str = "") -> str:
     """Resolve the numeric professional account user_id for graph.instagram.com tokens."""
+    cache_key = (base, token[-12:])
+    if cache_key in _RESOLVED_IG_USER_CACHE:
+        return _RESOLVED_IG_USER_CACHE[cache_key]
     try:
         query = urllib.parse.urlencode({"fields": "id,user_id,username", "access_token": token})
         me = _http_json(f"{base}/me?{query}", method="GET", timeout=30)
@@ -99,6 +103,7 @@ def _resolve_ig_login_user_id(base: str, token: str, configured_user_id: str = "
                 )
             elif username:
                 print(f"[Instagram] Verified Graph API account @{username} (user_id={resolved_id}).", flush=True)
+            _RESOLVED_IG_USER_CACHE[cache_key] = resolved_id
             return resolved_id
     except Exception:
         pass
@@ -228,11 +233,14 @@ def _github_temp_release_video(video_path: Path):
             yield None
             return
 
+        video_bytes = video_path.read_bytes()
+        size_mb = len(video_bytes) / (1024 * 1024)
+        print(f"[Instagram] Uploading temporary MP4 ({size_mb:.1f} MB) to GitHub Release {tag}...", flush=True)
         asset_name = urllib.parse.quote(video_path.name)
         asset = _http_json(
             f"{upload_url}?name={asset_name}",
             method="POST",
-            raw_bytes=video_path.read_bytes(),
+            raw_bytes=video_bytes,
             headers={**gh_headers, "Content-Type": "video/mp4"},
             timeout=300,
         )
@@ -369,17 +377,66 @@ def _poll_and_publish_graph_container(
     container_id: str,
 ) -> str:
     print(f"Waiting for Instagram Graph API to process container {container_id}...", flush=True)
-    for _ in range(36):
+    start_ts = time.monotonic()
+    deadline = start_ts + 360.0
+    last_status_logged = ""
+    last_log_ts = start_ts
+    consecutive_errors = 0
+    last_status_res: dict = {}
+
+    while time.monotonic() < deadline:
         query = urllib.parse.urlencode({"fields": "status_code,status", "access_token": token})
-        status_res = _http_json(f"{base}/{container_id}?{query}", method="GET", timeout=30)
+        try:
+            status_res = _http_json(f"{base}/{container_id}?{query}", method="GET", timeout=30)
+            consecutive_errors = 0
+        except RuntimeError as exc:
+            consecutive_errors += 1
+            if consecutive_errors >= 4:
+                raise
+            print(
+                f"  [Instagram] Transient status poll error ({consecutive_errors}/4): {exc}",
+                flush=True,
+            )
+            rem = deadline - time.monotonic()
+            if rem <= 0:
+                break
+            time.sleep(min(5.0, rem))
+            continue
+
+        last_status_res = status_res
         status_code = str(status_res.get("status_code", "")).upper()
+        status_detail = str(status_res.get("status", "")).strip()
         if status_code == "FINISHED":
             break
+        if status_code == "PUBLISHED":
+            print(f"INSTAGRAM REEL PUBLISHED via Official Graph API! Container id: {container_id}", flush=True)
+            return container_id
         if status_code in {"ERROR", "EXPIRED"}:
             raise RuntimeError(f"Instagram container {container_id} failed: {status_res}")
-        time.sleep(10)
-    else:
-        raise RuntimeError(f"Timed out waiting for Instagram container {container_id} to finish processing.")
+
+        now = time.monotonic()
+        elapsed = now - start_ts
+        status_label = status_code or "PENDING"
+        if status_label != last_status_logged or (now - last_log_ts) >= 25.0:
+            detail_suffix = f" ({status_detail})" if status_detail and status_detail.upper() != status_label else ""
+            print(
+                f"  [Instagram] Container {container_id} status: {status_label}{detail_suffix} ({elapsed:.0f}s)...",
+                flush=True,
+            )
+            last_status_logged = status_label
+            last_log_ts = now
+
+        poll_interval = 5.0 if elapsed < 60.0 else 10.0
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        time.sleep(min(poll_interval, remaining))
+
+    if str(last_status_res.get("status_code", "")).upper() != "FINISHED":
+        raise RuntimeError(
+            f"Timed out waiting for Instagram container {container_id} to finish processing "
+            f"(last status: {last_status_res})."
+        )
 
     # Deliberately not retried on timeout to avoid publishing the same Reel twice.
     publish_res = _http_json(
@@ -391,7 +448,7 @@ def _poll_and_publish_graph_container(
     media_id = str(publish_res.get("id", "")).strip()
     if not media_id:
         raise RuntimeError(f"Instagram media_publish returned no media id: {publish_res}")
-    print(f"INSTAGRAM REEL PUBLISHED via Official Graph API! Media id: {media_id}")
+    print(f"INSTAGRAM REEL PUBLISHED via Official Graph API! Media id: {media_id}", flush=True)
     return media_id
 
 

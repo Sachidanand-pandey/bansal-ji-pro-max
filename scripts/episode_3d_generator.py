@@ -23,6 +23,7 @@ from scripts.shorts_algorithm import (
     _find_ffmpeg_optional,
     format_algorithm_report,
     optimize_episode_for_algorithm,
+    score_episode_for_algorithm,
     trim_audio_dead_air,
 )
 
@@ -1661,9 +1662,269 @@ BRAINROT_ARCS = [
             "CHACHA GENIUS 💰",
         ),
     },
+    {
+        "slug": "bhatija_ai_ka_chomu_arc",
+        "characters": [
+            {
+                "id": "bhatija",
+                "label": "BHATIJA",
+                "outfit_style": "hoodie",
+                "hair_style": "spiky",
+                "glasses": True,
+                "prop": "coffee",
+                "height_scale": 0.97,
+            }
+        ],
+        "title": "MALIK KA BHATIJA AI KA C... 🤖😂",
+        "youtube_title": "Malik ka bhatija khud ko AI ka chomu samajhta hai aur server uda diya 😂 #Shorts",
+        "hook": (
+            "Breaking Brainrot! Malik Ji ne ₹1.5L pe apna fresher bhatija 'AI Guru' rakh liya — aur boss bahar gaye!",
+            "ब्रेकिंग ब्रेनरॉट! मालिक जी ने डेढ़ लाख पर अपना फ़्रेशर भतीजा एआई गुरु रख लिया — और बॉस बाहर गए!",
+        ),
+        "malik_rule": (
+            "Mera bhatija AI ka scientist hai! Sab log apne coding tasks iske AI prompt ko bhejo!",
+            "मेरा भतीजा एआई का साइंटिस्ट है! सब लोग अपने कोडिंग टास्क इसके एआई प्रॉम्प्ट को भेजो!",
+            "BHATIJA AI GURU 🤡",
+        ),
+        "bhatija_line": (
+            "Yo bro! Main AI ka baap hoon — bas ChatGPT pe 'make unicorn app' likho aur ₹100 crore ready!",
+            "यो ब्रो! मैं एआई का बाप हूँ — बस चैटजीपीटी पर मेक यूनिकॉर्न ऐप लिखो और सौ करोड़ रेडी!",
+            "PROMPT PRO MAX 🤖",
+        ),
+        "goli_line": (
+            "Saala Malik ka bhatija AI ka C... matlab AI ka chomu nikla — server delete karke Maggi search kar raha hai!",
+            "साला मालिक का भतीजा एआई का सी... मतलब एआई का चोमू निकला — सर्वर डिलीट करके मैगी सर्च कर रहा है!",
+            "AI KA CHOMU 😂",
+        ),
+        "bunty_reply": (
+            "Sir fuddu boss ne isko ₹1.5 lakh de diya aur isne live production mein `DROP TABLE` chala diya!",
+            "सर फ़ुद्दू बॉस ने इसको डेढ़ लाख दे दिया और इसने लाइव प्रोडक्शन में ड्रॉप टेबल चला दिया!",
+        ),
+        "shruti_burn": (
+            "Git log mein likha hai: 'Code written by Malik ka bhatija AI prompt' — client bhaag gaya!",
+            "गिट लॉग में लिखा है: कोड रिटन बाय मालिक का भतीजा एआई प्रॉम्प्ट — क्लाइंट भाग गया!",
+            "CLIENT GONE 💀",
+        ),
+        "malik_double": (
+            "Chup! Woh bug nahi, hamara next-gen zero-data AI feature hai! Bunty tu backup restore kar!",
+            "चुप! वो बग नहीं, हमारा नेक्स्ट जेन ज़ीरो डेटा एआई फ़ीचर है! बंटी तू बैकअप रीस्टोर कर!",
+            "ZERO DATA AI 🚨",
+        ),
+        "chacha_twist": (
+            "Maine toh bhatije ke AI mein '2 samosa lao' prompt diya — ab printer se garam chutney nikal rahi hai!",
+            "मैंने तो भतीजे के एआई में दो समोसा लाओ प्रॉम्प्ट दिया — अब प्रिंटर से गर्म चटनी निकल रही है!",
+            "SAMOSA AI OP 🤣",
+        ),
+    },
+    {
+        "slug": "bhatija_jarvis_scam_arc",
+        "characters": [
+            {
+                "id": "bhatija",
+                "label": "BHATIJA",
+                "outfit_style": "hoodie",
+                "hair_style": "spiky",
+                "glasses": True,
+                "prop": "coffee",
+                "height_scale": 0.97,
+            }
+        ],
+        "title": "BHATIJA KA FAKE JARVIS AI 😂",
+        "youtube_title": "Malik ke bhatije ka ₹2L wala fake AI pakda gaya aur sab has pade 😂 #Shorts",
+        "hook": (
+            "Comedy overload! Bhatije ne ₹2 lakh ka 'Desi Jarvis AI' banaya... aur Malik Ji call pe bahar gaye!",
+            "कॉमेडी ओवरलोड! भतीजे ने दो लाख का देसी जार्विस एआई बनाया... और मालिक जी कॉल पर बाहर गए!",
+        ),
+        "malik_rule": (
+            "Dekho staff! Mere bhatije ka Jarvis AI ab poora office automation aur attendance chalayega!",
+            "देखो स्टाफ़! मेरे भतीजे का जार्विस एआई अब पूरा ऑफ़िस ऑटोमेशन और अटेंडेंस चलाएगा!",
+            "₹2L AI BUDGET 💸",
+        ),
+        "bhatija_line": (
+            "Hey Jarvis! Q4 report banao aur Bunty ki half day kaato — dekho AI kitna smart hai bro!",
+            "हे जार्विस! क्यू फ़ोर रिपोर्ट बनाओ और बंटी की हाफ़ डे काटो — देखो एआई कितना स्मार्ट है ब्रो!",
+            "FAKE JARVIS 🤖",
+        ),
+        "goli_line": (
+            "Hahaha! Abbe kamina bhatije, tera Jarvis koi AI nahi — desk ke neeche Bunty baith ke reply type kar raha hai!",
+            "हाहाहा! अबे कमीने भतीजे, तेरा जार्विस कोई एआई नहीं — डेस्क के नीचे बंटी बैठकर रिप्लाई टाइप कर रहा है!",
+            "HUMAN JARVIS 😂",
+        ),
+        "bunty_reply": (
+            "Bhai meri salary ₹18,000 hai aur Malik ka bhatija AI ka chomu ban ke ₹2 lakh credit le gaya!",
+            "भाई मेरी सैलरी अठारह हज़ार है और मालिक का भतीजा एआई का चोमू बनकर दो लाख क्रेडिट ले गया!",
+        ),
+        "shruti_burn": (
+            "Live projector pe dikh gaya: Bhatije ka Jarvis sirf ek ChatGPT free account hai jo limit cross kar gaya!",
+            "लाइव प्रोजेक्टर पर दिख गया: भतीजे का जार्विस सिर्फ़ एक चैटजीपीटी फ़्री अकाउंट है जो लिमिट क्रॉस कर गया!",
+            "FREE LIMIT OVER 💀",
+        ),
+        "malik_double": (
+            "Goli tera chai cancel! Mera bhatija Silicon Valley level AI banata hai... bas Wi-Fi slow tha!",
+            "गोली तेरा चाय कैंसल! मेरा भतीजा सिलिकॉन वैली लेवल एआई बनाता है... बस वाई-फ़ाई स्लो था!",
+            "BLUFF BOSS 🚨",
+        ),
+        "chacha_twist": (
+            "Main toh desk ke neeche wale Jarvis ko ₹20 deke apna samosa hisaab likhwa raha hoon!",
+            "मैं तो डेस्क के नीचे वाले जार्विस को बीस रुपये देकर अपना समोसा हिसाब लिखवा रहा हूँ!",
+            "CHACHA SMART ☕",
+        ),
+    },
+    {
+        "slug": "bhatija_bonus_cut_ai_lab",
+        "characters": [
+            {
+                "id": "bhatija",
+                "label": "BHATIJA",
+                "outfit_style": "hoodie",
+                "hair_style": "spiky",
+                "glasses": True,
+                "prop": "coffee",
+                "height_scale": 0.97,
+            }
+        ],
+        "title": "BHATIJA KI AI LAB, BONUS CUT 😂",
+        "youtube_title": "Bonus kaat ke bhatije ko AI Lab di aur Goli ne browser history khol di 😂 #Shorts",
+        "hook": (
+            "Alert! Malik Ji ne Diwali bonus zero karke bhatije ko RGB AI Lab kharid di!",
+            "अलर्ट! मालिक जी ने दिवाली बोनस ज़ीरो करके भतीजे को आरजीबी एआई लैब ख़रीद दी!",
+        ),
+        "malik_rule": (
+            "Is saal bonus nahi milega — mera bhatija ₹3 lakh ke RGB PC pe company ka future AI likh raha hai!",
+            "इस साल बोनस नहीं मिलेगा — मेरा भतीजा तीन लाख के आरजीबी पीसी पर कंपनी का फ़्यूचर एआई लिख रहा है!",
+            "BONUS = ZERO 💀",
+        ),
+        "bhatija_line": (
+            "Bro AI training bahut heavy hoti hai — RGB lights bina code compile hi nahi hota yaar!",
+            "ब्रो एआई ट्रेनिंग बहुत हेवी होती है — आरजीबी लाइट्स बिना कोड कम्पाइल ही नहीं होता यार!",
+            "RGB PROMPT LAB 🎮",
+        ),
+        "goli_line": (
+            "Boss cabin mein nahi hai suno: saala kanjoos Malik aur uska AI ka C... bhatija dono humari salary pe pal rahe hain!",
+            "बॉस केबिन में नहीं है सुनो: साला कंजूस मालिक और उसका एआई का सी... भतीजा दोनों हमारी सैलरी पर पल रहे हैं!",
+            "BOSS ABSENT ROAST 😂",
+        ),
+        "bunty_reply": (
+            "Browser history khol ke dekho — AI research ke naam pe 'GTA cheat codes aur free Netflix' chal raha hai!",
+            "ब्राउज़र हिस्ट्री खोलकर देखो — एआई रिसर्च के नाम पर जीटीए चीट कोड्स और फ़्री नेटफ़्लिक्स चल रहा है!",
+        ),
+        "shruti_burn": (
+            "Bhatije ka prompt folder khali hai, sirf ek file hai: `hello_world_chatgpt_copy.py`!",
+            "भतीजे का प्रॉम्प्ट फ़ोल्डर ख़ाली है, सिर्फ़ एक फ़ाइल है: हैलो वर्ल्ड चैटजीपीटी कॉपी!",
+            "EXPOSED IN 4K 📸",
+        ),
+        "malik_double": (
+            "Kya?! Goli phir bakwas kar raha hai? Kal subah 7 baje free overtime pe aana padega!",
+            "क्या?! गोली फिर बकवास कर रहा है? कल सुबह सात बजे फ़्री ओवरटाइम पर आना पड़ेगा!",
+            "OVERTIME TRAP 🚨",
+        ),
+        "chacha_twist": (
+            "Maine bhatije ke RGB PC pe apna chai heater plug kar diya — ab 200 FPS pe adrak chai ubal rahi hai!",
+            "मैंने भतीजे के आरजीबी पीसी पर अपना चाय हीटर प्लग कर दिया — अब दो सौ एफ़पीएस पर अदरक चाय उबल रही है!",
+            "RGB CHAI OP ☕",
+        ),
+    },
+    {
+        "slug": "goli_ai_deepfake_palti_arc",
+        "title": "GOLI KA AI DEEPFAKE PALTI 😂",
+        "youtube_title": "Boss ne roast sun liya aur Goli ne 'AI Deepfake' bolke palti maar di 😂 #Shorts",
+        "hook": (
+            "Laughing Brainrot! Malik Ji 5 minute ke liye bahar gaye aur Goli ne bhatije-boss dono ka roast shuru kar diya!",
+            "लाफिंग ब्रेनरॉट! मालिक जी पाँच मिनट के लिए बाहर गए और गोली ने भतीजे-बॉस दोनों का रोस्ट शुरू कर दिया!",
+        ),
+        "malik_rule": (
+            "Main 5 minute ke liye bahar ja raha hoon — kisi ne kaam chhoda toh ₹500 fine!",
+            "मैं पाँच मिनट के लिए बाहर जा रहा हूँ — किसी ने काम छोड़ा तो पाँच सौ रुपये फ़ाइन!",
+            "BOSS STEPPED OUT 🚪",
+        ),
+        "goli_line": (
+            "Saala kanjoos makkhi-choos Malik gaya! Aur iska bhatija khud ko AI ka chomu samajhta hai — bhaad mein jaaye target!",
+            "साला कंजूस मक्खी-चूस मालिक गया! और इसका भतीजा ख़ुद को एआई का चोमू समझता है — भाड़ में जाए टारगेट!",
+            "NO FILTER GOLI 😂",
+        ),
+        "bunty_reply": (
+            "Hahaha Goli sahi bola! Fuddu HR Monty aur kamina boss dono 0% hike pe ullu bana rahe hain!",
+            "हाहाहा गोली सही बोला! फ़ुद्दू एचआर मोंटी और कमीना बॉस दोनों ज़ीरो परसेंट हाइक पर उल्लू बना रहे हैं!",
+        ),
+        "shruti_burn": (
+            "Abe chomu log peeche dekho — Malik Ji ne laptop pe live mic chalu chhoda tha aur sab record ho gaya!",
+            "अबे चोमू लोग पीछे देखो — मालिक जी ने लैपटॉप पर लाइव माइक चालू छोड़ा था और सब रिकॉर्ड हो गया!",
+            "MIC WAS ON 😳",
+        ),
+        "malik_double": (
+            "Sab sun liya maine! Goli tera bonus, chai aur AC remote sab aaj se band!",
+            "सब सुन लिया मैंने! गोली तेरा बोनस, चाय और एसी रिमोट सब आज से बंद!",
+            "CAUGHT RED HANDED 💀",
+        ),
+        "chacha_twist": (
+            "Sir yeh Goli nahi, aapke bhatije ka banaya 'AI Deepfake Virus' bola hai — aap toh devta ho Sir!",
+            "सर यह गोली नहीं, आपके भतीजे का बनाया एआई डीपफ़ेक वायरस बोला है — आप तो देवता हो सर!",
+            "PALTI LEVEL 999 🤣",
+        ),
+    },
+    {
+        "slug": "bhatija_if_else_ai_appraisal",
+        "characters": [
+            {
+                "id": "bhatija",
+                "label": "BHATIJA",
+                "outfit_style": "hoodie",
+                "hair_style": "spiky",
+                "glasses": True,
+                "prop": "coffee",
+                "height_scale": 0.97,
+            }
+        ],
+        "title": "BHATIJA KE AI NE KIYA APPRAISAL 😂",
+        "youtube_title": "Malik ke bhatije ke AI ne khud ko 500% hike aur staff ko -10% diya 😂 #Shorts",
+        "hook": (
+            "Appraisal Kaand! Malik Ji ne increment calculate karne ke liye bhatije ka AI tool laga diya!",
+            "अप्रेज़ल कांड! मालिक जी ने इंक्रीमेंट कैलकुलेट करने के लिए भतीजे का एआई टूल लगा दिया!",
+        ),
+        "malik_rule": (
+            "Iss saal koi bhedbhav nahi! Mere bhatije ka unbiased AI sabka salary hike decide karega!",
+            "इस साल कोई भेदभाव नहीं! मेरे भतीजे का अनबायस्ड एआई सबका सैलरी हाइक डिसाइड करेगा!",
+            "AI APPRAISAL 🤖",
+        ),
+        "bhatija_line": (
+            "Guys data says: mujhe +500% hike + iPhone milega, aur baaki sabko -10% hike + Rangoli duty!",
+            "गाइज़ डेटा सेज़: मुझे पाँच सौ परसेंट हाइक और आईफ़ोन मिलेगा, और बाक़ी सबको माइनस टेन परसेंट और रंगोली ड्यूटी!",
+            "500% FOR BHATIJA 💀",
+        ),
+        "goli_line": (
+            "Abbe AI ka C... matlab copy-paste chomu, code mein `if name == Bhatija: hike = 500` sabko dikh gaya!",
+            "अबे एआई का सी... मतलब कॉपी-पेस्ट चोमू, कोड में इफ़ नेम इक्वल भतीजा हाइक फ़ाइव हंड्रेड सबको दिख गया!",
+            "IF-ELSE FRAUD 😂",
+        ),
+        "bunty_reply": (
+            "Saala college ke 10-line `if-else` ko AI bol ke ₹1.5 lakh salary utha raha hai Malik ka bhatija!",
+            "साला कॉलेज के दस लाइन इफ़-एल्स को एआई बोलकर डेढ़ लाख सैलरी उठा रहा है मालिक का भतीजा!",
+        ),
+        "shruti_burn": (
+            "Aur HR Monty iss `if-else` scam ko LinkedIn pe 'Next-Gen Fair AI Culture' likh ke post kar raha hai!",
+            "और एचआर मोंटी इस इफ़-एल्स स्कैम को लिंक्डइन पर नेक्स्ट जेन फ़ेयर एआई कल्चर लिखकर पोस्ट कर रहा है!",
+            "LINKEDIN SCAM 📉",
+        ),
+        "malik_double": (
+            "Khamosh! Woh `if` condition hi hamara patent Silicon Valley AI engine hai!",
+            "ख़ामोश! वो इफ़ कंडीशन ही हमारा पेटेंट सिलिकॉन वैली एआई इंजन है!",
+            "PATENT IF-ELSE 🤡",
+        ),
+        "chacha_twist": (
+            "Maine bhi file mein ek `else: chacha_bonus = 200000` chipka diya — ab AI mujhe bhi ₹2 lakh de raha hai!",
+            "मैंने भी फ़ाइल में एक एल्स चाचा बोनस दो लाख चिपका दिया — अब एआई मुझे भी दो लाख दे रहा है!",
+            "CHACHA HACKED 💰",
+        ),
+    },
 ]
 
 DAILY_BRAINROT_ANGLES = [
+    "Malik ka fresher bhatija acting like 'AI ka chomu / AI guru' while deleting prod database and Goli roasting him behind boss's back",
+    "Bhatija building a ₹2L fake 'Desi Jarvis AI' that is actually Bunty typing replies from under the desk while Goli laughs",
+    "Malik cutting Diwali bonus to buy bhatija an RGB AI setup while Goli exposes bhatija's ChatGPT copy-paste search history",
+    "Goli roasting kanjoos Malik and his AI-ka-chomu bhatija on office group, then claiming 'AI deepfake' when boss catches him",
+    "Bhatija's 'unbiased AI appraisal tool' turning out to be a 2-line if-else giving bhatija +500% hike and team -10%",
+    "US client visiting for live AI demo with Malik's bhatija while API bill unpaid error pops up and Chacha pitches chai startup",
     "live Zoom screen share accidentally revealing Naukri.com and resignation draft",
     "developer writing 200 lines vs colleague finishing it with 1 AI prompt",
     "fresher joining 'cool flat-hierarchy startup' only to become AC remote guard",
@@ -1808,14 +2069,29 @@ GOLI_BOSS_ABSENT_BANTER = [
         "BOSS ABSENT 😈",
     ),
     (
+        "Malik ka bhatija khud ko AI ka C... matlab AI ka chomu samajhta hai — aur ChatGPT se Maggi recipe poochh raha hai!",
+        "मालिक का भतीजा ख़ुद को एआई का सी... मतलब एआई का चोमू समझता है — और चैटजीपीटी से मैगी रेसिपी पूछ रहा है!",
+        "AI KA CHOMU 😂",
+    ),
+    (
         "Abbe chomu HR aur kamina boss dono milke 0% hike pe ullu bana rahe hain, bhaad mein jaaye target!",
         "अबे चोमू एचआर और कमीना बॉस दोनों मिलकर ज़ीरो परसेंट हाइक पर उल्लू बना रहे हैं, भाड़ में जाए टारगेट!",
         "NO FILTER GOLI 😂",
     ),
     (
+        "Boss gayab hai toh suno: Malik ke bhatije ne AI ke naam pe `if-else` chipka ke ₹1.5 lakh salary le li saala!",
+        "बॉस ग़ायब है तो सुनो: मालिक के भतीजे ने एआई के नाम पर इफ़-एल्स चिपकाकर डेढ़ लाख सैलरी ले ली साला!",
+        "BHATIJA AI SCAM 🤣",
+    ),
+    (
         "Boss gayab hai toh suno: fuddu rules bana ke gadha mazdoori karwa raha hai saala kanjoos!",
         "बॉस ग़ायब है तो सुनो: फ़ुद्दू रूल्स बनाकर गधा मज़दूरी करवा रहा है साला कंजूस!",
         "BACKBENCH ROAST 🤣",
+    ),
+    (
+        "Malik ka bhatija aur uska fake Jarvis AI dono chhapri hain — boss ke aate hi bolenge 'Sir aapka bhatija toh Elon Musk hai!'",
+        "मालिक का भतीजा और उसका फ़ेक जार्विस एआई दोनों छपरी हैं — बॉस के आते ही बोलेंगे सर आपका भतीजा तो एलन मस्क है!",
+        "PALTI READY 🤡",
     ),
     (
         "Jab tak boss cabin mein nahi hai, aaram se chai piyo yaar — kaun dekhta hai kamina ka target!",
@@ -1909,20 +2185,23 @@ def _infer_dynamic_character_spec(
         w in raw_name.lower() for w in ("female", "woman", "girl", "madam", "ma'am", "lady")
     )
 
+    low_name = raw_name.lower()
     role_style = "employee"
-    if any(w in raw_name.lower() for w in ("robot", "ai", "bot", "gpt")):
+    if re.search(r"\b(?:robot|bot|gpt|ai\s+robot|ai\s+bot|ai\s+clone|ai\s+assistant)\b", low_name):
         role_style = "robot"
-    elif any(w in raw_name.lower() for w in ("hr", "recruiter")):
+    elif "bhatija" in low_name or "nephew" in low_name:
+        role_style = "bhatija"
+    elif any(w in low_name for w in ("hr", "recruiter")):
         role_style = "hr"
-    elif any(w in raw_name.lower() for w in ("client", "investor", "shark", "foreign", "john", "alex", "david", "smith")):
+    elif any(w in low_name for w in ("client", "investor", "shark", "foreign", "john", "alex", "david", "smith")):
         role_style = "client"
-    elif any(w in raw_name.lower() for w in ("guard", "security", "watchman", "police", "inspector")):
+    elif any(w in low_name for w in ("guard", "security", "watchman", "police", "inspector")):
         role_style = "guard"
-    elif any(w in raw_name.lower() for w in ("intern", "fresher", "junior", "student")):
+    elif any(w in low_name for w in ("intern", "fresher", "junior", "student")):
         role_style = "intern"
-    elif any(w in raw_name.lower() for w in ("pandit", "baba", "guru", "swami", "astrologer")):
+    elif any(w in low_name for w in ("pandit", "baba", "guru", "swami", "astrologer")):
         role_style = "pandit"
-    elif any(w in raw_name.lower() for w in ("manager", "director", "lead", "vp", "sir", "verma", "sharma", "gupta")):
+    elif any(w in low_name for w in ("manager", "director", "lead", "vp", "sir", "verma", "sharma", "gupta")):
         role_style = "manager"
 
     seed_int = int(hashlib.sha256(char_id.encode("utf-8")).hexdigest()[:8], 16)
@@ -1972,6 +2251,14 @@ def _infer_dynamic_character_spec(
         mustache = not is_female
         prop = "register"
         height_scale = 1.02
+    elif role_style == "bhatija":
+        shirt = [0.24, 0.42, 0.92]
+        accent = [1.0, 0.80, 0.20]
+        outfit_style = "hoodie"
+        hair_style = "spiky"
+        glasses = True
+        height_scale = 0.97
+        prop = "coffee"
     elif role_style == "intern":
         outfit_style = "hoodie"
         hair_style = "long" if is_female else "spiky"
@@ -2429,15 +2716,14 @@ def _compute_run_salt(root: Path, recent_titles: list[str] | None, day_string: s
 
 
 def _get_recent_instagram_titles(max_results: int = 40) -> list[str]:
-    ig_user = os.environ.get("IG_USER_ID", "").strip()
-    ig_token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
-    if not ig_user or not ig_token:
-        return []
-    host = os.environ.get("IG_GRAPH_HOST", "graph.facebook.com").strip().strip("/")
-    ver = os.environ.get("IG_GRAPH_VERSION", "v26.0").strip().strip("/")
-    url = f"https://{host}/{ver}/{ig_user}/media?fields=caption,timestamp&limit={max_results}&access_token={urllib.parse.quote(ig_token)}"
     titles: list[str] = []
     try:
+        from upload_instagram import _graph_config, has_graph_api_credentials
+
+        if not has_graph_api_credentials():
+            return []
+        base, _ver, user_id, token = _graph_config()
+        url = f"{base}/{user_id}/media?fields=caption,timestamp&limit={max_results}&access_token={urllib.parse.quote(token)}"
         req = urllib.request.Request(url, method="GET")
         with urllib.request.urlopen(req, timeout=8) as resp:
             data = json.loads(resp.read().decode("utf-8"))
@@ -2519,9 +2805,15 @@ def _norm_title_tokens(text: str) -> str:
 
 _ARC_STOPWORDS = {
     "malik", "bunty", "goli", "shruti", "chacha", "kajal", "monty", "chintu", "tanvi", "mona",
-    "office", "shorts", "part", "mein", "liye", "naam", "aur", "bhi", "par", "toh",
-    "hai", "nahi", "kar", "kiya", "diya", "gaya", "gaye", "bana", "wale", "comedy",
-    "kaand", "max", "pro", "lala",
+    "office", "shorts", "part", "part1", "part2", "mein", "liye", "naam", "aur", "bhi", "par", "toh",
+    "hai", "nahi", "kar", "kiya", "diya", "gaya", "gaye", "bana", "wale", "wala", "wali", "comedy",
+    "kaand", "max", "pro", "lala", "boss", "employee", "employees", "corporate", "indian", "hindi",
+    "hinglish", "viral", "funny", "brainrot", "drama", "story", "video", "subah", "aaj", "kal",
+    "sirf", "bola", "bolke", "jab", "tab", "agar", "phir", "kyunki", "kya", "kyun", "sab", "kaam",
+    "ghar", "bhai", "time", "late", "free", "best", "real", "twist", "scam", "desk", "cabin",
+    "meeting", "salary", "chai", "client", "hoga", "raha", "rahi", "rahe", "mera", "tera", "uska",
+    "uski", "apna", "apne", "naya", "naye", "new", "daily", "life", "work", "3d", "cartoon",
+    "bhatija", "bhatije", "chomu", "saala",
 }
 
 
@@ -2533,7 +2825,7 @@ def _arc_keywords(text: str) -> set[str]:
     }
 
 
-def _is_already_uploaded(arc: dict, recent_titles: list[str]) -> bool:
+def _is_already_uploaded(arc: dict, recent_titles: list[str], min_kw_overlap: int = 2) -> bool:
     arc_yt = _norm_title_tokens(arc.get("youtube_title", ""))
     arc_title = _norm_title_tokens(arc.get("title", ""))
     arc_slug = _norm_title_tokens(str(arc.get("slug", "")).replace("_", " "))
@@ -2543,13 +2835,14 @@ def _is_already_uploaded(arc: dict, recent_titles: list[str]) -> bool:
     if not recent_titles:
         return False
     cand_kw = _arc_keywords(f"{arc.get('title', '')} {arc.get('youtube_title', '')}")
+    needed = max(2, min_kw_overlap)
     for uploaded in recent_titles:
         up = _norm_title_tokens(uploaded)
         if not up:
             continue
         if (arc_yt and arc_yt == up) or (arc_title and arc_title in up) or (arc_slug and arc_slug in up):
             return True
-        if len(cand_kw) >= 2 and len(cand_kw & _arc_keywords(uploaded)) >= 2:
+        if len(cand_kw) >= needed and len(cand_kw & _arc_keywords(uploaded)) >= needed:
             return True
     return False
 
@@ -2622,8 +2915,8 @@ def _try_generate_ai_episode(
         "1) Walk-and-Talk Relatable Office Satire Listicle ('5 Types of ...', '5 Stages of ...', '5 Scams of ...') where Shruti or Bunty walks down the central aisle past an employee sitting area of cubicles, cutting to seated coworkers with deadpan 1-liners (e.g. 'Sir, 5 minute ki call 2 ghante se chal rahi hai!') and ending with a comment-number CTA + funny follow line.\n"
         "2) Fast Multi-Gag Episodic Office Drama ('... • PART 1') with original Malik Ji Pvt. Ltd. corporate/startup comedy (Malik Ji's bizarre office policies, PA Kajal's dramatic memos, HR Monty's Fun-Friday/0%-hike scams, LinkedIn hustle stunts, client call chaos, WFH mixups), seated employees reacting at their cubicle desks, Chacha Ji register twists, WhatsApp laptop screen gags (camera='insert_laptop', unique group name like 'Malik Ji Squad'), floating time-skip cards (black_card='15 MINUTE BAAD\\nHR: Report bhejo!'), and a cliffhanger Part 2 ending.\n"
         "BRAND & COPYRIGHT RULE: NEVER copy or mention 'Lala', 'Lala Ji', or 'Lala company', and NEVER reuse reference phrases/jokes ('Office Family (48)', '9:01', 'Ek Naukri Jaayegi', 'Salary Ki Tareekh', '3 Ghante Baad', 'Passion se ghar') — create 100% original Malik Ji / Malik Ji Pro Max Pvt. Ltd. storylines inspired only by the pacing and editing style.\n"
-        "COMEDY & LAUGHING BRAINROT VIBE: Make it super punchy, chaotic, laugh-out-loud Hinglish corporate brainrot with `sfx='laugh'` on punchlines, comic actions (`big_head`, `hype`, `panic`), and relatable gags.\n"
-        "MILD BANTER RULE (Boss-Absent Only): Whenever Malik Ji is NOT in the room / behind Boss's back, employees (especially `goli`, `bunty`, `shruti`) can drop small, funny YouTube-safe Hinglish banter words like 'saala', 'kamina', 'gadha', 'chomu', 'fuddu', 'bhaad mein jaaye', 'kanjoos makkhi-choos' — NEVER use harsh/NSFW profanity! When Malik Ji walks back in, they instantly flip to fake sweet 'Sir aap toh devta ho!'.\n\n"
+        "COMEDY & LAUGHING BRAINROT VIBE (DEFAULT FOR EVERY VIDEO): Make every episode super punchy, chaotic, laugh-out-loud Hinglish Laughing Brainrot with `sfx='laugh'` on comedy punchlines (at least 3-4 shots per video!), comic actions (`big_head`, `hype`, `panic`, `sigma_lean`), and savage relatable office gags.\n"
+        "BOSS-ABSENT BANTER + BHATIJA/AI ROAST RULE: Whenever Malik Ji is NOT in the room / behind Boss's back, employees (especially `goli`, `bunty`, `shruti`) roast Malik Ji and his spoiled nepotism nephew (`bhatija`, e.g. 'Malik ka bhatija khud ko AI ka C... matlab AI ka chomu samajhta hai!', fake ChatGPT/Jarvis/if-else AI stunts, ₹1.5L fresher package) using funny YouTube-safe Hinglish banter ('saala', 'kamina', 'gadha', 'chomu', 'fuddu', 'chhapri', 'bhaad mein jaaye', 'kanjoos makkhi-choos' — NEVER harsh NSFW profanity; censor risky words playfully as 'AI ka C... matlab AI ka chomu'). When Malik Ji walks back in, they instantly flip to fake sweet 'Sir aap aur aapka bhatija toh Elon Musk ho!'.\n\n"
         "Core cast speaker IDs: malik (cheapskate boss Malik Ji, seated behind boss desk), kajal (dramatic PA at her desk), monty (over-dramatic fake-sweet HR manager in left-back cubicle), bunty (Gen-Z employee seated in left cubicle), goli (cheeky unfiltered male coworker next to Bunty who gossips whenever boss is away), shruti (witty colleague seated in right cubicle), chacha (chai/samosa-loving senior uncle at his desk), narrator.\n"
         "Characters sit at their cubicle desks by default in the employee sitting area — only use walks when Shruti/Bunty/Goli/Monty walks down the central aisle (`x = -0.5..0.5`).\n"
         "If the topic/script introduces ANY new character (e.g. Client John, CA Verma), use snake_case speaker ID and include them in optional `characters` list.\n"
@@ -2646,53 +2939,25 @@ def _try_generate_ai_episode(
     try:
         raw_content = ""
         if gemini_key:
-            from scripts.natural_voice import discover_gemini_models
+            from scripts.natural_voice import generate_gemini_text
 
-            explicit = os.environ.get("GEMINI_MODEL", "").strip()
-            candidates = [explicit] if explicit else discover_gemini_models(gemini_key, kind="text")[:6]
-            if not explicit:
-                for fast_fb in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
-                    if fast_fb not in candidates:
-                        candidates.append(fast_fb)
-            last_err: Exception | None = None
-            for model in candidates:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
-                use_thinking_zero = True
-                while True:
-                    gen_cfg: dict = {
-                        "temperature": 1.0,
-                        "responseMimeType": "application/json",
-                        "maxOutputTokens": 2400,
-                    }
-                    if use_thinking_zero:
-                        gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
-                    try:
-                        resp = _http_post_json(
-                            url,
-                            {
-                                "contents": [{"parts": [{"text": prompt}]}],
-                                "generationConfig": gen_cfg,
-                            },
-                            {"Content-Type": "application/json"},
-                            timeout=28,
-                        )
-                        raw_content = resp["candidates"][0]["content"]["parts"][0]["text"]
-                        break
-                    except urllib.error.HTTPError as http_exc:
-                        last_err = http_exc
-                        if http_exc.code == 400 and use_thinking_zero:
-                            use_thinking_zero = False
-                            continue
-                        print(f"  [Story] Gemini model {model} failed (HTTP {http_exc.code}); trying next...")
-                        break
-                    except (urllib.error.URLError, TimeoutError, OSError, KeyError, IndexError, ValueError) as exc:
-                        last_err = exc
-                        print(f"  [Story] Gemini model {model} failed ({exc}); trying next...")
-                        break
-                if raw_content:
-                    break
-            if not raw_content and not (groq_key or openai_key) and last_err is not None:
-                raise last_err
+            try:
+                raw_content = generate_gemini_text(
+                    gemini_key,
+                    prompt,
+                    temperature=1.0,
+                    max_output_tokens=2400,
+                    response_mime_type="application/json",
+                    timeout=18,
+                    explicit_model=os.environ.get("GEMINI_MODEL", "").strip(),
+                    max_models=6,
+                    log_prefix="[Story]",
+                    quiet=False,
+                )
+            except Exception as gem_exc:
+                if not (groq_key or openai_key):
+                    raise gem_exc
+                raw_content = ""
         if not raw_content and (groq_key or openai_key):
             is_groq = bool(groq_key)
             api_key = groq_key if is_groq else openai_key
@@ -2724,11 +2989,11 @@ def _try_generate_ai_episode(
         if not parsed or not isinstance(parsed.get("shots"), list) or len(parsed["shots"]) < 5:
             return None
         parsed = _sanitize_malik_branding(parsed)
-        if not topic and _is_already_uploaded(parsed, recent_titles or []):
+        if not topic and _is_already_uploaded(parsed, recent_titles or [], min_kw_overlap=3):
             print("  [Story] AI script overlapped existing channel topic; selecting unused catalog episode.")
             return None
         return parsed
-    except (urllib.error.URLError, KeyError, IndexError, TimeoutError, ValueError) as exc:
+    except (urllib.error.URLError, KeyError, IndexError, TimeoutError, ValueError, RuntimeError) as exc:
         print(f"  [Story] AI generator unavailable ({exc}); using procedural brainrot engine.")
         return None
 
@@ -2784,12 +3049,23 @@ def _build_procedural_brainrot_episode(
                     arc = cand
 
     dynamic_chars: dict[str, dict] = {}
-    for idx, cname in enumerate(new_char_names):
-        spec = _infer_dynamic_character_spec(cname, idx, script_context=topic or "")
-        dynamic_chars[spec["id"]] = spec
+    for idx, arc_char in enumerate(arc.get("characters") or []):
+        if isinstance(arc_char, dict):
+            raw_c = str(arc_char.get("label") or arc_char.get("id") or "").strip()
+            if not raw_c:
+                continue
+            spec = _infer_dynamic_character_spec(raw_c, idx, script_context=topic or "")
+            spec.update({k: v for k, v in arc_char.items() if v is not None})
+            dynamic_chars[spec["id"]] = spec
+    for cname in new_char_names:
+        cid_cand = _normalize_char_id(cname)
+        if cid_cand not in dynamic_chars:
+            spec = _infer_dynamic_character_spec(cname, len(dynamic_chars), script_context=topic or "")
+            dynamic_chars[spec["id"]] = spec
 
     hook_text, hook_voice = arc["hook"]
     rule_text, rule_voice, rule_stamp = arc["malik_rule"]
+    bhatija_line = arc.get("bhatija_line")
     kajal_text, kajal_voice, kajal_stamp = arc.get("kajal_note") or rng.choice(KAJAL_SECRETARY_NOTES)
     bunty_text, bunty_voice = arc["bunty_reply"]
     shruti_text, shruti_voice, shruti_stamp = arc["shruti_burn"]
@@ -2804,7 +3080,7 @@ def _build_procedural_brainrot_episode(
     bunty_act = rng.choice(BUNTY_BRAINROT_ACTIONS)
     monty_act = rng.choice(MONTY_BRAINROT_ACTIONS)
     goli_act = rng.choice(GOLI_BRAINROT_ACTIONS)
-    goli_text, goli_voice, goli_stamp = rng.choice(GOLI_BOSS_ABSENT_BANTER)
+    goli_text, goli_voice, goli_stamp = arc.get("goli_line") or rng.choice(GOLI_BOSS_ABSENT_BANTER)
     chacha_act = rng.choice(CHACHA_BRAINROT_ACTIONS)
 
     title = arc["title"]
@@ -2860,8 +3136,27 @@ def _build_procedural_brainrot_episode(
         },
     ]
 
-    if dynamic_chars:
+    if bhatija_line and "bhatija" in dynamic_chars:
+        bh_text, bh_voice, bh_stamp = bhatija_line
+        shots.append(
+            {
+                "speaker": "bhatija",
+                "location": location,
+                "camera": "bhatija_closeup",
+                "text": bh_text,
+                "voice_text": bh_voice,
+                "stamp": bh_stamp,
+                "stamp_color": [0.75, 0.92, 1.0],
+                "sfx": "laugh",
+                "expr": {"bhatija": "smug"},
+                "actions": {"bhatija": "sigma_lean"},
+            }
+        )
+
+    if new_char_names and dynamic_chars:
         for d_idx, (cid, spec) in enumerate(dynamic_chars.items()):
+            if cid == "bhatija" and bhatija_line:
+                continue
             d_label = spec["label"].title()
             if d_idx == 0:
                 d_line = f"Malik Ji, yeh {clean_topic[:24] if topic else 'naya rule'} meeting mein pass nahi ho sakta!"
@@ -2880,7 +3175,7 @@ def _build_procedural_brainrot_episode(
                     "expr": {cid: "shocked" if d_idx % 2 == 0 else "angry"},
                 }
             )
-    else:
+    elif not (bhatija_line and "bhatija" in dynamic_chars):
         use_monty = bool(monty_line) or (rng.random() < 0.5)
         if use_monty and not arc.get("kajal_note"):
             monty_text, monty_voice, monty_stamp = monty_line or rng.choice(MONTY_HR_NOTES)
@@ -3642,10 +3937,17 @@ def write_episode_for_godot(
         voice_files = asyncio.run(generate_3d_voices(episode, audio_dir))
         ffmpeg_exe = _find_ffmpeg_optional()
         if ffmpeg_exe:
+            updated_duration = False
             for shot, mp3_path in zip(episode["shots"], voice_files):
                 env = extract_mouth_envelope(mp3_path, ffmpeg_exe=ffmpeg_exe, fps=20)
                 if env:
                     shot["mouth_env"] = env
+                    audio_sec = len(env) / 20.0
+                    if audio_sec > 0.35:
+                        shot["duration"] = round(max(audio_sec + 0.14, 1.20), 2)
+                        updated_duration = True
+            if updated_duration:
+                episode["algorithm_report"] = score_episode_for_algorithm(episode)
     generate_shot_sfx(episode, audio_dir)
 
     episode_path = assets_dir / "episode.json"

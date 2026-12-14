@@ -261,18 +261,135 @@ def _build_gemini_tts_payload(text: str, voice_name: str, style: str, use_speech
 
 _GEMINI_QUOTA_EXHAUSTED = False
 _DISCOVERED_MODELS_CACHE: dict[tuple[str, str], list[str]] = {}
+_UNHEALTHY_TEXT_MODELS: set[str] = set()
+_LAST_WORKING_TEXT_MODEL: str | None = None
+_TTS_COOLDOWN_UNTIL: dict[str, float] = {}
+_TTS_EXHAUSTED_MODELS: set[str] = set()
+_TTS_RR_CURSOR = 0
+
+
+def _gemini_model_version(name: str) -> float:
+    ver_match = re.search(r"gemini-(\d+(?:\.\d+)?)", name.lower())
+    return float(ver_match.group(1)) if ver_match else 0.0
 
 
 def _gemini_model_rank(name: str, kind: str) -> tuple:
     low = name.lower()
-    ver_match = re.search(r"gemini-(\d+(?:\.\d+)?)", low)
-    ver = float(ver_match.group(1)) if ver_match else 0.0
+    ver = _gemini_model_version(name)
     is_flash = 1 if "flash" in low else 0
     is_lite = 1 if "lite" in low else 0
     is_preview = 1 if ("preview" in low or "exp" in low) else 0
     if kind == "tts":
         return (1 if "tts" in low else 0, ver, is_flash, -is_lite, -is_preview)
     return (is_flash, ver, -is_lite, -is_preview)
+
+
+def _thinking_config_variants(model: str) -> list[dict | None]:
+    """Return ordered thinkingConfig payloads appropriate for Gemini 3+ vs Gemini 2.5."""
+    ver = _gemini_model_version(model)
+    if ver >= 3.0:
+        return [{"thinkingLevel": "MINIMAL"}, {"thinkingLevel": "LOW"}, None]
+    if ver >= 2.5:
+        return [{"thinkingBudget": 0}, None]
+    return [None]
+
+
+def _order_text_candidates(discovered: list[str], max_models: int) -> list[str]:
+    """Put last-working model first, newest Flash second, then proven 2.5 fallbacks before extra 3.x."""
+    pool = list(discovered[:max_models])
+    for fast_fb in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
+        if fast_fb not in pool:
+            pool.append(fast_fb)
+
+    prioritized: list[str] = []
+    if _LAST_WORKING_TEXT_MODEL and _LAST_WORKING_TEXT_MODEL not in _UNHEALTHY_TEXT_MODELS:
+        prioritized.append(_LAST_WORKING_TEXT_MODEL)
+
+    # Try at most one untested 3.x model before falling straight back to proven 2.5-flash
+    head_3x = [m for m in pool if _gemini_model_version(m) >= 3.0 and m not in _UNHEALTHY_TEXT_MODELS]
+    if head_3x and head_3x[0] not in prioritized:
+        prioritized.append(head_3x[0])
+
+    for fb in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
+        if fb in pool and fb not in prioritized and fb not in _UNHEALTHY_TEXT_MODELS:
+            prioritized.append(fb)
+
+    for m in pool:
+        if m not in prioritized and m not in _UNHEALTHY_TEXT_MODELS:
+            prioritized.append(m)
+
+    return prioritized or [m for m in pool if m not in _UNHEALTHY_TEXT_MODELS] or pool
+
+
+def generate_gemini_text(
+    api_key: str,
+    prompt: str,
+    *,
+    temperature: float = 0.8,
+    max_output_tokens: int = 2400,
+    response_mime_type: str | None = None,
+    timeout: int = 18,
+    explicit_model: str = "",
+    max_models: int = 6,
+    log_prefix: str = "[Story]",
+    quiet: bool = False,
+) -> str:
+    """Call Gemini generateContent across active text models with version-aware thinking disable and failure memory."""
+    global _LAST_WORKING_TEXT_MODEL
+    if not api_key:
+        raise RuntimeError("Missing GEMINI_API_KEY.")
+
+    candidates = (
+        [explicit_model]
+        if explicit_model
+        else _order_text_candidates(discover_gemini_models(api_key, kind="text"), max_models=max_models)
+    )
+    last_err: Exception | None = None
+
+    for model in candidates:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        for thinking_cfg in _thinking_config_variants(model):
+            gen_cfg: dict = {
+                "temperature": temperature,
+                "maxOutputTokens": max_output_tokens,
+            }
+            if response_mime_type:
+                gen_cfg["responseMimeType"] = response_mime_type
+            if thinking_cfg is not None:
+                gen_cfg["thinkingConfig"] = thinking_cfg
+
+            body = json.dumps({
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": gen_cfg,
+            }).encode("utf-8")
+            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                raw_text = str(data["candidates"][0]["content"]["parts"][0]["text"])
+                if raw_text:
+                    _LAST_WORKING_TEXT_MODEL = model
+                    return raw_text
+                break
+            except urllib.error.HTTPError as http_exc:
+                last_err = http_exc
+                if http_exc.code == 400 and thinking_cfg is not None:
+                    continue
+                if http_exc.code in (404, 429, 500, 502, 503, 504):
+                    _UNHEALTHY_TEXT_MODELS.add(model)
+                if not quiet:
+                    print(f"  {log_prefix} Gemini model {model} failed (HTTP {http_exc.code}); trying next...")
+                break
+            except (urllib.error.URLError, TimeoutError, OSError, KeyError, IndexError, ValueError) as exc:
+                last_err = exc
+                _UNHEALTHY_TEXT_MODELS.add(model)
+                if not quiet:
+                    print(f"  {log_prefix} Gemini model {model} failed ({exc}); trying next...")
+                break
+
+    if last_err is not None:
+        raise last_err
+    raise RuntimeError("No Gemini text models returned content.")
 
 
 def discover_gemini_models(api_key: str, kind: str = "text") -> list[str]:
@@ -339,8 +456,8 @@ def get_active_voice_provider(provider: str | None = None) -> str:
 
 
 def _try_gemini_tts(text: str, speaker_id: str, out_path: Path, emotion_hint: str = "") -> str | None:
-    """Synthesize expressive Indian Hinglish dialogue via Gemini TTS without speaking prompt text."""
-    global _GEMINI_QUOTA_EXHAUSTED
+    """Synthesize expressive Indian Hinglish dialogue via Gemini TTS with round-robin 429 failover."""
+    global _GEMINI_QUOTA_EXHAUSTED, _TTS_RR_CURSOR
     if _GEMINI_QUOTA_EXHAUSTED:
         return None
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -349,76 +466,114 @@ def _try_gemini_tts(text: str, speaker_id: str, out_path: Path, emotion_hint: st
     voice_name, _base = GEMINI_VOICE_BY_SPEAKER.get(speaker_id.lower(), ("Puck", ""))
     direction = _build_emotion_direction(speaker_id, emotion_hint)
     explicit_model = os.environ.get("GEMINI_TTS_MODEL", "").strip()
-    candidate_models = [explicit_model] if explicit_model else discover_gemini_models(api_key, kind="tts")
+    base_models = [explicit_model] if explicit_model else discover_gemini_models(api_key, kind="tts")
     raw_pcm = out_path.with_suffix(".pcm")
     retry_waits = (5.0, 12.0, 22.0)
-    try:
-        for model in candidate_models:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-            use_meta = "3.8" in model.lower()
-            for attempt in range(len(retry_waits) + 1):
-                payload = _build_gemini_tts_payload(text, voice_name, direction, use_speech_metadata=use_meta)
-                try:
-                    req = urllib.request.Request(
-                        url,
-                        data=json.dumps(payload).encode("utf-8"),
-                        headers={"Content-Type": "application/json"},
-                        method="POST",
-                    )
-                    with urllib.request.urlopen(req, timeout=30) as resp:
-                        data = json.loads(resp.read().decode("utf-8"))
-                    inline = data["candidates"][0]["content"]["parts"][0]["inlineData"]
-                    audio_bytes = base64.b64decode(inline["data"])
-                    mime = str(inline.get("mimeType", "")).lower()
-                    if "mpeg" in mime or "mp3" in mime:
-                        out_path.write_bytes(audio_bytes)
-                        return f"GeminiTTS:{voice_name}"
-                    raw_pcm.write_bytes(audio_bytes)
-                    sr = 24000
-                    if "rate=" in mime:
-                        try:
-                            sr = int(mime.split("rate=")[1].split(";")[0].strip())
-                        except Exception:
-                            sr = 24000
-                    if _convert_raw_to_mp3(
-                        raw_pcm,
-                        out_path,
-                        is_pcm_s16le=("pcm" in mime or "l16" in mime),
-                        sample_rate=sr,
-                    ):
-                        return f"GeminiTTS:{voice_name}"
-                    return None
-                except urllib.error.HTTPError as exc:
-                    err_txt = ""
+
+    def _call_tts_model(model: str) -> str | None:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        use_meta = "3.8" in model.lower()
+        net_attempts = 0
+        while True:
+            payload = _build_gemini_tts_payload(text, voice_name, direction, use_speech_metadata=use_meta)
+            try:
+                req = urllib.request.Request(
+                    url,
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                inline = data["candidates"][0]["content"]["parts"][0]["inlineData"]
+                audio_bytes = base64.b64decode(inline["data"])
+                mime = str(inline.get("mimeType", "")).lower()
+                if "mpeg" in mime or "mp3" in mime:
+                    out_path.write_bytes(audio_bytes)
+                    return f"GeminiTTS:{voice_name}"
+                raw_pcm.write_bytes(audio_bytes)
+                sr = 24000
+                if "rate=" in mime:
                     try:
-                        err_txt = exc.read().decode("utf-8", errors="replace")[:220]
+                        sr = int(mime.split("rate=")[1].split(";")[0].strip())
                     except Exception:
-                        pass
-                    if exc.code == 400 and use_meta:
-                        use_meta = False
-                        continue
-                    if exc.code == 404:
-                        print(f"  [Voice] Model {model} unavailable (404); trying next TTS model...")
-                        break
-                    if exc.code == 429:
-                        if "PerDay" in err_txt or '"limit": 0' in err_txt or "limit: 0" in err_txt:
-                            print(f"  [Voice] Quota reached for {model}; trying fallback...")
-                            break
-                        if attempt < len(retry_waits):
-                            wait_s = retry_waits[attempt]
-                            print(f"  [Voice] Gemini TTS rate-limited (429); waiting {wait_s:.0f}s to keep natural voice...")
-                            time.sleep(wait_s)
-                            continue
-                        break
-                    print(f"  [Voice] Gemini TTS ({model}) HTTP {exc.code} ({err_txt})")
+                        sr = 24000
+                if _convert_raw_to_mp3(
+                    raw_pcm,
+                    out_path,
+                    is_pcm_s16le=("pcm" in mime or "l16" in mime),
+                    sample_rate=sr,
+                ):
+                    return f"GeminiTTS:{voice_name}"
+                _TTS_COOLDOWN_UNTIL[model] = time.monotonic() + 20.0
+                return None
+            except urllib.error.HTTPError as exc:
+                err_txt = ""
+                try:
+                    err_txt = exc.read().decode("utf-8", errors="replace")[:220]
+                except Exception:
+                    pass
+                if exc.code == 400 and use_meta:
+                    use_meta = False
+                    continue
+                if exc.code in (400, 404):
+                    _TTS_EXHAUSTED_MODELS.add(model)
+                    print(f"  [Voice] Model {model} unavailable ({exc.code}); trying next TTS model...")
                     return None
-                except Exception as exc:
-                    if attempt < 1:
-                        time.sleep(2.0)
-                        continue
-                    print(f"  [Voice] Gemini TTS unavailable ({exc})")
+                if exc.code == 429:
+                    if "PerDay" in err_txt or '"limit": 0' in err_txt or "limit: 0" in err_txt:
+                        _TTS_EXHAUSTED_MODELS.add(model)
+                        print(f"  [Voice] Quota reached for {model}; trying fallback...")
+                    else:
+                        _TTS_COOLDOWN_UNTIL[model] = time.monotonic() + 22.0
+                        print(f"  [Voice] {model} rate-limited (429); trying next TTS model...")
                     return None
-        _GEMINI_QUOTA_EXHAUSTED = True
+                _TTS_COOLDOWN_UNTIL[model] = time.monotonic() + 30.0
+                print(f"  [Voice] Gemini TTS ({model}) HTTP {exc.code} ({err_txt})")
+                return None
+            except Exception as exc:
+                if net_attempts < 1:
+                    net_attempts += 1
+                    time.sleep(1.5)
+                    continue
+                _TTS_COOLDOWN_UNTIL[model] = time.monotonic() + 15.0
+                print(f"  [Voice] Gemini TTS ({model}) unavailable ({exc}); trying next...")
+                return None
+
+    try:
+        for round_idx in range(len(retry_waits) + 1):
+            active_models = [m for m in base_models if m not in _TTS_EXHAUSTED_MODELS]
+            if not active_models:
+                _GEMINI_QUOTA_EXHAUSTED = True
+                return None
+
+            start = _TTS_RR_CURSOR % len(active_models)
+            ordered = active_models[start:] + active_models[:start]
+            now = time.monotonic()
+            ready_models = [m for m in ordered if _TTS_COOLDOWN_UNTIL.get(m, 0.0) <= now]
+
+            if not ready_models:
+                if round_idx >= len(retry_waits):
+                    return None
+                earliest = min(_TTS_COOLDOWN_UNTIL.get(m, now) for m in active_models)
+                wait_s = min(max(1.0, earliest - now), retry_waits[round_idx])
+                print(f"  [Voice] All Gemini TTS models rate-limited (429); waiting {wait_s:.0f}s to keep natural voice...")
+                time.sleep(wait_s)
+                now = time.monotonic()
+                ready_models = [m for m in ordered if _TTS_COOLDOWN_UNTIL.get(m, 0.0) <= now]
+                if not ready_models:
+                    ready_models = ordered
+
+            for model in ready_models:
+                if raw_pcm.exists():
+                    raw_pcm.unlink(missing_ok=True)
+                result = _call_tts_model(model)
+                if result:
+                    if model in base_models:
+                        _TTS_RR_CURSOR = (base_models.index(model) + 1) % len(base_models)
+                    else:
+                        _TTS_RR_CURSOR += 1
+                    return result
     finally:
         if raw_pcm.exists():
             raw_pcm.unlink(missing_ok=True)

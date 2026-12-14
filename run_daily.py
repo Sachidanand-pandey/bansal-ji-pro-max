@@ -115,7 +115,7 @@ def main() -> None:
             except Exception as ig_exc:
                 if args.strict_instagram:
                     raise
-                print(f"[Instagram] Warning: {ig_exc}", file=sys.stderr)
+                print(f"[Instagram] Warning: {ig_exc}", file=sys.stderr, flush=True)
         else:
             print("Skipping Instagram Reels upload (--skip-instagram).")
     except Exception as exc:

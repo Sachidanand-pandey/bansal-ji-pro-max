@@ -4288,6 +4288,10 @@ def write_episode_for_godot(
                 episode["algorithm_report"] = score_episode_for_algorithm(episode)
     generate_shot_sfx(episode, audio_dir)
 
+    from scripts.cover_generator import pick_closeup_cover_shot
+
+    episode["cover_shot_index"] = pick_closeup_cover_shot(episode)["shot_index"]
+
     episode_path = assets_dir / "episode.json"
     episode_path.write_text(json.dumps(episode, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"  [Episode] Saved {episode_path} (scene={episode.get('location')}, extra_chars={len(episode.get('characters', []))})")

@@ -161,12 +161,29 @@ def render_short(
     if raw_avi.exists():
         raw_avi.unlink()
 
+    raw_cover_png = frames_dir / f"raw_cover_{day_string}.png"
+    if raw_cover_png.exists():
+        raw_cover_png.unlink()
+    try:
+        cover_cmd = [
+            godot_exe,
+            "--path",
+            str(ROOT / "godot_3d"),
+            *extra_args,
+            "--",
+            f"--cover-out={raw_cover_png}",
+        ]
+        subprocess.run(cover_cmd, check=False, timeout=45)
+    except Exception as raw_cov_exc:
+        print(f"[Cover] Raw HUD-free cover frame skipped ({raw_cov_exc})")
+
     ep_json = ROOT / "godot_3d" / "assets" / "episode.json"
     try:
         cov_info = generate_reel_cover(
             video_path=final_mp4,
             episode_json=ep_json if ep_json.exists() else None,
             ffmpeg_exe=ffmpeg_exe,
+            raw_cover_path=raw_cover_png if raw_cover_png.exists() else None,
         )
         print(
             f"[Cover] Custom IG closeup cover ready: {cov_info['cover_path'].name} "
@@ -174,6 +191,9 @@ def render_short(
         )
     except Exception as cov_exc:
         print(f"[Cover] Warning: could not generate custom IG cover ({cov_exc})")
+    finally:
+        if raw_cover_png.exists():
+            raw_cover_png.unlink()
 
     print(f"\nSUCCESS! 3D YouTube Short ready:\n  {final_mp4}")
     return final_mp4

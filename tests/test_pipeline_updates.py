@@ -42,6 +42,8 @@ class PipelineUpdatesTest(unittest.TestCase):
         self.assertIn("sub_box.offset_bottom = -470", main_gd)
         self.assertIn("sub_box.offset_right = -144", main_gd)
         self.assertIn("func _split_subtitle_phrases", main_gd)
+        self.assertIn("func _prepare_cover_shot", main_gd)
+        self.assertIn("--cover-out=", main_gd)
         self.assertIn("screen_title", main_gd)
         self.assertNotIn("chunk_size := 4", main_gd)
 

@@ -41,6 +41,7 @@ var insert_laptop_refs: Dictionary = {}
 var default_location: String = "office"
 
 # UI elements
+var hud_layer: CanvasLayer
 var speed_lines_overlay: SpeedLinesOverlay
 var flash_rect: ColorRect
 var time_card_box: VBoxContainer
@@ -64,6 +65,7 @@ var total_time: float = 0.0
 var paused: bool = false
 var free_cam: bool = false
 var auto_quit: bool = false
+var cover_mode: bool = false
 var cur_shot_poses: Dictionary = {}
 var cur_shot_vfx: Dictionary = {}
 var cur_shot_look: Dictionary = {}
@@ -113,16 +115,114 @@ func _ready() -> void:
 	bgm_player.volume_db = -20.0
 	add_child(bgm_player)
 
-	if "--auto-quit" in OS.get_cmdline_user_args():
+	var cmd_args := OS.get_cmdline_user_args()
+	if "--auto-quit" in cmd_args:
 		auto_quit = true
+
+	var cover_out_path := ""
+	var cover_shot_override := -1
+	for idx in range(cmd_args.size()):
+		var arg := str(cmd_args[idx])
+		if arg.begins_with("--cover-out="):
+			cover_out_path = arg.substr("--cover-out=".length()).strip_edges()
+		elif arg == "--cover-out" and idx + 1 < cmd_args.size():
+			cover_out_path = str(cmd_args[idx + 1]).strip_edges()
+		elif arg.begins_with("--cover-shot="):
+			cover_shot_override = int(arg.substr("--cover-shot=".length()))
+		elif arg == "--cover-shot" and idx + 1 < cmd_args.size():
+			cover_shot_override = int(cmd_args[idx + 1])
 
 	_build_shorts_hud()
 	var ep_data := _load_episode_from_json("res://assets/episode.json")
 	if ep_data.is_empty():
 		_init_episode_shots()
-	else:
+
+	if not cover_out_path.is_empty():
+		cover_mode = true
+		if hud_layer:
+			hud_layer.visible = false
+		var target_shot_1based := cover_shot_override if cover_shot_override > 0 else int(ep_data.get("cover_shot_index", 2))
+		var cov_idx := clampi(target_shot_1based - 1, 0, maxi(shots.size() - 1, 0))
+		_prepare_cover_shot(cov_idx)
+		_start_shot(cov_idx)
+		audio_player.stop()
+		sfx_player.stop()
+		bgm_player.stop()
+		paused = true
+		shot_time = shot_duration * 0.45
+		call_deferred("_capture_cover_and_quit", cover_out_path)
+		return
+
+	if not ep_data.is_empty():
 		_start_bgm(str(ep_data.get("bgm_mood", "quirky")))
 	_start_shot(0)
+
+
+func _prepare_cover_shot(idx: int) -> void:
+	if idx < 0 or idx >= shots.size():
+		return
+	var s: Dictionary = shots[idx]
+	var sp := str(s.get("speaker", "")).strip_edges().to_lower()
+	if sp == "narrator" or not cast.has(sp):
+		for candidate_id in cast.keys():
+			sp = str(candidate_id)
+			break
+	if not cast.has(sp):
+		return
+
+	var loc := str(s.get("location", default_location))
+	var in_meeting := (loc == "meeting_room")
+	var c: Dictionary = cast[sp]
+	var char_pos: Vector3 = c["meeting_pos"] if in_meeting else c["base_pos"]
+	var char_yaw := float(c["meeting_yaw"]) if in_meeting else float(c["base_yaw"])
+	var seated := bool(c.get("meeting_seated", true)) if in_meeting else bool(c.get("office_seated", true))
+	var placements: Dictionary = s.get("placements", {})
+	if placements.has(sp) and placements[sp] is Dictionary:
+		var pl: Dictionary = placements[sp]
+		if pl.has("pos"):
+			char_pos = _vec3_from_arr(pl["pos"], char_pos)
+		if pl.has("yaw"):
+			char_yaw = float(pl["yaw"])
+		if pl.has("seated"):
+			seated = bool(pl["seated"])
+
+	var seat_drop := 0.28 if seated else 0.0
+	var rad := deg_to_rad(char_yaw + 16.0)
+	var dist := 2.08
+	var cam_p := Vector3(char_pos.x + sin(rad) * dist, 1.28 - seat_drop, char_pos.z + cos(rad) * dist)
+	var look_p := Vector3(char_pos.x, 1.04 - seat_drop, char_pos.z)
+
+	s["cam_from"] = cam_p
+	s["cam_to"] = cam_p
+	s["look_from"] = look_p
+	s["look_to"] = look_p
+	s["fov_from"] = 46.0
+	s["fov_to"] = 46.0
+	s["fov_punch"] = 0.0
+	s["track_char"] = ""
+	s["walks"] = []
+	s["shake"] = 0.0
+	s["tilt"] = 0.0
+	s["flash"] = false
+	s["black_card"] = ""
+	s["stamp"] = ""
+	s["speed_lines"] = false
+	s["actions"] = {}
+	var lt: Dictionary = s.get("look_targets", {})
+	lt[sp] = "camera"
+	s["look_targets"] = lt
+	shots[idx] = s
+
+
+func _capture_cover_and_quit(out_path: String) -> void:
+	for _i in range(10):
+		await get_tree().process_frame
+	var img := get_viewport().get_texture().get_image()
+	if img != null:
+		var err := img.save_png(out_path)
+		if err != OK:
+			push_error("Failed to save cover image to %s (err=%d)" % [out_path, err])
+	get_tree().quit()
 
 
 func _vec3_from_arr(arr: Variant, fallback: Vector3) -> Vector3:
@@ -285,6 +385,7 @@ func _init_episode_shots() -> void:
 
 func _build_shorts_hud() -> void:
 	var layer := CanvasLayer.new()
+	hud_layer = layer
 	add_child(layer)
 
 	# Radial Manga Speed Lines overlay (animated behind HUD pills)

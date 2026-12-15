@@ -145,7 +145,9 @@ def pick_closeup_cover_shot(episode: dict | None, total_duration_sec: float | No
         sp_expr = str(item["expr"].get(item["speaker"], "")).lower()
         if sp_expr in ("shocked", "angry", "smug"):
             sc += 3
-        if item["actions"].get(item["speaker"]):
+        if item["actions"].get(item["speaker"]) == "big_head":
+            sc -= 4
+        elif item["actions"].get(item["speaker"]):
             sc += 2
         if not item["stamp"]:
             sc += 2
@@ -247,12 +249,12 @@ def _extract_closeup_frame(
 
     w, h = frame.size
     if crop_hud_band and w >= 540 and h >= 960:
-        # Zoom into the clean 3D character middle band (between top title HUD and bottom subtitle pill)
-        # so the cover shows a true character close-up without baked-in HUD text clutter.
-        crop_h = int(h * 0.365)
+        # Crop moderately below the top title HUD while preserving full head, hair & shoulders
+        # (never zoom 2.7x into eyes/nose; bottom dark gradient covers any lower subtitle band).
+        crop_h = int(h * 0.48)
         crop_w = int(crop_h * (COVER_W / COVER_H))
         cx = w // 2
-        y1 = int(h * 0.232)
+        y1 = int(h * 0.225)
         y2 = min(h, y1 + crop_h)
         x1 = max(0, cx - crop_w // 2)
         x2 = min(w, x1 + crop_w)
@@ -268,11 +270,9 @@ def generate_reel_cover(
     output_path: Path | None = None,
     ffmpeg_exe: str | None = None,
     cover_words: str | None = None,
+    raw_cover_path: Path | None = None,
 ) -> dict:
     """Create a 1080x1920 custom Reel cover from a character close-up frame + 2-4 big words."""
-    if not video_path.exists():
-        raise FileNotFoundError(f"Video file not found for cover generation: {video_path}")
-
     ep: dict = {}
     if isinstance(episode_json, dict):
         ep = episode_json
@@ -288,22 +288,37 @@ def generate_reel_cover(
         words_text = f"{word_list[0]} KAAND"
 
     out_path = output_path or video_path.with_name(f"{video_path.stem}_cover.jpg")
-    ff_exe = ffmpeg_exe or find_ffmpeg_optional()
-    if not ff_exe:
-        raise FileNotFoundError("ffmpeg not found for cover frame extraction.")
 
-    img = _extract_closeup_frame(video_path, shot_pick["timestamp_sec"], ff_exe, crop_hud_band=True)
+    auto_raw = video_path.with_name(f"{video_path.stem}_cover_raw.png")
+    chosen_raw = raw_cover_path if (raw_cover_path and raw_cover_path.exists()) else (auto_raw if auto_raw.exists() else None)
+    used_raw_hud_free = chosen_raw is not None
+    if used_raw_hud_free:
+        img = Image.open(chosen_raw).convert("RGB").resize((COVER_W, COVER_H), Image.Resampling.LANCZOS)
+    else:
+        if not video_path.exists():
+            raise FileNotFoundError(f"Video file not found for cover generation: {video_path}")
+        ff_exe = ffmpeg_exe or find_ffmpeg_optional()
+        if not ff_exe:
+            raise FileNotFoundError("ffmpeg not found for cover frame extraction.")
+        img = _extract_closeup_frame(video_path, shot_pick["timestamp_sec"], ff_exe, crop_hud_band=True)
+
     img = ImageEnhance.Contrast(img).enhance(1.08)
     img = ImageEnhance.Color(img).enhance(1.10)
-    img = img.filter(ImageFilter.UnsharpMask(radius=1.5, percent=115, threshold=2))
+    img = img.filter(ImageFilter.UnsharpMask(radius=1.4, percent=110, threshold=2))
 
-    # Add subtle bottom-band gradient inside 3:4 profile grid safe area for razor-sharp cover text
+    # Add smooth bottom-band gradient inside 3:4 profile grid safe area for razor-sharp cover text
     overlay = Image.new("RGBA", (COVER_W, COVER_H), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
-    for y in range(1060, 1740):
-        t = (y - 1060) / (1740 - 1060)
-        alpha = int(175 * (1.0 - abs(2.0 * t - 1.0) ** 1.6))
-        od.line((0, y, COVER_W, y), fill=(8, 10, 18, alpha))
+    if used_raw_hud_free:
+        for y in range(1060, 1760):
+            t = (y - 1060) / (1760 - 1060)
+            alpha = int(185 * (1.0 - abs(2.0 * t - 1.0) ** 1.5))
+            od.line((0, y, COVER_W, y), fill=(8, 10, 18, alpha))
+    else:
+        for y in range(1040, COVER_H):
+            t = min(1.0, (y - 1040) / 420.0)
+            alpha = int(248 * (t ** 1.25))
+            od.line((0, y, COVER_W, y), fill=(8, 10, 18, alpha))
 
     base = Image.alpha_composite(img.convert("RGBA"), overlay)
     draw = ImageDraw.Draw(base)

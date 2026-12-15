@@ -5,7 +5,12 @@ from pathlib import Path
 
 from render_3d_short import render_short
 from scripts.episode_3d_generator import resolve_episode_or_topic
-from upload_instagram import has_instagram_credentials, has_reel_uploaded_today, upload_reel_if_configured
+from upload_instagram import (
+    has_graph_api_credentials,
+    has_instagram_credentials,
+    has_reel_uploaded_today,
+    upload_reel_if_configured,
+)
 from upload_youtube import has_video_uploaded_today, upload_video
 
 ROOT = Path(__file__).resolve().parent
@@ -52,7 +57,24 @@ def main() -> None:
         help="Skip YouTube upload if 1 Short was already uploaded today (prevents YouTube burst throttling)",
     )
     parser.add_argument("--force", action="store_true", help="Re-render even if today's MP4 exists")
+    parser.add_argument(
+        "--sync-insights",
+        action="store_true",
+        help="Non-fatally sync Instagram Reels insights so high-share topics get prioritized",
+    )
     args = parser.parse_args()
+
+    if args.sync_insights and has_graph_api_credentials():
+        try:
+            from scripts.ig_insights import generate_insights_report
+
+            rep = generate_insights_report(limit=30)
+            print(
+                f"[Insights] Synced {rep['reels_count']} Reels ({rep['span_days']}d span, "
+                f"best slot={rep['best_slot_ist']}, top shared={rep['top_shared_topics']})"
+            )
+        except Exception as ins_exc:
+            print(f"[Insights] Warning: skipped sync ({ins_exc})")
 
     episode_idx, topic = resolve_episode_or_topic(args.episode, args.script or args.topic)
     mp4_path = ROOT / "output" / f"episode_3d_{args.date}.mp4"

@@ -188,8 +188,8 @@ _SEO_TOPIC_RULES: list[dict] = [
             "Toxic Boss LinkedIn",
             "Corporate Hustle Memes",
         ],
-        "hashtags": ["#LinkedInMemes", "#CorporateCulture", "#BossVsEmployee"],
-        "cta": "LinkedIn pe aise fake hustle posts dekh ke aapko bhi hasi aati hai kya? Comment mein batao! 😂👇",
+        "hashtags": ["#LinkedInMemes", "#CorporateCulture", "#OfficeComedy"],
+        "cta": "Boss ka gyaan: REAL ya FAKE? Comment karo 😂",
         "search_phrases": ["linkedin memes india", "fake startup hustle comedy", "boss vs employee hindi comedy"],
     },
     {
@@ -203,14 +203,29 @@ _SEO_TOPIC_RULES: list[dict] = [
             "Work From Home Memes",
             "Client Call Comedy",
         ],
-        "hashtags": ["#WFHComedy", "#WorkFromHome", "#ZoomFail"],
-        "cta": "Kya aapka bhi kabhi meeting call pe mic ya screen galti se unmute hua hai? Apna kissa likho! 🎙️👇",
+        "hashtags": ["#WorkFromHome", "#WFHComedy", "#OfficeComedy"],
+        "cta": "WFH best ya OFFICE? Comment karo 💻",
         "search_phrases": ["work from home comedy shorts", "zoom meeting funny hindi", "wfh office memes"],
     },
     {
+        "id": "monday_morning",
+        "title_keywords": ("monday", "9:01", "subah", "biometric", "alarm", "weekend"),
+        "body_keywords": ("monday", "9:01", "biometric", "half day", "weekend", "alarm", "smile check"),
+        "tags": [
+            "Monday Morning Office Comedy",
+            "Monday Blues Memes India",
+            "Indian Office Late Mark",
+            "9:01 Biometric Comedy",
+            "Corporate Monday Struggles",
+        ],
+        "hashtags": ["#MondayBlues", "#OfficeComedy", "#CorporateLife"],
+        "cta": "Monday mood: KAAM ya CHHUTTI? Comment karo ⏰",
+        "search_phrases": ["monday morning office comedy", "monday blues memes india", "office late biometric comedy"],
+    },
+    {
         "id": "leaving_6pm_overtime",
-        "title_keywords": ("6 baje", "6 pm", "5:55", "5:58", "5:59", "bag pack", "overtime", "monday", "9:01", "late"),
-        "body_keywords": ("bag pack", "6 baj", "overtime", "half day", "ghar ja", "9:01", "biometric", "time loop"),
+        "title_keywords": ("6 baje", "6 pm", "5:55", "5:58", "5:59", "bag pack", "overtime", "late"),
+        "body_keywords": ("bag pack", "6 baj", "overtime", "half day", "ghar ja", "time loop"),
         "tags": [
             "6 PM Office Comedy",
             "Corporate Overtime Memes",
@@ -218,8 +233,8 @@ _SEO_TOPIC_RULES: list[dict] = [
             "Monday Blues Hindi",
             "Indian Boss Reactions",
         ],
-        "hashtags": ["#CorporateLife", "#WorkLife", "#BossVsEmployee"],
-        "cta": "Shaam 6 baje bag pack karte hi aapke boss ka kaunsa dialogue fixed hota hai? Comment mein likho! 🕕👇",
+        "hashtags": ["#CorporateLife", "#OfficeComedy", "#DesiComedy"],
+        "cta": "6 PM pe: BHAGTE ho ya RUKTE ho? Comment karo 🕕",
         "search_phrases": ["6 pm leaving office comedy", "corporate 9 to 5 memes india", "monday office comedy hindi"],
     },
     {
@@ -233,14 +248,14 @@ _SEO_TOPIC_RULES: list[dict] = [
             "Indian Office Struggles",
             "Keyboard Typing Comedy",
         ],
-        "hashtags": ["#OfficeStruggles", "#WorkHumor", "#FunnyRules"],
-        "cta": "Aapke office mein Wi-Fi, light ya rules ko lekar sabse ajeeb drama kaunsa hua hai? Batao! 📶👇",
+        "hashtags": ["#OfficeComedy", "#CorporateLife", "#DesiComedy"],
+        "cta": "Office Wi-Fi: FAST ya SLOW? Comment karo 📶",
         "search_phrases": ["office wifi funny video", "indian office struggles comedy", "it office comedy hindi"],
     },
     {
         "id": "appraisal_salary",
-        "title_keywords": ("appraisal", "hike", "salary", "bonus", "soan papdi", "aura points", "samosa coin", "crypto", "red flags", "1 tarikh", "salary slip", "bhatije"),
-        "body_keywords": ("appraisal", "hike", "salary", "bonus", "soan papdi", "0%", "exposure", "ctc", "salary slip", "1.5 lakh", "bhatija"),
+        "title_keywords": ("appraisal", "hike", "salary", "bonus", "soan papdi", "aura points", "samosa coin", "crypto", "red flags", "1 tarikh", "salary slip", "bhatije", "sms", "emi"),
+        "body_keywords": ("appraisal", "hike", "salary", "bonus", "soan papdi", "0%", "exposure", "ctc", "salary slip", "1.5 lakh", "bhatija", "1 tarikh", "sms", "emi", "credited"),
         "tags": [
             "Appraisal Comedy Hindi",
             "Salary Hike Memes",
@@ -248,8 +263,8 @@ _SEO_TOPIC_RULES: list[dict] = [
             "Zero Hike Comedy",
             "Office Salary Jokes",
         ],
-        "hashtags": ["#AppraisalSeason", "#SalaryMemes", "#CorporateIndia"],
-        "cta": "Is saal appraisal mein kitna % hike mila ya sirf 'learning & exposure' mila? Comment mein likho! 💸👇",
+        "hashtags": ["#SalaryDay", "#AppraisalSeason", "#CorporateLife"],
+        "cta": "Hike mila: 5% ya EXPOSURE? Comment karo 💸",
         "search_phrases": ["appraisal comedy hindi shorts", "salary hike memes india", "boss appraisal funny video"],
     },
     {
@@ -263,8 +278,8 @@ _SEO_TOPIC_RULES: list[dict] = [
             "Indian Corporate Humor",
             "Office Jargon Decoded",
         ],
-        "hashtags": ["#OfficeHumor", "#CorporateMemes", "#BossVsEmployee"],
-        "cta": "Inmein se kaunsa corporate email ya meeting dialogue aapko aaj hi aaya? Number comment karo! 📧👇",
+        "hashtags": ["#OfficeComedy", "#CorporateLife", "#DesiComedy"],
+        "cta": "5:59 PM call: JOIN ya IGNORE? Comment karo 📧",
         "search_phrases": ["office email comedy hindi", "corporate jargon funny shorts", "indian meeting comedy"],
     },
     {
@@ -278,8 +293,8 @@ _SEO_TOPIC_RULES: list[dict] = [
             "Office Inspection Memes",
             "Corporate Client Comedy",
         ],
-        "hashtags": ["#ClientMeeting", "#CorporateLife", "#OfficeComedy"],
-        "cta": "Jab client ya investor office visit pe aata hai toh aapke boss bhi fake startup wala drama karte hain kya? Comment karo! 🤝👇",
+        "hashtags": ["#OfficeComedy", "#CorporateLife", "#DesiComedy"],
+        "cta": "Client visit pe boss: HERO ya ZERO? Comment karo 🤝",
         "search_phrases": ["client visit office comedy hindi", "us client meeting funny shorts", "indian it office client drama"],
     },
     {
@@ -293,8 +308,8 @@ _SEO_TOPIC_RULES: list[dict] = [
             "Tech Memes India",
             "AI Boss Comedy Hindi",
         ],
-        "hashtags": ["#AIComedy", "#TechMemes", "#CodingMemes"],
-        "cta": "Kya aap bhi office coding mein AI use karte ho ya khud code likhte ho? Comment mein batao! 🤖👇",
+        "hashtags": ["#OfficeComedy", "#CorporateLife", "#DesiComedy"],
+        "cta": "Code likhna: KHUD ya AI? Comment karo 🤖",
         "search_phrases": ["ai coding comedy hindi", "ai boss comedy hindi", "chatgpt office memes india"],
     },
     {
@@ -308,8 +323,8 @@ _SEO_TOPIC_RULES: list[dict] = [
             "Friday Deploy Bug Memes",
             "IT Corporate Comedy",
         ],
-        "hashtags": ["#CodingMemes", "#DeveloperLife", "#TechMemes"],
-        "cta": "Kya aapne bhi kabhi Friday shaam ko bina test kiye production server udaya hai? Comment karo! 💻👇",
+        "hashtags": ["#OfficeComedy", "#CorporateLife", "#DesiComedy"],
+        "cta": "Friday deploy: SAFE ya CRASH? Comment karo 💻",
         "search_phrases": ["coding comedy hindi shorts", "software developer memes india", "friday deploy funny shorts"],
     },
     {
@@ -323,8 +338,8 @@ _SEO_TOPIC_RULES: list[dict] = [
             "Kanjoos Boss Comedy",
             "Indian Office Party",
         ],
-        "hashtags": ["#KanjoosBoss", "#OfficeDrama", "#CorporateLife"],
-        "cta": "Aapke office mein bhi ₹500 collect karke ₹10 ka biscuit ya samosa milta hai kya? Tag karo HR ko! 🎂👇",
+        "hashtags": ["#OfficeComedy", "#CorporateLife", "#DesiComedy"],
+        "cta": "Office party mein: CAKE ya BISCUIT? Comment karo 🎂",
         "search_phrases": ["office birthday cake comedy", "kanjoos boss funny shorts", "indian office party memes"],
     },
     {
@@ -338,8 +353,8 @@ _SEO_TOPIC_RULES: list[dict] = [
             "Toxic Boss Comedy",
             "Desi Office Jokes",
         ],
-        "hashtags": ["#OfficeRules", "#KanjoosBoss", "#CorporateComedy"],
-        "cta": "Aapke office ka sabse ajeeb ya kanjoos rule kaunsa hai? Comment mein batao! 😂👇",
+        "hashtags": ["#OfficeComedy", "#CorporateLife", "#DesiComedy"],
+        "cta": "Boss ka rule: FAIR ya TOXIC? Comment karo 😂",
         "search_phrases": ["weird office rules comedy", "kanjoos boss hindi cartoon", "indian corporate comedy"],
     },
     {
@@ -353,8 +368,8 @@ _SEO_TOPIC_RULES: list[dict] = [
             "Resignation Comedy Hindi",
             "Employee vs Boss",
         ],
-        "hashtags": ["#LeaveExcuses", "#OfficeComedy", "#CorporateLife"],
-        "cta": "Aapne chhutti maangne ke liye ab tak ka sabse khatarnak bahana kaunsa maara hai? Comment karo! 🤒👇",
+        "hashtags": ["#OfficeComedy", "#CorporateLife", "#DesiComedy"],
+        "cta": "Chhutti bahana: BUKHAR ya SHAADI? Comment karo 🤒",
         "search_phrases": ["chhutti ke bahane comedy", "office leave funny shorts", "notice period comedy hindi"],
     },
     {
@@ -368,8 +383,8 @@ _SEO_TOPIC_RULES: list[dict] = [
             "Intern vs Boss Comedy",
             "Corporate HR Jokes",
         ],
-        "hashtags": ["#HRMemes", "#JobInterview", "#OfficeComedy"],
-        "cta": "Interview ya HR ke saath aapka sabse funny moment kaunsa tha? Comment mein share karo! 📋👇",
+        "hashtags": ["#OfficeComedy", "#CorporateLife", "#DesiComedy"],
+        "cta": "HR ka promise: SACH ya JHOOTH? Comment karo 📋",
         "search_phrases": ["hr interview comedy hindi", "job hiring memes india", "funny interview shorts"],
     },
     {
@@ -383,8 +398,8 @@ _SEO_TOPIC_RULES: list[dict] = [
             "Corporate Characters India",
             "5 Types Office Comedy",
         ],
-        "hashtags": ["#OfficeTypes", "#RelatableComedy", "#CorporateLife"],
-        "cta": "In 5 mein se aapke desk ke paas kaunsa type baithta hai? Apne office bestie ko tag karo! 😂👇",
+        "hashtags": ["#OfficeComedy", "#CorporateLife", "#DesiComedy"],
+        "cta": "Office bestie: BUNTY ya GOLI? Comment karo 😂",
         "search_phrases": ["types of people in office hindi", "relatable office comedy shorts", "indian colleagues funny"],
     },
     {
@@ -398,8 +413,8 @@ _SEO_TOPIC_RULES: list[dict] = [
             "Startup Founder Comedy",
             "Desi Business Humor",
         ],
-        "hashtags": ["#StartupComedy", "#CorporateMemes", "#BossVsEmployee"],
-        "cta": "₹500 ke budget mein Malik Ji ka startup unicorn banega ya band hoga? Comment mein rate karo! 🦈👇",
+        "hashtags": ["#OfficeComedy", "#CorporateLife", "#DesiComedy"],
+        "cta": "₹500 startup: HIT ya FLOP? Comment karo 🦈",
         "search_phrases": ["indian startup comedy hindi", "shark tank parody shorts", "cheapskate boss comedy"],
     },
     {
@@ -413,8 +428,8 @@ _SEO_TOPIC_RULES: list[dict] = [
             "Desi Foodie Comedy",
             "Corporate Chai Humor",
         ],
-        "hashtags": ["#ChaiComedy", "#OfficeBreak", "#DesiMemes"],
-        "cta": "Office mein chai-samosa break pe sabse pehle kaun bhaagta hai? Use comment mein tag karo! ☕👇",
+        "hashtags": ["#OfficeComedy", "#CorporateLife", "#DesiComedy"],
+        "cta": "Break time pe: CHAI ya SAMOSA? Comment karo ☕",
         "search_phrases": ["office chai samosa comedy", "indian office break funny", "chai lover comedy shorts"],
     },
 ]
@@ -821,8 +836,8 @@ def classify_episode_topic(
                 "Office Drama Shorts",
                 "Funny Hindi 3D Animation",
             ],
-            "hashtags": ["#OfficeComedy", "#BossVsEmployee", "#CorporateLife"],
-            "cta": "Aapke office mein bhi aisa drama hota hai kya? Apne office bestie ko tag karo! 😂👇",
+            "hashtags": ["#OfficeComedy", "#CorporateLife", "#DesiComedy"],
+            "cta": "Aap kiske side: MALIK ya BUNTY? Comment karo 😂",
             "search_phrases": ["indian office comedy shorts", "boss vs employee funny hindi", "3d cartoon office drama"],
         },
         "secondary": None,
@@ -1054,56 +1069,137 @@ def _try_ai_seo_summary(
         return None
 
 
+def get_instagram_profile_url() -> str:
+    """Resolve the Instagram profile URL from env, cached Graph profile, or channel default."""
+    explicit = os.environ.get("IG_PROFILE_URL", "").strip()
+    if explicit:
+        return explicit
+    handle = os.environ.get("IG_USERNAME", "").strip().lstrip("@")
+    if handle:
+        return f"https://www.instagram.com/{handle}/"
+    prof_cache = ROOT / ".cache" / "ig_profile.json"
+    if prof_cache.exists():
+        try:
+            data = json.loads(prof_cache.read_text(encoding="utf-8"))
+            url = str(data.get("profile_url", "")).strip()
+            if url:
+                return url
+            uname = str(data.get("username", "")).strip().lstrip("@")
+            if uname:
+                return f"https://www.instagram.com/{uname}/"
+        except Exception:
+            pass
+    return "https://www.instagram.com/malikjipromax/"
+
+
+IG_FOLLOW_LINE = "Roz naya episode, follow karo 🔔"
+IG_NICHE_DEFAULT_HASHTAGS: tuple[str, ...] = (
+    "#OfficeComedy",
+    "#CorporateLife",
+    "#SalaryDay",
+    "#AppraisalSeason",
+    "#DesiComedy",
+)
+_IG_DROPPED_HASHTAGS = {
+    "#reelsindia",
+    "#hindireels",
+    "#shorts",
+    "#youtubeshorts",
+    "#ytshorts",
+    "#shortsfeed",
+    "#trendingreels",
+    "#viralreel",
+}
+
+
+def build_instagram_hashtags(topic_id: str = "", extra_hashtags: list[str] | None = None) -> list[str]:
+    """Select 3 to 5 niche Instagram Reels hashtags (dropping #ReelsIndia and #HindiReels)."""
+    tid = (topic_id or "").lower()
+    if "wfh" in tid:
+        base = ["#OfficeComedy", "#CorporateLife", "#WorkFromHome", "#SalaryDay", "#DesiComedy"]
+    elif "monday" in tid or "6pm" in tid:
+        base = ["#OfficeComedy", "#CorporateLife", "#MondayBlues", "#SalaryDay", "#DesiComedy"]
+    else:
+        base = list(IG_NICHE_DEFAULT_HASHTAGS)
+
+    clean: list[str] = []
+    seen: set[str] = set()
+    for h in [*base, *(extra_hashtags or [])]:
+        ht = str(h).strip()
+        if not ht.startswith("#"):
+            ht = f"#{ht}"
+        low = ht.lower()
+        if len(ht) < 3 or low in seen or low in _IG_DROPPED_HASHTAGS:
+            continue
+        seen.add(low)
+        clean.append(ht)
+        if len(clean) >= 5:
+            break
+    return clean[:5]
+
+
+def build_instagram_caption(
+    hook_line: str,
+    question_line: str | None = None,
+    topic_id: str = "",
+    hashtags: list[str] | None = None,
+) -> str:
+    """Format IG Reel caption: Line 1 hook, Line 2 either/or question, Line 3 follow line, then 3-5 niche hashtags."""
+    clean_hook = re.sub(r"#\w+", "", str(hook_line or "")).strip(" |-")
+    clean_hook = re.sub(r"\s*\|\s*Malik Ji Pro\.{0,3}(?:\s*Max)?\s*$", "", clean_hook, flags=re.IGNORECASE).strip()
+    if not clean_hook:
+        clean_hook = "1 tarikh ko salary ki jagah ye SMS aaya 😭"
+
+    q_line = " ".join(str(question_line or "").split()).strip()
+    if not q_line:
+        q_line = "Hike mila: 5% ya EXPOSURE? Comment karo 💸"
+
+    tags = build_instagram_hashtags(topic_id=topic_id, extra_hashtags=hashtags)
+    return (
+        f"{clean_hook}\n"
+        f"{q_line}\n"
+        f"{IG_FOLLOW_LINE}\n\n"
+        f"{' '.join(tags)}"
+    )[:2200]
+
+
 def _build_ranked_hashtags(
     topic_info: dict,
     live_trends: dict,
-    max_hashtags: int = 12,
+    max_hashtags: int = 5,
 ) -> list[str]:
-    """Select top 3 above-title hashtags + topic + live 5h trending India Shorts hashtags."""
+    """Select 3 to 5 focused discovery hashtags for YouTube Shorts descriptions."""
     primary = topic_info["primary"]
-    secondary = topic_info.get("secondary")
-
-    # First 3 hashtags appear in discovery metadata; keep lowercase style consistent across YouTube Shorts.
-    primary_topic_tag = primary["hashtags"][0] if primary.get("hashtags") else "#officecomedy"
-    priority_first_three = ["#shorts", primary_topic_tag, "#hindicomedy"]
-
-    live_5h_raw = list(live_trends.get("youtube_5h_raw") or [])
-    live_5h = list(live_trends.get("trending_hashtags_5h") or [])
+    primary_topic_tag = primary["hashtags"][0] if primary.get("hashtags") else "#OfficeComedy"
     candidate_pool: list[str] = [
-        *priority_first_three,
-        "#OfficePolitics",
-        "#ToxicBoss",
+        "#Shorts",
+        primary_topic_tag,
+        "#OfficeComedy",
         "#CorporateLife",
-        *(primary.get("hashtags") or [])[1:],
-        *((secondary.get("hashtags") or [])[:1] if secondary else []),
-        *live_5h_raw[:4],
-        "#YTShorts",
-        "#ViralShorts",
-        "#TrendingShorts",
-        "#ShortsFeed",
-        "#ViralVideo",
-        "#Trending",
         "#DesiComedy",
-        *live_5h,
+        *(primary.get("hashtags") or [])[1:],
+        "#SalaryDay",
+        "#AppraisalSeason",
+        "#HindiComedy",
     ]
 
     final_tags: list[str] = []
     seen: set[str] = set()
-    reserve_slots = 1  # Always reserve room for channel tag #MalikJiProMax
+    limit = max(3, min(5, max_hashtags))
     for raw_tag in candidate_pool:
-        clean = _canon_hashtag(raw_tag)
+        clean = str(raw_tag).strip()
+        if not clean.startswith("#"):
+            clean = f"#{clean}"
         key = clean.lower()
-        if key in seen or key == "#malikjipromax" or len(clean) < 3:
+        if key in seen or len(clean) < 3:
             continue
         if not _is_acceptable_trending_hashtag(clean, channel_count=2):
             continue
         seen.add(key)
         final_tags.append(clean)
-        if len(final_tags) >= max(1, max_hashtags - reserve_slots):
+        if len(final_tags) >= limit:
             break
-    if "#malikjipromax" not in seen and len(final_tags) < max_hashtags:
-        final_tags.append("#malikjipromax")
-    return final_tags
+    return final_tags[:5]
 
 
 def format_shorts_title_with_hashtags(
@@ -1278,7 +1374,7 @@ def build_video_seo_package(
     )
     final_story = ai_summary or story_summary
 
-    hashtags = _build_ranked_hashtags(topic_info, trends, max_hashtags=12)
+    hashtags = _build_ranked_hashtags(topic_info, trends, max_hashtags=5)
     yt_tags = _build_ranked_youtube_tags(clean_title, topic_info, cast_names, trends)
 
     is_short = duration_sec <= 180.0
@@ -1305,47 +1401,37 @@ def build_video_seo_package(
             preserve_hook=False,
         )
 
-    cast_line = " | ".join(cast_names[:7])
-    cta_line = primary.get("cta") or "Aapke office mein bhi aisa hota hai kya? Comment mein batao! 😂👇"
+    shot_cta = ""
+    if shots:
+        last_txt = " ".join(str(shots[-1].get("text", "")).split()).strip()
+        if "comment karo" in last_txt.lower() and "?" in last_txt:
+            shot_cta = last_txt
+
+    cta_line = shot_cta or primary.get("cta") or "Aap kiske side: MALIK ya BUNTY? Comment karo 😂"
     has_trailing_emoji = any(ord(ch) > 0x2600 for ch in clean_title[-3:])
     heading_title = clean_title if has_trailing_emoji else f"{clean_title} 😂"
+    ig_url = get_instagram_profile_url()
 
-    desc_tag_pool: list[str] = []
-    seen_dt: set[str] = set()
-    dt_chars = 0
-    for raw_dt in [*yt_tags, *(primary.get("search_phrases") or []), *(primary.get("tags") or [])]:
-        dt = " ".join(str(raw_dt or "").split()).strip().lower()
-        if not dt or len(dt) < 2 or dt in seen_dt:
-            continue
-        added = len(dt) + (2 if desc_tag_pool else 0)
-        if dt_chars + added > 560:
-            break
-        seen_dt.add(dt)
-        desc_tag_pool.append(dt)
-        dt_chars += added
-    desc_tags_block = f"({', '.join(desc_tag_pool)})" if desc_tag_pool else ""
+    # Keep YouTube description concise: 2 to 3 lines about the video, Instagram link, and 3 to 5 hashtags.
+    story_sents = [s.strip() for s in re.split(r"(?<=[.!?।])\s+", final_story.strip()) if s.strip()]
+    if len(story_sents) >= 2:
+        video_lines = [story_sents[0], " ".join(story_sents[1:]), cta_line]
+    else:
+        video_lines = [final_story.strip(), cta_line]
 
     description = (
-        f"{final_story}\n"
-        f"{cta_line}\n"
-        f"Malik Ji Pro Max: daily 3D Hindi office comedy | Cast: {cast_line}\n\n"
-        f"{' '.join(hashtags)}\n\n"
-        f"{desc_tags_block}"
+        "\n".join(video_lines[:3])
+        + f"\n\nInstagram: {ig_url}\n\n"
+        + f"{' '.join(hashtags)}"
     ).strip()[:4800]
 
-    ig_hashtags = ["#MalikJiProMax", "#HindiReels", "#OfficeComedy", "#CorporateMemes", "#DesiComedy", "#RelatableReels", "#ReelsIndia"]
-    for h in [*primary.get("hashtags", []), "#3DAnimation", "#FunnyReels"]:
-        if h not in ig_hashtags and h.lower() != "#shorts" and len(ig_hashtags) < 10:
-            ig_hashtags.append(h)
-
-    instagram_caption = (
-        f"{heading_title}\n"
-        f"{cta_line}\n\n"
-        "Like ❤️ karo aur apne office group mein Share karo! 🔥\n"
-        "📺 Full episodes on YouTube: https://youtube.com/@malikjipromax (Link in bio 🔗)\n"
-        f"🎭 Cast: {cast_line}\n\n"
-        f"{' '.join(ig_hashtags)}"
-    )[:2200]
+    ig_hashtags = build_instagram_hashtags(topic_id=primary["id"])
+    instagram_caption = build_instagram_caption(
+        hook_line=heading_title,
+        question_line=cta_line,
+        topic_id=primary["id"],
+        hashtags=ig_hashtags,
+    )
 
     return {
         "youtube_title": opt_title,

@@ -54,6 +54,7 @@ _COMMENT_CTA_WORDS = (
     "part 2",
     "kiska",
     "kaun",
+    " ya ",
 )
 
 
@@ -102,18 +103,12 @@ def build_pinned_comment(episode: dict) -> str:
     if len(speakers) >= 2:
         a, b = _fmt_sp(speakers[0]), _fmt_sp(speakers[1])
         if location == "meeting_room":
-            return (
-                f"Meeting Room Poll: Team {a} 🔥 vs Team {b} ❤️ — "
-                "is meeting mein sabse zyada sahi kaun tha? Vote in comments! 👇"
-            )
-        return (
-            f"Aap kiske side ho? Team {a} 🔥 vs Team {b} ❤️ — "
-            "comment mein apna vote likho! Part 2 chahiye toh 'PART 2' likho 👇"
-        )
+            return f"Meeting mein kaun sahi tha: {a} ya {b}? Comment karo 👇"
+        return f"Aap kiske side ho: {a} ya {b}? Comment karo 👇"
     if len(speakers) == 1:
         a = _fmt_sp(speakers[0])
-        return f"{a} ne sahi kiya ya galat? 😂 Comment mein 1-10 rate karo! 👇"
-    return "Aapke office mein bhi aisa drama hota hai kya? 😂 Apne office bestie ko tag karo! 👇"
+        return f"{a} ne sahi kiya: HAAN ya NA? Comment karo 👇"
+    return "Aapke office mein bhi: ROZ ya KABHI? Comment karo 👇"
 
 
 def build_boost_metadata_for_title(
@@ -250,7 +245,7 @@ def score_episode_for_algorithm(episode: dict) -> dict:
     if 5 <= len(tags) <= 25:
         seo_score += 4
     hashtag_count = len(re.findall(r"#\w+", desc))
-    if 3 <= hashtag_count <= 14 and len(desc) >= 200:
+    if 3 <= hashtag_count <= 5 and len(desc) >= 90:
         seo_score += 3
     elif 3 <= hashtag_count <= 14:
         seo_score += 2

@@ -1916,9 +1916,173 @@ BRAINROT_ARCS = [
             "CHACHA HACKED 💰",
         ),
     },
+    {
+        "slug": "salary_1_tarikh_sms_arc",
+        "title": "1 TARIKH SALARY SMS 😭",
+        "screen_title": "1 tarikh ko salary ki jagah ye SMS aaya 😭",
+        "cover_text": "SALARY NAHI SMS",
+        "youtube_title": "1 tarikh ko salary ki jagah ye SMS aaya 😭 | Malik Ji Pro Max #Shorts",
+        "hook": (
+            "1 tarikh subah 10 baje! Sab salary SMS ka wait kar rahe the... par phone pe yeh aaya!",
+            "एक तारीख़ सुबह दस बजे! सब सैलरी एसएमएस का वेट कर रहे थे... पर फ़ोन पर यह आया!",
+        ),
+        "malik_rule": (
+            "Bank server slow tha isliye maine sabko ₹0 salary aur 1000 motivational quotes bhej diye!",
+            "बैंक सर्वर स्लो था इसलिए मैंने सबको ज़ीरो रुपये सैलरी और एक हज़ार मोटिवेशनल कोट्स भेज दिए!",
+            "NO SALARY SMS 😭",
+        ),
+        "bunty_reply": (
+            "Sir landlord ko aapka motivational quote bheja... usne meri chappal bahar phenk di!",
+            "सर लैंडलॉर्ड को आपका मोटिवेशनल कोट भेजा... उसने मेरी चप्पल बाहर फेंक दी!",
+        ),
+        "goli_line": (
+            "Saala boss salary ke din gayab ho jaata hai aur khud Goa flight book kar raha hai!",
+            "साला बॉस सैलरी के दिन ग़ायब हो जाता है और ख़ुद गोवा फ़्लाइट बुक कर रहा है!",
+            "BOSS GAYAB 😈",
+        ),
+        "shruti_burn": (
+            "EMI wale roz subah phone karte hain aur Malik Ji kehte hain 'paisa haath ka mail hai'!",
+            "ईएमआई वाले रोज़ सुबह फ़ोन करते हैं और मालिक जी कहते हैं पैसा हाथ का मैल है!",
+            "EMI BOUNCE 💀",
+        ),
+        "malik_double": (
+            "Paisa temporary hai! Agle mahine se salary 32 tarikh ko credit hogi!",
+            "पैसा टेम्परेरी है! अगले महीने से सैलरी बत्तीस तारीख़ को क्रेडिट होगी!",
+            "32 TARIKH SALARY 🤡",
+        ),
+        "chacha_twist": (
+            "Maine office ka printer OLX pe bech ke apni salary khud hi cash nikaal li beta!",
+            "मैंने ऑफ़िस का प्रिंटर ओएलएक्स पर बेचकर अपनी सैलरी ख़ुद ही कैश निकाल ली बेटा!",
+            "CHACHA PAID 💰",
+        ),
+    },
+    {
+        "slug": "appraisal_5_percent_arc",
+        "title": "5% HIKE YA EXPOSURE 💀",
+        "screen_title": "Appraisal mein 5% bola, par end mein ye mila 😭",
+        "cover_text": "5% YA EXPOSURE",
+        "youtube_title": "Hike mila: 5% ya EXPOSURE? Appraisal meeting ka sach 😭 #Shorts",
+        "hook": (
+            "Appraisal ka din! Bunty poore saal 14 ghante kaam karke meeting room mein gaya!",
+            "अप्रेज़ल का दिन! बंटी पूरे साल चौदह घंटे काम करके मीटिंग रूम में गया!",
+        ),
+        "malik_rule": (
+            "Bunty tu 5% nahi, poora 'Exposure aur Senior Title' deserve karta hai — cash zero!",
+            "बंटी तू पाँच परसेंट नहीं, पूरा एक्सपोज़र और सीनियर टाइटल डिज़र्व करता है — कैश ज़ीरो!",
+            "0% + EXPOSURE 💀",
+        ),
+        "bunty_reply": (
+            "Sir D-Mart mein 'Senior Exposure' bolne par doodh aur aata free milta hai kya?!",
+            "सर डी-मार्ट में सीनियर एक्सपोज़र बोलने पर दूध और आटा फ़्री मिलता है क्या?!",
+        ),
+        "goli_line": (
+            "Hahaha HR Monty ne 5% cut karke Malik ke bhatije ko 500% increment likh diya!",
+            "हाहाहा एचआर मोंटी ने पाँच परसेंट कट करके मालिक के भतीजे को पाँच सौ परसेंट इंक्रीमेंट लिख दिया!",
+            "EXPOSURE SCAM 😂",
+        ),
+        "shruti_burn": (
+            "Bell curve ka matlab yeh hai: kaam poori team karegi aur bonus sirf boss lega!",
+            "बेल कर्व का मतलब यह है: काम पूरी टीम करेगी और बोनस सिर्फ़ बॉस लेगा!",
+            "BELL CURVE TRAP 📉",
+        ),
+        "malik_double": (
+            "Kaam se pyaar karo! Is quarter mein sabko naya mug aur extra responsibility milegi!",
+            "काम से प्यार करो! इस क्वार्टर में सबको नया मग और एक्स्ट्रा रिस्पॉन्सिबिलिटी मिलेगी!",
+            "MUG BONUS ☕",
+        ),
+        "chacha_twist": (
+            "Maine appraisal form mein 2 samosa daily likh ke sign karwa liya — cash se better!",
+            "मैंने अप्रेज़ल फ़ॉर्म में दो समोसा डेली लिखकर साइन करवा लिया — कैश से बेटर!",
+            "SAMOSA HIKE 🥟",
+        ),
+    },
+    {
+        "slug": "monday_901_biometric_arc",
+        "title": "MONDAY 9:01 LATE CUT 😭",
+        "screen_title": "Monday subah 9:01 pe aate hi Boss ne ye kiya 😭",
+        "cover_text": "MONDAY 9:01 TRAP",
+        "youtube_title": "Monday morning 9:01 pe office pahunche aur half day lag gaya 😭 #Shorts",
+        "hook": (
+            "Monday subah 9:01 AM! Metro miss hone ke baad Bunty bhaagta hua office pahuncha!",
+            "मंडे सुबह नौ बजकर एक मिनट! मेट्रो मिस होने के बाद बंटी भागता हुआ ऑफ़िस पहुँचा!",
+        ),
+        "malik_rule": (
+            "1 minute late matlab aaj tera half day aur ₹300 Monday laziness penalty!",
+            "एक मिनट लेट मतलब आज तेरा हाफ़ डे और तीन सौ रुपये मंडे लेज़ीनेस पेनाल्टी!",
+            "9:01 HALF DAY 💀",
+        ),
+        "bunty_reply": (
+            "Sir kal raat 11 baje tak aapka deck banaya tha... tab ghadi band thi kya?!",
+            "सर कल रात ग्यारह बजे तक आपका डेक बनाया था... तब घड़ी बंद थी क्या?!",
+        ),
+        "goli_line": (
+            "Saala Monday morning ko alarm se zyada Malik Ji ka 'Good Morning Team' email darawna hota hai!",
+            "साला मंडे मॉर्निंग को अलार्म से ज़्यादा मालिक जी का गुड मॉर्निंग टीम ईमेल डरावना होता है!",
+            "MONDAY SCARE 😱",
+        ),
+        "shruti_burn": (
+            "Boss khud 11:30 pe aate hain aur status daalte hain 'Rise and Grind at 6 AM'!",
+            "बॉस ख़ुद साढ़े ग्यारह पर आते हैं और स्टेटस डालते हैं राइज़ एंड ग्राइंड एट सिक्स एएम!",
+            "FAKE 6 AM 🤡",
+        ),
+        "malik_double": (
+            "No excuses! Monday subah sab 8:45 pe gate ke bahar line lagayenge!",
+            "नो एक्सक्यूज़ेस! मंडे सुबह सब आठ पैंतालीस पर गेट के बाहर लाइन लगाएंगे!",
+            "8:45 LINE UP 🚨",
+        ),
+        "chacha_twist": (
+            "Main toh Sunday raat se hi table ke neeche so jaata hoon — 100% Monday punctual!",
+            "मैं तो संडे रात से ही टेबल के नीचे सो जाता हूँ — सौ परसेंट मंडे पंक्चुअल!",
+            "OFFICE SOFA KING 😎",
+        ),
+    },
+    {
+        "slug": "wfh_shorts_camera_arc",
+        "title": "WFH CAMERA ON KAAND 😳",
+        "screen_title": "WFH call pe galti se camera on hua aur ye dikha 😳",
+        "cover_text": "WFH CAMERA ON",
+        "youtube_title": "WFH meeting mein galti se camera on hua aur pol khul gayi 😳 #Shorts",
+        "hook": (
+            "WFH Zoom call! Sab upar formal shirt pehen ke baithe the... par Boss ne surprise check bol diya!",
+            "डब्ल्यूएफ़एच ज़ूम कॉल! सब ऊपर फ़ॉर्मल शर्ट पहनकर बैठे थे... पर बॉस ने सरप्राइज़ चेक बोल दिया!",
+        ),
+        "malik_rule": (
+            "Sab abhi camera on karke poore room ka 360 tour dikhao — mujhe WFH discipline check karna hai!",
+            "सब अभी कैमरा ऑन करके पूरे रूम का थ्री सिक्सटी टूर दिखाओ — मुझे डब्ल्यूएफ़एच डिसिप्लिन चेक करना है!",
+            "360 WFH CHECK 📸",
+        ),
+        "bunty_reply": (
+            "Sir camera blur hai... upar blazer hai par neeche Chacha ka polka-dot pajama pehna hai!",
+            "सर कैमरा ब्लर है... ऊपर ब्लेज़र है पर नीचे चाचा का पोल्का-डॉट पाजामा पहना है!",
+        ),
+        "goli_line": (
+            "Hahaha bhai HR Monty ke peeche beach dikh raha hai aur bolta network issue hai!",
+            "हाहाहा भाई एचआर मोंटी के पीछे बीच दिख रहा है और बोलता नेटवर्क इश्यू है!",
+            "GOA WFH BUSTED 🤣",
+        ),
+        "shruti_burn": (
+            "Boss ne khud apna virtual background hataya toh peeche Goa ka resort aur coconut dikh gaya!",
+            "बॉस ने ख़ुद अपना वर्चुअल बैकग्राउंड हटाया तो पीछे गोवा का रिज़ॉर्ट और कोकोनट दिख गया!",
+            "BOSS IN GOA 🏖️",
+        ),
+        "malik_double": (
+            "Kal se WFH band! Sab subah 9 baje office mein aake chai pilayenge!",
+            "कल से डब्ल्यूएफ़एच बंद! सब सुबह नौ बजे ऑफ़िस में आकर चाय पिलाएंगे!",
+            "BACK TO OFFICE 🚨",
+        ),
+        "chacha_twist": (
+            "Maine toh laptop camera pe apni cardboard photo chipka di — boss ko lag raha main 12 ghante kaam kar raha!",
+            "मैंने तो लैपटॉप कैमरा पर अपनी कार्डबोर्ड फ़ोटो चिपका दी — बॉस को लग रहा मैं बारह घंटे काम कर रहा!",
+            "CARDBOARD WFH 😎",
+        ),
+    },
 ]
 
 DAILY_BRAINROT_ANGLES = [
+    "1 tarikh Salary Day: employees checking phone for salary SMS and getting boss's motivational PDF or ₹0 Aura Credit",
+    "Appraisal meeting: boss offering 'learning & exposure' or 5% vs massive workload while colleagues tag each other",
+    "Monday morning 9:01 AM biometric late mark half-day trap while boss arrives at 11:30 AM",
+    "WFH Zoom call camera accidentally turning on revealing blazer + shorts, Goa beach, or wedding buffet",
     "Malik ka fresher bhatija acting like 'AI ka chomu / AI guru' while deleting prod database and Goli roasting him behind boss's back",
     "Bhatija building a ₹2L fake 'Desi Jarvis AI' that is actually Bunty typing replies from under the desk while Goli laughs",
     "Malik cutting Diwali bonus to buy bhatija an RGB AI setup while Goli exposes bhatija's ChatGPT copy-paste search history",
@@ -2029,29 +2193,29 @@ REMIX_BLACK_CARDS = [
 
 REMIX_OUTROS = [
     (
-        "Aapka boss bhi aisa hi hai kya? Like karo aur comment mein batao, Part 2 kal 8 baje!",
-        "आपका बॉस भी ऐसा ही है क्या? लाइक करो और कमेंट में बताओ, पार्ट टू कल आठ बजे!",
-        "COMMENT & LIKE ❤️",
+        "1 tarikh ko: SALARY aayi ya SMS? Comment karo!",
+        "एक तारीख़ को: सैलरी आई या एसएमएस? कमेंट करो!",
+        "SALARY YA SMS? 💸",
     ),
     (
-        "Team Bunty ya Team Malik Ji? Comment mein vote karo, kal subah Part 2!",
-        "टीम बंटी या टीम मालिक जी? कमेंट में वोट करो, कल सुबह पार्ट टू!",
-        "BUNTY vs MALIK JI 🔥",
+        "Hike mila: 5% ya EXPOSURE? Comment karo!",
+        "हाइक मिला: पाँच परसेंट या एक्सपोज़र? कमेंट करो!",
+        "5% YA EXPOSURE? 🔥",
     ),
     (
-        "Is video ko apne office bestie ko bhejo! Like & Follow karo Part 2 ke liye!",
-        "इस वीडियो को अपने ऑफ़िस बेस्टी को भेजो! लाइक और फ़ॉलो करो पार्ट टू के लिए!",
-        "SHARE WITH BESTIE 💀",
+        "Monday mood: KAAM ya CHHUTTI? Comment karo!",
+        "मंडे मूड: काम या छुट्टी? कमेंट करो!",
+        "KAAM YA CHHUTTI? ⏰",
     ),
     (
-        "Sach bolo, aapke office mein aisa kaun karta hai? Comment mein tag karo!",
-        "सच बोलो, आपके ऑफ़िस में ऐसा कौन करता है? कमेंट में टैग करो!",
-        "TAG IN COMMENTS 👇",
+        "WFH best ya OFFICE? Comment karo!",
+        "डब्ल्यूएफ़एच बेस्ट या ऑफ़िस? कमेंट करो!",
+        "WFH YA OFFICE? 💻",
     ),
     (
-        "Kajal ke next memo mein kiski band bajegi? Like karo aur kal 8 baje dekho!",
-        "काजल के नेक्स्ट मेमो में किसकी बैंड बजेगी? लाइक करो और कल आठ बजे देखो!",
-        "PART 2 TOMORROW 📋",
+        "Aap kiske side: BUNTY ya MALIK? Comment karo!",
+        "आप किसके साइड: बंटी या मालिक? कमेंट करो!",
+        "BUNTY YA MALIK? 👇",
     ),
 ]
 
@@ -2457,6 +2621,130 @@ def _infer_auto_poses(speaker: str, text: str, expr: dict, index: int) -> dict[s
     return poses
 
 
+def split_subtitle_phrases(text: str, max_words: int = 7, max_chars: int = 42) -> list[str]:
+    """Split dialogue into complete short phrases so subtitles never cut off mid-sentence."""
+    cleaned = " ".join((text or "").split()).strip()
+    if not cleaned:
+        return []
+
+    raw_clauses = [c.strip() for c in re.split(r"(?<=[.!?।;:\—\–])\s+|(?<=\.\.\.)\s+|(?<=,)\s+(?![^']*')", cleaned) if c.strip()]
+    # Merge single-word comma vocatives (e.g. "Sir,", "Guys,") into the following clause
+    merged_clauses: list[str] = []
+    carry = ""
+    for cl in raw_clauses:
+        combined = f"{carry} {cl}".strip() if carry else cl
+        carry = ""
+        if len(combined.split()) == 1 and combined.endswith((",", ":", ";")):
+            carry = combined
+            continue
+        merged_clauses.append(combined)
+    if carry:
+        if merged_clauses:
+            merged_clauses[-1] = f"{merged_clauses[-1]} {carry}"
+        else:
+            merged_clauses.append(carry)
+
+    break_before = {
+        "aur", "par", "lekin", "kyunki", "magar", "jab", "tab",
+        "agar", "ya", "toh", "phir", "warna", "ye", "yeh", "woh", "ab",
+    }
+    break_after = {"ko", "mein", "pe", "par", "se", "baad", "pehle", "liye", "jagah"}
+    never_break_before = {
+        "hi", "bhi", "toh", "na", "hai", "hain", "tha", "the", "thi", "ho",
+        "ki", "ka", "ke", "ko", "mein", "pe", "se", "par", "tak", "liye",
+        "aaya!", "aayi!", "gaya!", "gayi!", "hua!", "hui!", "diya!", "liya!",
+    }
+
+    phrases: list[str] = []
+    for clause in merged_clauses:
+        words = clause.split()
+        if len(words) <= max_words and len(clause) <= max_chars:
+            if len(words) == 1 and phrases:
+                phrases[-1] = f"{phrases[-1]} {clause}"
+            else:
+                phrases.append(clause)
+            continue
+
+        start = 0
+        while start < len(words):
+            rem = len(words) - start
+            if rem <= max_words and len(" ".join(words[start:])) <= max_chars + 4:
+                seg = " ".join(words[start:])
+                if rem == 1 and phrases:
+                    phrases[-1] = f"{phrases[-1]} {seg}"
+                else:
+                    phrases.append(seg)
+                break
+
+            split_at = min(start + max_words - 1, len(words) - 2)
+            found_boundary = False
+            for cand in range(start + 2, min(start + max_words + 1, len(words) - 1)):
+                tok = words[cand].lower().strip("'\",.!?")
+                prev_tok = words[cand - 1].lower().strip("'\",.!?")
+                seg_len = len(" ".join(words[start:cand]))
+                if seg_len > max_chars and cand > start + 2:
+                    break
+                if tok in never_break_before or words[cand].lower() in never_break_before:
+                    continue
+                if tok in break_before or prev_tok in break_after:
+                    split_at = cand
+                    found_boundary = True
+                    if cand - start >= 3:
+                        break
+            if not found_boundary:
+                ideal = min(start + max(3, (rem + 1) // 2), start + max_words - 1, len(words) - 2)
+                while ideal > start + 2 and (
+                    len(" ".join(words[start:ideal])) > max_chars
+                    or words[ideal].lower().strip("'\",.!?") in never_break_before
+                    or words[ideal].lower() in never_break_before
+                ):
+                    ideal -= 1
+                split_at = ideal
+
+            seg = " ".join(words[start:split_at])
+            if len(words[start:split_at]) == 1 and phrases:
+                phrases[-1] = f"{phrases[-1]} {seg}"
+            else:
+                phrases.append(seg)
+            start = split_at
+
+    return phrases or [cleaned]
+
+
+def _derive_curious_screen_title(template: dict, topic: str | None = None) -> str:
+    """Return a curious, scroll-stopping Hinglish hook line for on-screen display."""
+    explicit = str(template.get("screen_title", "")).strip()
+    if explicit:
+        return explicit[:64]
+
+    yt = re.sub(r"#\w+", "", str(template.get("youtube_title", ""))).strip()
+    yt = re.sub(r"\|\s*Malik Ji Pro\.{0,3}(?:\s*Max)?\s*$", "", yt, flags=re.IGNORECASE).strip(" |-:")
+    if yt and len(yt) >= 12:
+        if len(yt) <= 58:
+            return yt
+        return yt[:56].rsplit(" ", 1)[0].rstrip(" ,;:-|") + "..."
+
+    t_str = str(topic or template.get("title", "")).strip()
+    if t_str:
+        return t_str[:58]
+    return "1 tarikh ko salary ki jagah ye SMS aaya 😭"
+
+
+def _load_topic_weights(root: Path) -> dict[str, float]:
+    """Load topic share-performance boost weights generated by ig_insights."""
+    perf_path = root / "scenes" / "topic_performance.json"
+    if not perf_path.exists():
+        return {}
+    try:
+        raw = json.loads(perf_path.read_text(encoding="utf-8"))
+        weights = raw.get("topic_weights") if isinstance(raw, dict) else {}
+        if isinstance(weights, dict):
+            return {str(k): float(v) for k, v in weights.items()}
+    except Exception:
+        pass
+    return {}
+
+
 def _resolve_shot(
     raw_shot: dict,
     index: int,
@@ -2581,6 +2869,7 @@ def _resolve_shot(
         "speaker_name": style["name"],
         "color": style["color"],
         "text": text,
+        "subtitle_phrases": split_subtitle_phrases(text),
         "voice_text": voice_text,
         "duration": float(raw_shot.get("duration", fallback_duration)),
         "cam_from": cam["cam_from"],
@@ -2847,18 +3136,34 @@ def _is_already_uploaded(arc: dict, recent_titles: list[str], min_kw_overlap: in
     return False
 
 
-def _pick_non_repeating_arc(day_string: str, recent_titles: list[str], run_salt: int = 0) -> dict:
+def _pick_non_repeating_arc(
+    day_string: str,
+    recent_titles: list[str],
+    run_salt: int = 0,
+    topic_weights: dict[str, float] | None = None,
+) -> dict:
     day_ord = date.fromisoformat(day_string).toordinal()
     n = len(BRAINROT_ARCS)
     pos = (day_ord + max(0, int(run_salt))) % n
     indices = list(range(n))
     random.Random("malik-cycle-v1").shuffle(indices)
     ordered = indices[pos:] + indices[:pos]
-    for idx in ordered:
-        candidate = BRAINROT_ARCS[idx]
-        if not _is_already_uploaded(candidate, recent_titles):
-            return candidate
-    return BRAINROT_ARCS[ordered[0]]
+    unused = [BRAINROT_ARCS[idx] for idx in ordered if not _is_already_uploaded(BRAINROT_ARCS[idx], recent_titles)]
+    pool = unused or [BRAINROT_ARCS[idx] for idx in ordered]
+    weights = topic_weights or {}
+    if weights:
+        from scripts.trending_seo import classify_episode_topic
+
+        def _arc_score(arc: dict) -> float:
+            tid = classify_episode_topic(
+                title=arc.get("title", ""),
+                yt_title=arc.get("youtube_title", ""),
+                slug=arc.get("slug", ""),
+            )["primary"]["id"]
+            return float(weights.get(tid, 0.0))
+
+        return max(pool, key=_arc_score)
+    return pool[0]
 
 
 def _sanitize_malik_branding(obj):
@@ -2884,6 +3189,7 @@ def _try_generate_ai_episode(
     topic: str | None = None,
     recent_titles: list[str] | None = None,
     run_salt: int = 0,
+    topic_weights: dict[str, float] | None = None,
 ) -> dict | None:
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
@@ -2909,6 +3215,12 @@ def _try_generate_ai_episode(
             f"Inspiration angle for today: '{angle}' (make it original and hilarious)."
         )
     )
+    top_shared_hint = ""
+    if topic_weights:
+        top_topics = [k for k, v in sorted(topic_weights.items(), key=lambda kv: kv[1], reverse=True) if v > 0][:3]
+        if top_topics:
+            top_shared_hint = f"Audience shares show high demand for these topics (prioritize when fitting): {', '.join(top_topics)}.\n"
+
     prompt = (
         "You write grounded, high-retention 3D Hindi/Hinglish Indian corporate comedy Shorts scripts for 'MALIK JI PRO MAX'.\n"
         "Match these two proven viral styles:\n"
@@ -2927,9 +3239,13 @@ def _try_generate_ai_episode(
         "Allowed vfx (per character dict): raincloud, sweatdrop, anger_vein.\n"
         f"Allowed sfx: {', '.join(sorted(s for s in VALID_SFX if s))}.\n"
         "Always write Malik Ji in Devanagari voice_text as 'मालिक जी', Kajal as 'काजल', Monty as 'मोंटी', Bunty as 'बंटी', Goli as 'गोली', Shruti as 'श्रुति'.\n"
+        "Also make situations people tag colleagues in (salary day, appraisal, Monday morning, WFH) while keeping full variety across all office comedy themes.\n"
+        f"{top_shared_hint}"
+        "End every episode with a punchy ONE-WORD either/or 'Comment karo' question (e.g. 'Hike mila: 5% ya EXPOSURE? Comment karo!', NEVER 'Comment mein likho').\n"
         f"{topic_line}\n"
         f"{recent_block}"
-        "Return ONLY valid JSON with keys: title (max 34 chars), youtube_title (with #Shorts, max 95 chars), "
+        "Return ONLY valid JSON with keys: title (max 34 chars), screen_title (curious mixed-case Hinglish hook line max 56 chars like '1 tarikh ko salary ki jagah ye SMS aaya 😭'), "
+        "cover_text (2 to 4 big uppercase words for cover e.g. 'SALARY NAHI SMS'), youtube_title (with #Shorts, max 95 chars), "
         "bgm_mood ('quirky'|'suspense'|'chaos'), location ('office'|'meeting_room'), "
         "optional notice_board, optional laptop_chat ({header, messages:[{text, mine}]}), "
         "optional characters, and shots (10-14 snappy shots, each 6-14 words, varied cameras including ots_* and insert_laptop, "
@@ -3004,6 +3320,7 @@ def _build_procedural_brainrot_episode(
     topic: str | None = None,
     recent_titles: list[str] | None = None,
     run_salt: int = 0,
+    topic_weights: dict[str, float] | None = None,
 ) -> dict:
     location = _detect_location_from_text(topic or "", default="office")
     new_char_names = _extract_new_characters_from_prompt(topic or "")
@@ -3018,6 +3335,7 @@ def _build_procedural_brainrot_episode(
                 recent_titles=recent_titles,
                 topic=topic,
                 run_salt=run_salt,
+                topic_weights=topic_weights,
             )
         cand_ep = pick_cinematic_episode(
             day_string=day_string,
@@ -3025,6 +3343,7 @@ def _build_procedural_brainrot_episode(
             recent_titles=recent_titles,
             topic=topic,
             run_salt=run_salt,
+            topic_weights=topic_weights,
         )
         if not _is_already_uploaded(cand_ep, recent_titles or []):
             return cand_ep
@@ -3035,7 +3354,7 @@ def _build_procedural_brainrot_episode(
     if episode_idx is not None:
         arc = BRAINROT_ARCS[episode_idx % len(BRAINROT_ARCS)]
     else:
-        arc = _pick_non_repeating_arc(day_string, recent_titles or [], run_salt=run_salt)
+        arc = _pick_non_repeating_arc(day_string, recent_titles or [], run_salt=run_salt, topic_weights=topic_weights)
         if topic:
             topic_words = set(re.findall(r"[a-z0-9]+", topic.lower()))
             best_score = 0
@@ -3309,6 +3628,8 @@ def _build_procedural_brainrot_episode(
     return {
         "slug": arc.get("slug", ""),
         "title": title,
+        "screen_title": arc.get("screen_title", ""),
+        "cover_text": arc.get("cover_text", ""),
         "youtube_title": yt_title,
         "location": location,
         "meeting_board": meeting_board,
@@ -3780,6 +4101,7 @@ def build_3d_episode(
         recent_titles = _get_recent_youtube_titles(repo_root)
     run_salt = _compute_run_salt(repo_root, recent_titles, day_string)
 
+    topic_weights = _load_topic_weights(repo_root)
     template = None
     if topic and episode_idx is None:
         template = _parse_custom_script_episode(topic, day_string)
@@ -3789,6 +4111,7 @@ def build_3d_episode(
             topic=topic,
             recent_titles=recent_titles,
             run_salt=run_salt,
+            topic_weights=topic_weights,
         )
     if template is None:
         template = _build_procedural_brainrot_episode(
@@ -3797,6 +4120,7 @@ def build_3d_episode(
             topic=topic,
             recent_titles=recent_titles,
             run_salt=run_salt,
+            topic_weights=topic_weights,
         )
     template = _sanitize_malik_branding(template)
 
@@ -3814,6 +4138,12 @@ def build_3d_episode(
 
     yt_title = str(template.get("youtube_title") or f"Malik Ji Pro Max {day_string} #Shorts")[:100]
     ep_title = str(template.get("title") or "MALIK JI BRAINROT 💀")[:42]
+    screen_title = _derive_curious_screen_title(template, topic=topic)
+    from scripts.cover_generator import derive_cover_words
+
+    cover_text = str(template.get("cover_text") or "").strip() or derive_cover_words(
+        {"title": ep_title, "screen_title": screen_title, "youtube_title": yt_title}
+    )
     notice_board = str(template.get("notice_board") or "NOTICE\nLeave = Half Day\nNo Excuses!")
     laptop_chat = template.get("laptop_chat") if isinstance(template.get("laptop_chat"), dict) else None
     meta = _build_discovery_metadata(
@@ -3825,12 +4155,20 @@ def build_3d_episode(
         notice_board=notice_board,
         laptop_chat=laptop_chat,
     )
+    ig_caption = meta["instagram_caption"]
+    if screen_title and ig_caption:
+        cap_lines = ig_caption.splitlines()
+        if cap_lines:
+            cap_lines[0] = screen_title
+            ig_caption = "\n".join(cap_lines)[:2200]
 
     episode = {
         "series": "MALIK JI PRO MAX",
         "date": day_string,
         "slug": str(template.get("slug") or ""),
         "title": ep_title,
+        "screen_title": screen_title,
+        "cover_text": cover_text,
         "bgm_mood": str(template.get("bgm_mood") or "quirky"),
         "location": default_location,
         "meeting_board": str(template.get("meeting_board") or "Q4 BOARD MEETING\nTargets: +500%\nBudget: ₹500"),
@@ -3839,7 +4177,7 @@ def build_3d_episode(
         "youtube_title": meta["youtube_title"],
         "youtube_description": meta["youtube_description"],
         "youtube_tags": meta["youtube_tags"],
-        "instagram_caption": meta["instagram_caption"],
+        "instagram_caption": ig_caption,
         "shots": shots,
     }
     if isinstance(template.get("laptop_chat"), dict):

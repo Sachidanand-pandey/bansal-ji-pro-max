@@ -20,7 +20,7 @@ class SpeedLinesOverlay extends Control:
 			var dir := Vector2(cos(ang), sin(ang))
 			var p1 := center + dir * inner_r
 			var p2 := center + dir * outer_r
-			var w := lerpf(1.8, 5.0, 0.5 + 0.5 * cos(float(i) * 1.7 + phase * 4.0))
+			var w := lerpf(3.6, 10.0, 0.5 + 0.5 * cos(float(i) * 1.7 + phase * 4.0))
 			draw_line(p1, p2, Color(1.0, 1.0, 1.0, 0.72), w, true)
 
 
@@ -173,8 +173,12 @@ func _load_episode_from_json(path: String) -> Dictionary:
 	if not (raw_shots is Array) or raw_shots.is_empty():
 		return {}
 
-	if title_lbl and data.has("title"):
-		title_lbl.text = str(data["title"]).to_upper()
+	if title_lbl:
+		var screen_title := str(data.get("screen_title", "")).strip_edges()
+		if not screen_title.is_empty():
+			title_lbl.text = screen_title
+		elif data.has("title"):
+			title_lbl.text = str(data["title"])
 
 	shots.clear()
 	for item in raw_shots:
@@ -187,6 +191,7 @@ func _load_episode_from_json(path: String) -> Dictionary:
 			"location": str(s.get("location", default_location)),
 			"color": _color_from_arr(s.get("color"), Color.WHITE),
 			"text": str(s.get("text", "")),
+			"subtitle_phrases": s.get("subtitle_phrases", []) if s.get("subtitle_phrases") is Array else [],
 			"duration": float(s.get("duration", 2.8)),
 			"cam_from": _vec3_from_arr(s.get("cam_from"), Vector3(0.0, 2.2, 4.0)),
 			"cam_to": _vec3_from_arr(s.get("cam_to"), Vector3(0.0, 2.2, 4.0)),
@@ -297,37 +302,41 @@ func _build_shorts_hud() -> void:
 	flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(flash_rect)
 
-	# Top Shorts Header: Positioned cleanly inside 9:16 mobile safe zone (clear of top status bar)
+	# Top Shorts Header: Positioned well inside 1080x1920 safe zone (clear of top app buttons)
 	var top_box := VBoxContainer.new()
 	top_box.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top_box.offset_top = 62
-	top_box.offset_left = 26
-	top_box.offset_right = -26
-	top_box.add_theme_constant_override("separation", 6)
+	top_box.offset_top = 260
+	top_box.offset_left = 72
+	top_box.offset_right = -72
+	top_box.add_theme_constant_override("separation", 12)
 	top_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(top_box)
 
-	var brand_pill := _make_pill_label("MALIK JI PRO MAX", Color(0.11, 0.12, 0.25), Color(1.0, 0.88, 0.42), 15)
+	var brand_pill := _make_pill_label("MALIK JI PRO MAX", Color(0.11, 0.12, 0.25, 0.92), Color(1.0, 0.88, 0.42), 26)
 	top_box.add_child(brand_pill)
 
 	title_lbl = Label.new()
-	title_lbl.text = "OFFICE KA NAYA NIYAM"
+	title_lbl.text = "1 tarikh ko salary ki jagah ye SMS aaya 😭"
 	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_lbl.add_theme_font_override("font", ui_font)
-	title_lbl.add_theme_font_size_override("font_size", 24)
-	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.90, 0.24))
+	title_lbl.add_theme_font_size_override("font_size", 44)
+	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.92, 0.28))
 	title_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.04, 0.08))
-	title_lbl.add_theme_constant_override("outline_size", 9)
+	title_lbl.add_theme_constant_override("outline_size", 16)
+	title_lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.72))
+	title_lbl.add_theme_constant_override("shadow_offset_x", 0)
+	title_lbl.add_theme_constant_override("shadow_offset_y", 4)
+	title_lbl.add_theme_constant_override("shadow_outline_size", 6)
 	top_box.add_child(title_lbl)
 
 	# Floating Time-Skip / Context Double-Pill over live 3D scene (replaces full-screen blackout)
 	time_card_box = VBoxContainer.new()
 	time_card_box.set_anchors_preset(Control.PRESET_CENTER)
-	time_card_box.offset_top = -12
-	time_card_box.offset_bottom = 94
+	time_card_box.offset_top = -24
+	time_card_box.offset_bottom = 188
 	time_card_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	time_card_box.add_theme_constant_override("separation", 8)
+	time_card_box.add_theme_constant_override("separation", 16)
 	time_card_box.visible = false
 	time_card_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(time_card_box)
@@ -338,18 +347,18 @@ func _build_shorts_hud() -> void:
 	var tc_top_style := StyleBoxFlat.new()
 	tc_top_style.bg_color = Color(0.97, 0.97, 0.98)
 	tc_top_style.border_color = Color(0.18, 0.19, 0.25)
-	tc_top_style.set_border_width_all(3)
-	tc_top_style.set_corner_radius_all(16)
-	tc_top_style.content_margin_left = 18
-	tc_top_style.content_margin_right = 18
-	tc_top_style.content_margin_top = 6
-	tc_top_style.content_margin_bottom = 6
+	tc_top_style.set_border_width_all(6)
+	tc_top_style.set_corner_radius_all(32)
+	tc_top_style.content_margin_left = 36
+	tc_top_style.content_margin_right = 36
+	tc_top_style.content_margin_top = 12
+	tc_top_style.content_margin_bottom = 12
 	tc_top_panel.add_theme_stylebox_override("panel", tc_top_style)
 	tc_top_center.add_child(tc_top_panel)
 
 	time_card_top_lbl = Label.new()
 	time_card_top_lbl.add_theme_font_override("font", ui_font)
-	time_card_top_lbl.add_theme_font_size_override("font_size", 19)
+	time_card_top_lbl.add_theme_font_size_override("font_size", 38)
 	time_card_top_lbl.modulate = Color(0.14, 0.15, 0.22)
 	tc_top_panel.add_child(time_card_top_lbl)
 
@@ -359,55 +368,55 @@ func _build_shorts_hud() -> void:
 	var tc_sub_style := StyleBoxFlat.new()
 	tc_sub_style.bg_color = Color(1.0, 0.91, 0.56)
 	tc_sub_style.border_color = Color(0.24, 0.22, 0.28)
-	tc_sub_style.set_border_width_all(3)
-	tc_sub_style.set_corner_radius_all(14)
-	tc_sub_style.content_margin_left = 20
-	tc_sub_style.content_margin_right = 20
-	tc_sub_style.content_margin_top = 8
-	tc_sub_style.content_margin_bottom = 8
+	tc_sub_style.set_border_width_all(6)
+	tc_sub_style.set_corner_radius_all(28)
+	tc_sub_style.content_margin_left = 40
+	tc_sub_style.content_margin_right = 40
+	tc_sub_style.content_margin_top = 16
+	tc_sub_style.content_margin_bottom = 16
 	time_card_sub_panel.add_theme_stylebox_override("panel", tc_sub_style)
 	tc_sub_center.add_child(time_card_sub_panel)
 
 	time_card_sub_lbl = Label.new()
 	time_card_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	time_card_sub_lbl.add_theme_font_override("font", ui_font)
-	time_card_sub_lbl.add_theme_font_size_override("font_size", 18)
+	time_card_sub_lbl.add_theme_font_size_override("font_size", 36)
 	time_card_sub_lbl.modulate = Color(0.14, 0.14, 0.20)
 	time_card_sub_panel.add_child(time_card_sub_lbl)
 
 	# Tilted Reaction Stamp Pill (placed cleanly above speaker pill, clear of faces & subtitle box)
 	stamp_panel = PanelContainer.new()
 	stamp_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	stamp_panel.offset_top = -388
-	stamp_panel.offset_bottom = -340
+	stamp_panel.offset_top = -840
+	stamp_panel.offset_bottom = -744
 	stamp_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	var st_style := StyleBoxFlat.new()
 	st_style.bg_color = Color(1.0, 0.93, 0.58)
 	st_style.border_color = Color(0.14, 0.14, 0.20)
-	st_style.set_border_width_all(3)
-	st_style.set_corner_radius_all(14)
-	st_style.content_margin_left = 20
-	st_style.content_margin_right = 20
-	st_style.content_margin_top = 6
-	st_style.content_margin_bottom = 6
+	st_style.set_border_width_all(6)
+	st_style.set_corner_radius_all(28)
+	st_style.content_margin_left = 38
+	st_style.content_margin_right = 38
+	st_style.content_margin_top = 12
+	st_style.content_margin_bottom = 12
 	stamp_panel.add_theme_stylebox_override("panel", st_style)
 	stamp_panel.visible = false
 	layer.add_child(stamp_panel)
 
 	stamp_lbl = Label.new()
 	stamp_lbl.add_theme_font_override("font", ui_font)
-	stamp_lbl.add_theme_font_size_override("font_size", 20)
+	stamp_lbl.add_theme_font_size_override("font_size", 38)
 	stamp_lbl.modulate = Color(0.14, 0.12, 0.18)
 	stamp_panel.add_child(stamp_lbl)
 
-	# Bottom Karaoke Subtitle Area (high-contrast pill box inside Shorts/Reels safe zone)
+	# Bottom Karaoke Subtitle Area (high-contrast pill box clear of bottom & right Reels/Shorts buttons)
 	var sub_box := VBoxContainer.new()
 	sub_box.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	sub_box.offset_top = -316
-	sub_box.offset_bottom = -172
-	sub_box.offset_left = 34
-	sub_box.offset_right = -34
-	sub_box.add_theme_constant_override("separation", 6)
+	sub_box.offset_top = -720
+	sub_box.offset_bottom = -470
+	sub_box.offset_left = 72
+	sub_box.offset_right = -144
+	sub_box.add_theme_constant_override("separation", 12)
 	sub_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(sub_box)
 
@@ -418,31 +427,31 @@ func _build_shorts_hud() -> void:
 	var sp_style := StyleBoxFlat.new()
 	sp_style.bg_color = Color(0.95, 0.94, 0.90)
 	sp_style.border_color = Color(0.12, 0.12, 0.16)
-	sp_style.set_border_width_all(2)
-	sp_style.set_corner_radius_all(14)
-	sp_style.content_margin_left = 14
-	sp_style.content_margin_right = 14
-	sp_style.content_margin_top = 3
-	sp_style.content_margin_bottom = 3
+	sp_style.set_border_width_all(4)
+	sp_style.set_corner_radius_all(26)
+	sp_style.content_margin_left = 28
+	sp_style.content_margin_right = 28
+	sp_style.content_margin_top = 6
+	sp_style.content_margin_bottom = 6
 	speaker_badge.add_theme_stylebox_override("panel", sp_style)
 	badge_center.add_child(speaker_badge)
 
 	speaker_lbl = Label.new()
 	speaker_lbl.add_theme_font_override("font", ui_font)
-	speaker_lbl.add_theme_font_size_override("font_size", 14)
+	speaker_lbl.add_theme_font_size_override("font_size", 26)
 	speaker_lbl.modulate = Color(0.08, 0.08, 0.12)
 	speaker_badge.add_child(speaker_lbl)
 
 	var sub_pill := PanelContainer.new()
 	var sub_style := StyleBoxFlat.new()
-	sub_style.bg_color = Color(0.05, 0.06, 0.12, 0.80)
+	sub_style.bg_color = Color(0.05, 0.06, 0.12, 0.82)
 	sub_style.border_color = Color(0.24, 0.28, 0.42, 0.85)
-	sub_style.set_border_width_all(2)
-	sub_style.set_corner_radius_all(14)
-	sub_style.content_margin_left = 14
-	sub_style.content_margin_right = 14
-	sub_style.content_margin_top = 8
-	sub_style.content_margin_bottom = 8
+	sub_style.set_border_width_all(4)
+	sub_style.set_corner_radius_all(28)
+	sub_style.content_margin_left = 28
+	sub_style.content_margin_right = 28
+	sub_style.content_margin_top = 16
+	sub_style.content_margin_bottom = 16
 	sub_pill.add_theme_stylebox_override("panel", sub_style)
 	sub_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sub_box.add_child(sub_pill)
@@ -453,21 +462,21 @@ func _build_shorts_hud() -> void:
 	subtitle_rtl.scroll_active = false
 	subtitle_rtl.add_theme_font_override("normal_font", ui_font)
 	subtitle_rtl.add_theme_font_override("bold_font", ui_font)
-	subtitle_rtl.add_theme_font_size_override("normal_font_size", 26)
-	subtitle_rtl.add_theme_font_size_override("bold_font_size", 26)
+	subtitle_rtl.add_theme_font_size_override("normal_font_size", 46)
+	subtitle_rtl.add_theme_font_size_override("bold_font_size", 46)
 	subtitle_rtl.add_theme_color_override("default_color", Color.WHITE)
 	subtitle_rtl.add_theme_color_override("font_outline_color", Color(0.03, 0.03, 0.06))
-	subtitle_rtl.add_theme_constant_override("outline_size", 9)
+	subtitle_rtl.add_theme_constant_override("outline_size", 16)
 	sub_pill.add_child(subtitle_rtl)
 
 	# Tiny bottom control hint (hidden in Movie Maker)
 	status_lbl = Label.new()
 	status_lbl.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	status_lbl.offset_top = -28
-	status_lbl.offset_bottom = -6
+	status_lbl.offset_top = -56
+	status_lbl.offset_bottom = -12
 	status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status_lbl.add_theme_font_override("font", ui_font)
-	status_lbl.add_theme_font_size_override("font_size", 12)
+	status_lbl.add_theme_font_size_override("font_size", 24)
 	status_lbl.modulate = Color(0.95, 0.95, 0.98, 0.72)
 	status_lbl.text = "Space: Pause/Play | Left/Right: Shot | R: Replay | F: Free Camera"
 	status_lbl.visible = not auto_quit
@@ -480,12 +489,12 @@ func _make_pill_label(txt: String, bg: Color, fg: Color, fsize: int) -> CenterCo
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
 	s.border_color = Color(0.08, 0.09, 0.16, 0.92)
-	s.set_border_width_all(2)
-	s.set_corner_radius_all(18)
-	s.content_margin_left = 18
-	s.content_margin_right = 18
-	s.content_margin_top = 5
-	s.content_margin_bottom = 5
+	s.set_border_width_all(4)
+	s.set_corner_radius_all(32)
+	s.content_margin_left = 34
+	s.content_margin_right = 34
+	s.content_margin_top = 8
+	s.content_margin_bottom = 8
 	p.add_theme_stylebox_override("panel", s)
 	var l := Label.new()
 	l.text = txt
@@ -744,7 +753,7 @@ func _process(delta: float) -> void:
 		stamp_panel.scale = Vector2(sc, sc)
 		stamp_panel.rotation_degrees = -4.5
 
-	_update_karaoke_subtitle(s["text"], progress)
+	_update_karaoke_subtitle(s["text"], progress, s.get("subtitle_phrases", []))
 
 	# Update character walking positions BEFORE computing camera tracking & gaze!
 	var active_speaker: String = s["speaker"]
@@ -883,22 +892,127 @@ func _process(delta: float) -> void:
 			bg_phase += 1.9
 
 
-func _update_karaoke_subtitle(full_text: String, progress: float) -> void:
-	var words := full_text.split(" ", false)
-	if words.is_empty():
+func _split_subtitle_phrases(full_text: String) -> Array:
+	var cleaned := full_text.strip_edges()
+	if cleaned.is_empty():
+		return []
+
+	var clauses: Array[String] = []
+	var buf := ""
+	var i := 0
+	while i < cleaned.length():
+		var ch := cleaned[i]
+		buf += ch
+		var is_delim := ch in [".", "!", "?", "।", ",", ";", ":", "—", "–"]
+		if is_delim:
+			while i + 1 < cleaned.length() and cleaned[i + 1] in [".", "!", "?", "।"]:
+				i += 1
+				buf += cleaned[i]
+			var next_is_space := (i + 1 >= cleaned.length()) or cleaned[i + 1] == " "
+			if next_is_space:
+				var piece := buf.strip_edges()
+				if not piece.is_empty():
+					clauses.append(piece)
+				buf = ""
+		i += 1
+	var tail := buf.strip_edges()
+	if not tail.is_empty():
+		clauses.append(tail)
+
+	var merged_clauses: Array[String] = []
+	var carry := ""
+	for cl in clauses:
+		var combined := ("%s %s" % [carry, cl]).strip_edges() if not carry.is_empty() else cl
+		carry = ""
+		if combined.split(" ", false).size() == 1 and (combined.ends_with(",") or combined.ends_with(":") or combined.ends_with(";")):
+			carry = combined
+			continue
+		merged_clauses.append(combined)
+	if not carry.is_empty():
+		if not merged_clauses.is_empty():
+			merged_clauses[merged_clauses.size() - 1] = "%s %s" % [merged_clauses[merged_clauses.size() - 1], carry]
+		else:
+			merged_clauses.append(carry)
+
+	var break_before := {"aur": true, "par": true, "lekin": true, "kyunki": true, "magar": true, "jab": true, "tab": true, "agar": true, "ya": true, "toh": true, "phir": true, "warna": true, "ye": true, "woh": true}
+	var never_break_before := {"hi": true, "bhi": true, "toh": true, "na": true, "hai": true, "hain": true, "tha": true, "the": true, "thi": true, "ho": true, "ki": true, "ka": true, "ke": true, "ko": true, "mein": true, "pe": true, "se": true}
+	var phrases: Array = []
+	for cl in merged_clauses:
+		var cw := cl.split(" ", false)
+		if cw.size() <= 6 and cl.length() <= 38:
+			if cw.size() == 1 and not phrases.is_empty():
+				phrases[phrases.size() - 1] = "%s %s" % [phrases[phrases.size() - 1], cl]
+			else:
+				phrases.append(cl)
+			continue
+
+		var start := 0
+		while start < cw.size():
+			var rem := cw.size() - start
+			if rem <= 6:
+				var seg := " ".join(cw.slice(start, cw.size()))
+				if rem == 1 and not phrases.is_empty():
+					phrases[phrases.size() - 1] = "%s %s" % [phrases[phrases.size() - 1], seg]
+				else:
+					phrases.append(seg)
+				break
+			var split_at := mini(start + 5, cw.size() - 2)
+			for cand in range(start + 3, mini(start + 7, cw.size() - 1)):
+				var tok := cw[cand].to_lower().trim_prefix("'").trim_suffix(",").trim_suffix(".")
+				if never_break_before.has(tok):
+					continue
+				if break_before.has(tok):
+					split_at = cand
+					break
+			phrases.append(" ".join(cw.slice(start, split_at)))
+			start = split_at
+	return phrases
+
+
+func _update_karaoke_subtitle(full_text: String, progress: float, custom_phrases: Array = []) -> void:
+	var raw_phrases: Array = custom_phrases if not custom_phrases.is_empty() else _split_subtitle_phrases(full_text)
+	if raw_phrases.is_empty():
 		subtitle_rtl.text = ""
 		return
 
-	# Show short, punchy 4-word subtitle chunks (matching viral Shorts pacing)
-	var chunk_size := 4
-	var active_global := mini(int(progress * float(words.size())), words.size() - 1)
-	var chunk_idx := active_global / chunk_size
-	var start_i := chunk_idx * chunk_size
-	var end_i := mini(start_i + chunk_size, words.size())
+	var phrase_words: Array = []
+	var weights: Array[float] = []
+	var total_weight := 0.0
+	for p in raw_phrases:
+		var ps := str(p).strip_edges()
+		if ps.is_empty():
+			continue
+		var pw := ps.split(" ", false)
+		if pw.is_empty():
+			continue
+		phrase_words.append(pw)
+		var last_word := str(pw[pw.size() - 1])
+		var pause_bonus := 0.5 if (last_word.ends_with(".") or last_word.ends_with("!") or last_word.ends_with("?") or last_word.ends_with("।") or last_word.ends_with(",")) else 0.0
+		var w := float(pw.size()) + pause_bonus
+		weights.append(w)
+		total_weight += w
 
+	if phrase_words.is_empty() or total_weight <= 0.0:
+		subtitle_rtl.text = ""
+		return
+
+	var target := clampf(progress, 0.0, 0.9999) * total_weight
+	var acc := 0.0
+	var active_p_idx := phrase_words.size() - 1
+	var local_t := 0.0
+	for idx in range(phrase_words.size()):
+		var w := weights[idx]
+		if acc + w > target or idx == phrase_words.size() - 1:
+			active_p_idx = idx
+			local_t = clampf((target - acc) / maxf(w, 0.01), 0.0, 0.9999)
+			break
+		acc += w
+
+	var words: PackedStringArray = phrase_words[active_p_idx]
+	var active_word := mini(int(local_t * float(words.size())), words.size() - 1)
 	var out := PackedStringArray()
-	for i in range(start_i, end_i):
-		if i == active_global:
+	for i in range(words.size()):
+		if i == active_word:
 			out.append("[color=#FFD93D]%s[/color]" % words[i])
 		else:
 			out.append(words[i])

@@ -28,7 +28,7 @@ from scripts.shorts_algorithm import (
     format_algorithm_report,
     optimize_youtube_title,
 )
-from scripts.trending_seo import build_video_seo_package, fetch_live_trending_hashtags
+from scripts.trending_seo import build_video_seo_package, fetch_live_trending_hashtags, get_instagram_profile_url
 
 ROOT = Path(__file__).resolve().parent
 SCOPES = [
@@ -298,6 +298,7 @@ def _ensure_series_playlist(youtube, playlist_title: str) -> str | None:
     for item in resp.get("items", []):
         if str(item.get("snippet", {}).get("title", "")).strip().lower() == playlist_title.strip().lower():
             return str(item["id"])
+    ig_url = get_instagram_profile_url()
     created = youtube.playlists().insert(
         part="snippet,status",
         body={
@@ -305,7 +306,8 @@ def _ensure_series_playlist(youtube, playlist_title: str) -> str | None:
                 "title": playlist_title[:150],
                 "description": (
                     "Malik Ji Pro Max — Daily 3D Hindi Office Comedy Shorts! "
-                    "Binge all parts in order!"
+                    "Salary day, appraisal, Monday morning aur WFH kaand sab ek playlist mein.\n"
+                    f"Instagram: {ig_url}"
                 ),
                 "defaultLanguage": "hi",
             },
@@ -401,6 +403,114 @@ def _parse_iso_duration_sec(raw_dur: str) -> float:
     mi = int(m.group(2) or 0)
     s = int(m.group(3) or 0)
     return float(h * 3600 + mi * 60 + s)
+
+
+def build_channel_about_text(about_text: str | None = None, ig_url: str | None = None) -> str:
+    """Load or build the YouTube channel About-text including Instagram cross-link."""
+    resolved_ig = (ig_url or "").strip() or get_instagram_profile_url()
+    if about_text:
+        p = Path(about_text)
+        raw = p.read_text(encoding="utf-8") if p.is_file() else str(about_text)
+    else:
+        default_file = ROOT / "branding" / "channel_about.txt"
+        if default_file.exists():
+            raw = default_file.read_text(encoding="utf-8")
+        else:
+            raw = (
+                "Malik Ji Pro Max — Daily 3D Hindi Office Comedy Shorts!\n"
+                "Salary Day, Appraisal, Monday Morning aur WFH comedy roz dekho.\n\n"
+                "Instagram: {INSTAGRAM_URL}"
+            )
+    text = raw.replace("{INSTAGRAM_URL}", resolved_ig).strip()
+    if resolved_ig not in text:
+        text = f"{text}\n\nInstagram: {resolved_ig}"
+    return text[:1000]
+
+
+def setup_channel_branding(
+    banner_path: Path = ROOT / "branding" / "channel_banner.png",
+    about_text: str | None = None,
+    ig_url: str | None = None,
+) -> dict:
+    """Upload channel banner and update YouTube channel About-text (brandingSettings)."""
+    yt = _get_boost_youtube_service(get_youtube_service(boost_auth=True))
+    if not _has_boost_scope(yt):
+        raise RuntimeError(
+            "Channel branding update requires youtube.force-ssl or youtube manage scope. "
+            "Run `python upload_youtube.py --reauth --boost-auth` once in Chrome."
+        )
+
+    ch_resp = yt.channels().list(part="id,snippet,brandingSettings", mine=True).execute()
+    items = ch_resp.get("items", [])
+    if not items:
+        raise RuntimeError("No YouTube channel found for the authenticated account.")
+    channel = items[0]
+    channel_id = channel["id"]
+
+    banner_url = ""
+    if banner_path.exists():
+        mime = "image/jpeg" if banner_path.suffix.lower() in (".jpg", ".jpeg") else "image/png"
+        media = MediaFileUpload(str(banner_path), mimetype=mime)
+        banner_res = yt.channelBanners().insert(media_body=media).execute()
+        banner_url = str(banner_res.get("url", "")).strip()
+        print(f"  [Channel] Uploaded channel banner from {banner_path.name}: {banner_url}")
+    else:
+        print(f"  [Channel] Banner file not found ({banner_path}); updating About-text only.")
+
+    final_about = build_channel_about_text(about_text=about_text, ig_url=ig_url)
+    branding = dict(channel.get("brandingSettings") or {})
+    ch_cfg = dict(branding.get("channel") or {})
+    ch_cfg["description"] = final_about
+    img_cfg = dict(branding.get("image") or {})
+    if banner_url:
+        img_cfg["bannerExternalUrl"] = banner_url
+    branding["channel"] = ch_cfg
+    if img_cfg:
+        branding["image"] = img_cfg
+
+    yt.channels().update(
+        part="brandingSettings",
+        body={"id": channel_id, "brandingSettings": branding},
+    ).execute()
+    print(f"  [Channel] Updated channel About-text & branding for {channel_id}.")
+    return {"channel_id": channel_id, "banner_url": banner_url, "about_text": final_about}
+
+
+def group_all_shorts_into_playlist(
+    playlist_title: str = "Malik Ji Pro Max — Office Comedy Shorts",
+    max_videos: int = 100,
+) -> list[str]:
+    """Group all channel Shorts into the public series playlist without rewriting metadata."""
+    yt = _get_boost_youtube_service(get_youtube_service(boost_auth=True))
+    if not _has_boost_scope(yt):
+        raise RuntimeError(
+            "Playlist grouping requires youtube.force-ssl or youtube manage scope. "
+            "Run `python upload_youtube.py --reauth --boost-auth` once in Chrome."
+        )
+    playlist_id = _ensure_series_playlist(yt, playlist_title)
+    if not playlist_id:
+        return []
+    videos = _fetch_channel_videos(yt, max_results=max_videos)
+    added_ids: list[str] = []
+    for v in videos:
+        vid = v["video_id"]
+        try:
+            if not _playlist_has_video(yt, playlist_id, vid):
+                yt.playlistItems().insert(
+                    part="snippet",
+                    body={
+                        "snippet": {
+                            "playlistId": playlist_id,
+                            "resourceId": {"kind": "youtube#video", "videoId": vid},
+                        }
+                    },
+                ).execute()
+                print(f"  [Playlist] Added {vid} ({v.get('title', '')[:45]}) -> '{playlist_title}'")
+                added_ids.append(vid)
+        except Exception as exc:
+            print(f"  [Playlist] Skipped {vid} ({exc})")
+    print(f"  [Playlist] Done! Checked {len(videos)} video(s), added {len(added_ids)} new to '{playlist_title}'.")
+    return added_ids
 
 
 def boost_existing_videos(
@@ -718,7 +828,12 @@ def main() -> None:
     parser.add_argument("--allow-duplicate", action="store_true", help="Allow uploading even if a matching title already exists")
     parser.add_argument("--boost-existing", action="store_true", help="Boost already-uploaded channel Shorts (SEO description, 5h trending #, tags, playlist, poll)")
     parser.add_argument("--boost-video", default=None, help="Specific YouTube video ID to boost")
-    parser.add_argument("--limit", type=int, default=10, help="Max recent videos to boost with --boost-existing")
+    parser.add_argument("--group-playlist", action="store_true", help="Group all channel Shorts into the series playlist")
+    parser.add_argument("--setup-channel", action="store_true", help="Upload channel banner and update YouTube channel About-text")
+    parser.add_argument("--banner", default=str(ROOT / "branding" / "channel_banner.png"), help="Path to channel banner image")
+    parser.add_argument("--about-text", default=None, help="Custom channel About-text string or .txt path")
+    parser.add_argument("--ig-url", default=None, help="Instagram profile URL to include in descriptions and About-text")
+    parser.add_argument("--limit", type=int, default=25, help="Max recent videos to boost/group")
     parser.add_argument("--no-force-seo", action="store_true", help="Skip rewriting existing long descriptions during --boost-existing")
     parser.add_argument("--update-titles", action="store_true", help="Also shorten/reformat existing video titles during --boost-existing")
     parser.add_argument("--trending-report", action="store_true", help="Print live 5-hour India trending hashtags and search suggestions")
@@ -727,10 +842,27 @@ def main() -> None:
     parser.add_argument("--boost-auth", action="store_true", help="Include youtube.force-ssl scope for playlist & comment boost")
     args = parser.parse_args()
 
+    if args.ig_url:
+        os.environ["IG_PROFILE_URL"] = args.ig_url.strip()
+
     try:
         if args.auth_only:
             yt = get_youtube_service(reauth=args.reauth, boost_auth=args.boost_auth)
             print_channel_info(yt)
+            return
+
+        if args.setup_channel:
+            setup_channel_branding(
+                banner_path=Path(args.banner),
+                about_text=args.about_text,
+                ig_url=args.ig_url,
+            )
+            if args.group_playlist:
+                group_all_shorts_into_playlist(max_videos=max(args.limit, 100))
+            return
+
+        if args.group_playlist:
+            group_all_shorts_into_playlist(max_videos=max(args.limit, 100))
             return
 
         if args.trending_report:

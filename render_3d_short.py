@@ -7,6 +7,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
+from scripts.cover_generator import generate_reel_cover
 from scripts.episode_3d_generator import resolve_episode_or_topic, write_episode_for_godot
 
 ROOT = Path(__file__).resolve().parent
@@ -125,14 +126,14 @@ def render_short(
         "scale=1080:1920:flags=lanczos,setsar=1,format=yuv420p",
         "-c:v",
         "libx264",
-        "-preset",
+                "-preset",
         "faster",
         "-crf",
-        "23",
+        "20",
         "-maxrate",
-        "4000k",
+        "6000k",
         "-bufsize",
-        "8000k",
+        "12000k",
         "-profile:v",
         "high",
         "-level",
@@ -159,6 +160,20 @@ def render_short(
 
     if raw_avi.exists():
         raw_avi.unlink()
+
+    ep_json = ROOT / "godot_3d" / "assets" / "episode.json"
+    try:
+        cov_info = generate_reel_cover(
+            video_path=final_mp4,
+            episode_json=ep_json if ep_json.exists() else None,
+            ffmpeg_exe=ffmpeg_exe,
+        )
+        print(
+            f"[Cover] Custom IG closeup cover ready: {cov_info['cover_path'].name} "
+            f"({cov_info['speaker']} @ {cov_info['timestamp_sec']}s -> '{cov_info['cover_words']}')"
+        )
+    except Exception as cov_exc:
+        print(f"[Cover] Warning: could not generate custom IG cover ({cov_exc})")
 
     print(f"\nSUCCESS! 3D YouTube Short ready:\n  {final_mp4}")
     return final_mp4

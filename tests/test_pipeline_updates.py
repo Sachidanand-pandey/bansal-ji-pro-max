@@ -1,0 +1,295 @@
+import json
+import os
+import py_compile
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import render_3d_short
+import upload_instagram
+import upload_youtube
+from scripts import cinematic_episodes, cover_generator, episode_3d_generator, ig_insights, shorts_algorithm, trending_seo, video_builder
+
+
+class PipelineUpdatesTest(unittest.TestCase):
+    def test_python_files_compile(self) -> None:
+        py_files = [
+            *ROOT.glob("*.py"),
+            *(ROOT / "scripts").glob("*.py"),
+        ]
+        for path in py_files:
+            py_compile.compile(str(path), doraise=True)
+
+    def test_1080x1920_config_and_safe_zones(self) -> None:
+        godot_cfg = (ROOT / "godot_3d" / "project.godot").read_text(encoding="utf-8")
+        self.assertIn("window/size/viewport_width=1080", godot_cfg)
+        self.assertIn("window/size/viewport_height=1920", godot_cfg)
+        self.assertIn("window/size/window_width_override=1080", godot_cfg)
+        self.assertIn("window/size/window_height_override=1920", godot_cfg)
+        self.assertEqual((video_builder.W, video_builder.H), (1080, 1920))
+
+        main_gd = (ROOT / "godot_3d" / "scripts" / "main.gd").read_text(encoding="utf-8")
+        self.assertIn("top_box.offset_top = 260", main_gd)
+        self.assertIn("sub_box.offset_bottom = -470", main_gd)
+        self.assertIn("sub_box.offset_right = -144", main_gd)
+        self.assertIn("func _split_subtitle_phrases", main_gd)
+        self.assertIn("screen_title", main_gd)
+        self.assertNotIn("chunk_size := 4", main_gd)
+
+    def test_instagram_caption_layout_and_removals(self) -> None:
+        pkg = trending_seo.build_video_seo_package(
+            title="1 tarikh ko salary ki jagah ye SMS aaya 😭",
+            ep_title="1 TARIKH SALARY SMS KAAND 😭",
+            slug="salary_day_sms_kaand",
+            shots=[{"speaker": "malik", "text": "Bank server slow hai!"}],
+            live_trends={"trending_hashtags_5h": [], "youtube_5h_raw": []},
+        )
+        cap = pkg["instagram_caption"]
+        lines = cap.splitlines()
+        self.assertGreaterEqual(len(lines), 5)
+        self.assertIn("1 tarikh ko salary ki jagah ye SMS aaya", lines[0])
+        self.assertIn("Comment karo", lines[1])
+        self.assertNotIn("Comment mein", lines[1])
+        self.assertEqual(lines[2], "Roz naya episode, follow karo 🔔")
+
+        tags = re.findall(r"#\w+", cap)
+        self.assertTrue(3 <= len(tags) <= 5, f"Expected 3-5 hashtags, got {tags}")
+        low = cap.lower()
+        for banned in ("cast:", "youtube.com", "full episodes on youtube", "#reelsindia", "#hindireels"):
+            self.assertNotIn(banned, low)
+
+    def test_stale_episode_json_caption_rebuilt_cleanly(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ep_path = Path(td) / "episode.json"
+            ep_path.write_text(
+                json.dumps(
+                    {
+                        "title": "SALARY DAY KA NATAK 💸",
+                        "screen_title": "1 tarikh ko salary ki jagah ye SMS aaya 😭",
+                        "instagram_caption": (
+                            "Old hook\nOld question\n\n"
+                            "Full episodes on YouTube: https://youtube.com/@malikjipromax\n"
+                            "Cast: Malik Ji\n#ReelsIndia #HindiReels"
+                        ),
+                    }
+                ),
+                encoding="utf-8",
+            )
+            rebuilt = upload_instagram.build_reel_caption(episode_json=ep_path)
+            lines = rebuilt.splitlines()
+            self.assertEqual(lines[2], "Roz naya episode, follow karo 🔔")
+            self.assertNotIn("#ReelsIndia", rebuilt)
+            self.assertNotIn("#HindiReels", rebuilt)
+            self.assertNotIn("Cast:", rebuilt)
+            self.assertNotIn("youtube.com", rebuilt.lower())
+
+    def test_youtube_description_format(self) -> None:
+        with patch.dict(os.environ, {"IG_PROFILE_URL": "https://www.instagram.com/bansaljipromax/"}):
+            pkg = trending_seo.build_video_seo_package(
+                title="Hike mila: 5% ya EXPOSURE? 💀",
+                ep_title="HIKE: 5% YA EXPOSURE? 💀",
+                slug="appraisal_5_percent_vs_exposure",
+                shots=[
+                    {"speaker": "narrator", "text": "Saal bhar overtime karne ke baad appraisal meeting shuru hua!"},
+                    {"speaker": "malik", "text": "Bunty tujhe 5% nahi pure EXPOSURE milega!"},
+                ],
+                live_trends={"trending_hashtags_5h": [], "youtube_5h_raw": []},
+            )
+        desc = pkg["youtube_description"]
+        self.assertIn("Instagram: https://www.instagram.com/bansaljipromax/", desc)
+        tags = re.findall(r"#\w+", desc)
+        self.assertTrue(3 <= len(tags) <= 5, f"Expected 3-5 YT hashtags, got {tags}")
+        non_empty_story_lines = [
+            ln for ln in desc.splitlines()
+            if ln.strip() and not ln.startswith("Instagram:") and not ln.startswith("#")
+        ]
+        self.assertTrue(2 <= len(non_empty_story_lines) <= 3, f"Expected 2-3 description lines, got {non_empty_story_lines}")
+
+    def test_no_legacy_comment_mein_ctas(self) -> None:
+        for rule in trending_seo._SEO_TOPIC_RULES:
+            self.assertNotIn("comment mein", rule["cta"].lower())
+            self.assertIn("Comment karo", rule["cta"])
+        for text, voice, _stamp in episode_3d_generator.REMIX_OUTROS:
+            self.assertNotIn("comment mein", text.lower())
+            self.assertIn("Comment karo", text)
+            self.assertIn("कमेंट करो", voice)
+        for ep in cinematic_episodes.ALL_CINEMATIC_EPISODES:
+            last_shot = ep["shots"][-1]
+            self.assertNotIn("comment mein", last_shot["text"].lower(), f"Failed in {ep['slug']}")
+        pinned = shorts_algorithm.build_pinned_comment(
+            {"shots": [{"speaker": "malik", "speaker_name": "MALIK JI"}, {"speaker": "bunty", "speaker_name": "BUNTY"}]}
+        )
+        self.assertNotIn("comment mein", pinned.lower())
+        self.assertIn("Comment karo", pinned)
+
+    def test_subtitle_phrases_never_drop_words_or_orphan(self) -> None:
+        samples = [
+            "1 tarikh ko salary ki jagah ye SMS aaya 😭",
+            "Sir, maine AI se leave maangi... AI ne mera resignation khud hi type karke bhej diya!",
+            "Saal bhar overtime karne ke baad aaj Bunty ka appraisal meeting shuru hua!",
+        ]
+        for s in samples:
+            phrases = episode_3d_generator.split_subtitle_phrases(s)
+            self.assertTrue(phrases)
+            self.assertEqual(" ".join(phrases).split(), s.split())
+            if len(s.split()) > 1:
+                for p in phrases:
+                    self.assertGreaterEqual(len(p.split()), 2, f"Orphan phrase in {s!r}: {phrases}")
+
+    def test_previous_topics_preserved_and_new_taggable_topics_added(self) -> None:
+        cinematic_slugs = {ep["slug"] for ep in cinematic_episodes.ALL_CINEMATIC_EPISODES}
+        for old_slug in (
+            "leave_excuse_types",
+            "office_colleague_types",
+            "appraisal_red_flags",
+            "friday_6pm_bosses",
+            "monday_5_stages",
+            "wfh_mic_unmuted_kaand",
+            "bhatija_ai_ka_chomu",
+        ):
+            self.assertIn(old_slug, cinematic_slugs)
+        for new_slug in (
+            "salary_day_sms_kaand",
+            "appraisal_5_percent_vs_exposure",
+            "monday_morning_901_trap",
+            "wfh_pajama_blazer_kaand",
+        ):
+            self.assertIn(new_slug, cinematic_slugs)
+
+        arc_slugs = {arc["slug"] for arc in episode_3d_generator.BRAINROT_ARCS}
+        for old_arc in ("aura_appraisal", "ai_boss_glitch", "chai_subscription", "wfh_goa_caught"):
+            self.assertIn(old_arc, arc_slugs)
+        for new_arc in (
+            "salary_1_tarikh_sms_arc",
+            "appraisal_5_percent_arc",
+            "monday_901_biometric_arc",
+            "wfh_shorts_camera_arc",
+        ):
+            self.assertIn(new_arc, arc_slugs)
+
+    def test_build_episode_outputs_curious_screen_title_and_cover_words(self) -> None:
+        with patch("scripts.trending_seo.fetch_live_trending_hashtags", return_value={"trending_hashtags_5h": [], "youtube_5h_raw": []}):
+            ep = episode_3d_generator.build_3d_episode(
+                day_string="2026-12-15",
+                episode_idx=len(cinematic_episodes.ALL_CINEMATIC_EPISODES) - 4,
+                root=ROOT,
+            )
+        self.assertTrue(ep.get("screen_title"))
+        words = ep.get("cover_text", "").split()
+        self.assertTrue(2 <= len(words) <= 4, f"Cover words must be 2-4 words, got: {words}")
+        self.assertTrue(all("subtitle_phrases" in s and s["subtitle_phrases"] for s in ep["shots"]))
+
+    def test_cover_picks_character_closeup_not_wide_shot(self) -> None:
+        ep = {
+            "date": "2026-12-15",
+            "slug": "salary_day_sms_kaand",
+            "title": "1 TARIKH SALARY SMS KAAND 😭",
+            "shots": [
+                {"speaker": "narrator", "camera": "wide_office", "duration": 3.5},
+                {"speaker": "bunty", "camera": "bunty_closeup", "duration": 3.0, "expr": {"bunty": "shocked"}},
+                {"speaker": "malik", "camera": "malik_closeup", "duration": 3.0, "expr": {"malik": "smug"}},
+            ],
+        }
+        pick = cover_generator.pick_closeup_cover_shot(ep)
+        self.assertNotEqual(pick["speaker"], "narrator")
+        self.assertNotIn("wide", pick["camera"])
+        self.assertGreater(pick["thumb_offset_ms"], 3500)
+
+        sample_mp4 = ROOT / "output" / "episode_3d_2026-12-09.mp4"
+        if sample_mp4.exists() and cover_generator.find_ffmpeg_optional():
+            with tempfile.TemporaryDirectory() as td:
+                out_cov = Path(td) / "test_cover.jpg"
+                cov = cover_generator.generate_reel_cover(sample_mp4, episode_json=ep, output_path=out_cov)
+                self.assertTrue(cov["cover_path"].exists())
+                with Image.open(cov["cover_path"]) as im:
+                    self.assertEqual(im.size, (1080, 1920))
+
+    def test_channel_branding_and_playlist_helpers(self) -> None:
+        about = upload_youtube.build_channel_about_text(ig_url="https://www.instagram.com/malikjipromax/")
+        self.assertIn("https://www.instagram.com/malikjipromax/", about)
+        self.assertTrue((ROOT / "branding" / "channel_banner.png").exists())
+
+        fake_yt = MagicMock()
+        fake_yt._active_scopes = {"https://www.googleapis.com/auth/youtube.force-ssl"}
+        fake_yt.channels().list().execute.return_value = {
+            "items": [{"id": "UC123", "brandingSettings": {"channel": {}, "image": {}}}]
+        }
+        fake_yt.channelBanners().insert().execute.return_value = {"url": "https://yt3.ggpht.com/banner123"}
+        fake_yt.channels().update().execute.return_value = {}
+
+        with patch("upload_youtube.get_youtube_service", return_value=fake_yt):
+            res = upload_youtube.setup_channel_branding(ig_url="https://www.instagram.com/malikjipromax/")
+        self.assertEqual(res["channel_id"], "UC123")
+        self.assertEqual(res["banner_url"], "https://yt3.ggpht.com/banner123")
+
+    def test_ig_insights_report_and_share_weighting(self) -> None:
+        fake_media = {
+            "data": [
+                {
+                    "id": "m1",
+                    "media_product_type": "REELS",
+                    "caption": "1 tarikh ko salary ki jagah ye SMS aaya 😭\n1 tarikh ko: SALARY aayi ya SMS? Comment karo\nRoz naya episode, follow karo 🔔",
+                    "timestamp": "2026-12-01T02:30:00+0000",
+                    "permalink": "https://instagram.com/reel/m1",
+                },
+                {
+                    "id": "m2",
+                    "media_product_type": "REELS",
+                    "caption": "WFH call pe camera on hua 😳\nWFH best ya OFFICE? Comment karo\nRoz naya episode, follow karo 🔔",
+                    "timestamp": "2026-12-15T02:35:00+0000",
+                    "permalink": "https://instagram.com/reel/m2",
+                },
+            ]
+        }
+
+        def fake_http(url: str, method: str = "GET", **kwargs):
+            if "/media?" in url:
+                return fake_media
+            if "/m1/insights" in url:
+                return {
+                    "data": [
+                        {"name": "views", "values": [{"value": 12000}]},
+                        {"name": "shares", "values": [{"value": 850}]},
+                        {"name": "saved", "values": [{"value": 400}]},
+                        {"name": "ig_reels_avg_watch_time", "values": [{"value": 18500}]},
+                    ]
+                }
+            if "/m2/insights" in url:
+                return {
+                    "data": [
+                        {"name": "views", "values": [{"value": 6000}]},
+                        {"name": "shares", "values": [{"value": 120}]},
+                        {"name": "saved", "values": [{"value": 80}]},
+                        {"name": "ig_reels_avg_watch_time", "values": [{"value": 14000}]},
+                    ]
+                }
+            return {}
+
+        with tempfile.TemporaryDirectory() as td, \
+             patch("upload_instagram._graph_config", return_value=("https://graph.instagram.com/v26.0", "v26.0", "123", "tok")), \
+             patch("upload_instagram._http_json", side_effect=fake_http):
+            rep = ig_insights.generate_insights_report(
+                limit=10,
+                csv_path=Path(td) / "ig.csv",
+                md_path=Path(td) / "ig.md",
+                perf_path=Path(td) / "perf.json",
+            )
+            self.assertEqual(rep["reels_count"], 2)
+            self.assertGreaterEqual(rep["span_days"], 14)
+            self.assertEqual(rep["best_slot_ist"], "08:00 IST")
+            self.assertEqual(rep["top_shared_topics"][0], "appraisal_salary")
+            self.assertTrue((Path(td) / "ig.csv").exists())
+            self.assertTrue((Path(td) / "ig.md").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

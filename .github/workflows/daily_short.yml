@@ -160,10 +160,13 @@ jobs:
             echo "has_creds=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Restore and persist episode upload history
+      - name: Restore and persist episode upload history & insights
         uses: actions/cache@v4
         with:
-          path: scenes/upload_history.json
+          path: |
+            scenes/upload_history.json
+            scenes/topic_performance.json
+            reports
           key: upload-history-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             upload-history-
@@ -183,6 +186,7 @@ jobs:
           IG_GRAPH_HOST: ${{ secrets.IG_GRAPH_HOST }}
           IG_GRAPH_VERSION: ${{ secrets.IG_GRAPH_VERSION }}
           IG_VIDEO_URL: ${{ secrets.IG_VIDEO_URL }}
+          IG_PROFILE_URL: ${{ vars.IG_PROFILE_URL || '' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IG_USERNAME: ${{ secrets.IG_USERNAME }}
           IG_PASSWORD: ${{ secrets.IG_PASSWORD }}
@@ -199,7 +203,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           HAS_CREDS: ${{ steps.yt-creds.outputs.has_creds }}
         run: |
-          ARGS=(--force --privacy "$INPUT_PRIVACY" --pin-comment --playlist)
+          ARGS=(--force --privacy "$INPUT_PRIVACY" --pin-comment --playlist --sync-insights)
           if [ "$INPUT_SCHEDULE_PEAK" = "true" ] && [ "$INPUT_PRIVACY" = "public" ]; then
             ARGS+=(--schedule-peak)
           fi
@@ -227,14 +231,16 @@ jobs:
               ARGS+=(--skip-instagram)
             fi
           fi
-          xvfb-run -a -s "-screen 0 1280x1024x24" python -u run_daily.py "${ARGS[@]}"
+          xvfb-run -a -s "-screen 0 1280x2048x24" python -u run_daily.py "${ARGS[@]}"
 
-      - name: Upload rendered Short artifact
+      - name: Upload rendered Short & custom IG cover artifact
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: malik-ji-3d-short
-          path: output/episode_3d_*.mp4
+          path: |
+            output/episode_3d_*
+            reports/ig_weekly_insights.*
           if-no-files-found: warn
           retention-days: 7
 

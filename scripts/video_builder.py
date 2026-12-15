@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-W, H = 540, 960
+W, H = 1080, 1920
 FPS = 12
 SCENE_SECONDS = 8
 TOTAL_FRAMES = FPS * SCENE_SECONDS
@@ -57,22 +57,22 @@ def draw_background(img, scene_num):
         col = (int(248 - 28*t), int(226 - 32*t), int(194 - 20*t))
         d.line((0, y, W, y), fill=col)
 
-    rounded(d, (18, 95, 522, 625), 24, (239, 214, 178), (255, 245, 225), 4)
+    rounded(d, (36, 190, 1044, 1250), 48, (239, 214, 178), (255, 245, 225), 8)
 
     # Window
-    rounded(d, (35, 130, 190, 325), 14, (140, 197, 220), (255, 255, 255), 7)
-    d.line((112, 132, 112, 323), fill=(245, 245, 235), width=6)
-    d.line((38, 228, 187, 228), fill=(245, 245, 235), width=6)
+    rounded(d, (70, 260, 380, 650), 28, (140, 197, 220), (255, 255, 255), 14)
+    d.line((224, 264, 224, 646), fill=(245, 245, 235), width=12)
+    d.line((76, 456, 374, 456), fill=(245, 245, 235), width=12)
 
     # Wall clock
-    d.ellipse((435, 130, 495, 190), fill=(255, 255, 245), outline=(90, 75, 65), width=4)
-    d.line((465, 160, 465, 140), fill=(50, 50, 50), width=4)
-    d.line((465, 160, 480, 168), fill=(50, 50, 50), width=4)
+    d.ellipse((870, 260, 990, 380), fill=(255, 255, 245), outline=(90, 75, 65), width=8)
+    d.line((930, 320, 930, 280), fill=(50, 50, 50), width=8)
+    d.line((930, 320, 960, 336), fill=(50, 50, 50), width=8)
 
     # Desk behind the characters
-    rounded(d, (10, 665, 530, 735), 14, (117, 72, 49))
-    d.rectangle((42, 715, 68, 860), fill=(91, 56, 39))
-    d.rectangle((472, 715, 498, 860), fill=(91, 56, 39))
+    rounded(d, (20, 1330, 1060, 1470), 28, (117, 72, 49))
+    d.rectangle((84, 1430, 136, 1720), fill=(91, 56, 39))
+    d.rectangle((944, 1430, 996, 1720), fill=(91, 56, 39))
 
 
 def load_character(root, speaker, target_height):
@@ -90,18 +90,18 @@ def load_character(root, speaker, target_height):
 
 
 def draw_character(img, root, speaker, center_x, bob=0, active=False):
-    target_height = 445 if active else 410
+    target_height = 890 if active else 820
     character = load_character(root, speaker, target_height)
 
     # Small vertical movement to keep the scene from looking completely static.
-    y = 245 + int(math.sin(bob) * 4)
+    y = 490 + int(math.sin(bob) * 8)
     x = center_x - character.width // 2
 
     # Soft floor shadow
     d = ImageDraw.Draw(img)
-    shadow_width = max(55, int(character.width * 0.75))
+    shadow_width = max(110, int(character.width * 0.75))
     d.ellipse(
-        (center_x - shadow_width//2, 820, center_x + shadow_width//2, 844),
+        (center_x - shadow_width//2, 1640, center_x + shadow_width//2, 1688),
         fill=(150, 125, 100)
     )
 
@@ -135,10 +135,10 @@ def make_frame(scene, frame_index, total, out_path, root):
     # All four reference characters are shown in every scene.
     # Active speaker is slightly larger and moved forward.
     positions = [
-        ("malik", 68),
-        ("bunty", 203),
-        ("shruti", 337),
-        ("chacha", 472),
+        ("malik", 136),
+        ("bunty", 406),
+        ("shruti", 674),
+        ("chacha", 944),
     ]
 
     for speaker, x in positions:
@@ -153,31 +153,35 @@ def make_frame(scene, frame_index, total, out_path, root):
 
     d = ImageDraw.Draw(img)
 
-    rounded(d, (18, 24, 522, 78), 16, (55, 42, 40))
+    # Top title banner kept safely below Reels/Shorts top UI icons
+    rounded(d, (72, 260, 1008, 368), 32, (55, 42, 40))
     d.text(
-        (34, 38),
+        (108, 290),
         f"MALIK JI PRO MAX  |  SCENE {scene['number']}/6",
-        font=font(19),
+        font=font(36),
         fill=(255, 240, 215)
     )
 
-    # Speaker label
+    # Speaker label kept cleanly inside bottom safe zone
     speaker_name = CHARACTER_NAMES.get(scene["speaker"], scene.get("speaker_name", ""))
-    rounded(d, (175, 785, 365, 825), 12, (255, 245, 220))
-    name_font = font(21)
+    rounded(d, (330, 1170, 750, 1245), 24, (255, 245, 220))
+    name_font = font(40)
     name_box = d.textbbox((0, 0), speaker_name, font=name_font)
     d.text(
-        ((W - (name_box[2] - name_box[0])) / 2, 791),
+        ((W - (name_box[2] - name_box[0])) / 2, 1184),
         speaker_name,
         font=name_font,
         fill=(55, 42, 40)
     )
 
-    # Hindi subtitle panel
-    rounded(d, (18, 860, 522, 944), 18, (20, 20, 24))
-    fnt = font(25)
-    lines = wrap_text(scene["dialogue"], fnt, 460, d)[:2]
-    line_y = 872 if len(lines) == 1 else 866
+    # Hindi subtitle panel (safe from bottom & right app UI; shows full dialogue phrases without mid-sentence cutoff)
+    rounded(d, (72, 1265, 936, 1455), 34, (20, 20, 24))
+    fnt = font(44)
+    lines = wrap_text(scene["dialogue"], fnt, 800, d)
+    if len(lines) > 3:
+        fnt = font(36)
+        lines = wrap_text(scene["dialogue"], fnt, 800, d)[:3]
+    line_y = 1320 if len(lines) == 1 else (1295 if len(lines) == 2 else 1280)
 
     for line in lines:
         bbox = d.textbbox((0, 0), line, font=fnt)
@@ -186,10 +190,10 @@ def make_frame(scene, frame_index, total, out_path, root):
             line,
             font=fnt,
             fill=(255, 255, 255),
-            stroke_width=1,
+            stroke_width=2,
             stroke_fill=(0, 0, 0)
         )
-        line_y += 33
+        line_y += 54
 
     img.convert("RGB").save(out_path, quality=93)
 

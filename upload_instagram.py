@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import subprocess
 import sys
 import time
 import urllib.error
@@ -10,13 +11,23 @@ from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from scripts.cover_generator import (
+    find_ffmpeg_optional,
+    find_ffprobe_optional,
+    generate_reel_cover,
+    pick_closeup_cover_shot,
+)
+from scripts.trending_seo import (
+    IG_FOLLOW_LINE,
+    build_instagram_caption,
+    classify_episode_topic,
+)
+
 ROOT = Path(__file__).resolve().parent
 DEFAULT_WEB_SESSION_PATH = ROOT / "ig_web_session.json"
 DEFAULT_IG_GRAPH_VERSION = "v26.0"
 _RESOLVED_IG_USER_CACHE: dict[tuple[str, str], str] = {}
-
-
-YOUTUBE_CHANNEL_URL = "https://youtube.com/@malikjipromax"
+_IG_PROFILE_CACHE_PATH = ROOT / ".cache" / "ig_profile.json"
 
 
 def load_episode_metadata(episode_json: Path) -> dict:
@@ -25,26 +36,46 @@ def load_episode_metadata(episode_json: Path) -> dict:
     return {}
 
 
+def _is_clean_ig_caption(text: str) -> bool:
+    low = (text or "").lower()
+    if not text.strip():
+        return False
+    banned = ("#reelsindia", "#hindireels", "cast:", "youtube.com", "full episodes on youtube", "follow on youtube")
+    if any(b in low for b in banned):
+        return False
+    return IG_FOLLOW_LINE.lower() in low
+
+
 def build_reel_caption(
     title: str | None = None,
     episode_json: Path = ROOT / "godot_3d" / "assets" / "episode.json",
 ) -> str:
     meta = load_episode_metadata(episode_json)
-    if not title and isinstance(meta.get("instagram_caption"), str) and meta["instagram_caption"].strip():
+    if not title and isinstance(meta.get("instagram_caption"), str) and _is_clean_ig_caption(meta["instagram_caption"]):
         return meta["instagram_caption"].strip()[:2200]
 
-    raw_title = (title or meta.get("youtube_title") or f"Malik Ji Pro Max {date.today()} 😂").strip()
-    clean_title = raw_title.replace("#Shorts", "").replace("#shorts", "").strip(" |-")
-    caption = (
-        f"{clean_title}\n\n"
-        "Aapke office mein bhi aisa Malik Ji hai kya? Apne office bestie ko tag karo! 😂👇\n"
-        "Save & Share karo apne office group mein! 🔥\n\n"
-        f"📺 Follow on YouTube for more videos: {YOUTUBE_CHANNEL_URL} (Link in bio 🔗)\n"
-        "🏢 Malik Ji Pro Max Pvt. Ltd. — Roz subah 8 baje naya 3D Hindi office drama!\n"
-        "Cast: Malik Ji (Boss) | Kajal (PA) | Monty (HR) | Bunty | Goli | Shruti | Chacha Ji\n\n"
-        "#MalikJiProMax #HindiReels #OfficeComedy #CorporateMemes #DesiComedy #ReelsIndia"
+    hook_source = (
+        title
+        or meta.get("screen_title")
+        or meta.get("youtube_title")
+        or meta.get("title")
+        or f"1 tarikh ko salary ki jagah ye SMS aaya 😭"
     )
-    return caption[:2200]
+    topic_info = classify_episode_topic(
+        title=str(meta.get("title", "")),
+        yt_title=str(hook_source),
+        slug=str(meta.get("slug", "")),
+        shots=meta.get("shots") or [],
+        notice_board=str(meta.get("notice_board", "")),
+        laptop_chat=meta.get("laptop_chat") if isinstance(meta.get("laptop_chat"), dict) else None,
+    )
+    primary = topic_info["primary"]
+    question = str(meta.get("ig_question") or primary.get("cta") or "Hike mila: 5% ya EXPOSURE? Comment karo 💸")
+    return build_instagram_caption(
+        hook_line=str(hook_source),
+        question_line=question,
+        topic_id=str(primary.get("id", "")),
+    )
 
 
 def has_graph_api_credentials() -> bool:
@@ -84,6 +115,27 @@ def _graph_config() -> tuple[str, str, str, str]:
     return base, version, user_id, token
 
 
+def _cache_ig_profile(username: str, user_id: str = "") -> None:
+    clean_user = str(username or "").strip().lstrip("@")
+    if not clean_user:
+        return
+    try:
+        _IG_PROFILE_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        _IG_PROFILE_CACHE_PATH.write_text(
+            json.dumps(
+                {
+                    "username": clean_user,
+                    "user_id": user_id,
+                    "profile_url": f"https://www.instagram.com/{clean_user}/",
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+    except Exception:
+        pass
+
+
 def _resolve_ig_login_user_id(base: str, token: str, configured_user_id: str = "") -> str:
     """Resolve the numeric professional account user_id for graph.instagram.com tokens."""
     cache_key = (base, token[-12:])
@@ -95,6 +147,8 @@ def _resolve_ig_login_user_id(base: str, token: str, configured_user_id: str = "
         resolved_id = str(me.get("user_id") or me.get("id") or "").strip()
         if resolved_id:
             username = str(me.get("username", "")).strip()
+            if username:
+                _cache_ig_profile(username, resolved_id)
             if configured_user_id and configured_user_id != resolved_id:
                 print(
                     f"[Instagram] Using token account @{username or '?'} (user_id={resolved_id}) "
@@ -148,9 +202,13 @@ def check_graph_credentials() -> dict:
     base, _version, user_id, token = _graph_config()
     if "graph.instagram.com" in base:
         query = urllib.parse.urlencode({"fields": "id,user_id,username", "access_token": token})
-        return _http_json(f"{base}/me?{query}", method="GET", timeout=30)
-    query = urllib.parse.urlencode({"fields": "id,username", "access_token": token})
-    return _http_json(f"{base}/{user_id}?{query}", method="GET", timeout=30)
+        res = _http_json(f"{base}/me?{query}", method="GET", timeout=30)
+    else:
+        query = urllib.parse.urlencode({"fields": "id,username", "access_token": token})
+        res = _http_json(f"{base}/{user_id}?{query}", method="GET", timeout=30)
+    if res.get("username"):
+        _cache_ig_profile(str(res["username"]), str(res.get("user_id") or res.get("id") or user_id))
+    return res
 
 
 def has_reel_uploaded_today(tz_offset_hours: float = 5.5) -> bool:
@@ -187,13 +245,100 @@ def refresh_graph_token() -> dict:
     return _http_json(f"https://graph.instagram.com/refresh_access_token?{query}", method="GET", timeout=30)
 
 
+def _ensure_1080x1920_mp4(video_path: Path) -> Path:
+    """Ensure uploaded Reel MP4 is at least 1080x1920 (upscaling 540x960 legacy files cleanly)."""
+    ffmpeg_exe = find_ffmpeg_optional()
+    ffprobe_exe = find_ffprobe_optional(ffmpeg_exe)
+    if not (ffmpeg_exe and ffprobe_exe):
+        return video_path
+    try:
+        probe = subprocess.run(
+            [
+                ffprobe_exe,
+                "-v",
+                "error",
+                "-select_streams",
+                "v:0",
+                "-show_entries",
+                "stream=width,height",
+                "-of",
+                "csv=p=0:s=x",
+                str(video_path),
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        raw_dim = probe.stdout.strip().splitlines()[0].strip()
+        w_str, h_str = raw_dim.split("x", 1)
+        w, h = int(w_str), int(h_str)
+        if w >= 1080 and h >= 1920:
+            print(f"[Instagram] Verified Reel export resolution: {w}x{h}.", flush=True)
+            return video_path
+        print(f"[Instagram] Source video is {w}x{h}; upscaling to 1080x1920 before upload...", flush=True)
+        out_dir = ROOT / ".cache"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        hd_path = out_dir / f"{video_path.stem}_1080x1920.mp4"
+        subprocess.run(
+            [
+                ffmpeg_exe,
+                "-y",
+                "-i",
+                str(video_path),
+                "-vf",
+                "scale=1080:1920:flags=lanczos,setsar=1,format=yuv420p",
+                "-c:v",
+                "libx264",
+                "-preset",
+                "faster",
+                "-crf",
+                "20",
+                "-maxrate",
+                "6000k",
+                "-bufsize",
+                "12000k",
+                "-c:a",
+                "copy",
+                "-movflags",
+                "+faststart",
+                str(hd_path),
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        return hd_path if hd_path.exists() else video_path
+    except Exception:
+        return video_path
+
+
+def _resolve_cover_and_offset(video_path: Path, episode_json: Path) -> tuple[Path | None, int]:
+    meta = load_episode_metadata(episode_json)
+    shot_pick = pick_closeup_cover_shot(meta)
+    thumb_offset_ms = int(shot_pick.get("thumb_offset_ms") or 3500)
+    expected_cover = video_path.with_name(f"{video_path.stem}_cover.jpg")
+    if expected_cover.exists():
+        return expected_cover, thumb_offset_ms
+    try:
+        cov = generate_reel_cover(video_path=video_path, episode_json=meta or None, output_path=expected_cover)
+        print(
+            f"[Instagram] Generated custom closeup cover: {cov['cover_path'].name} "
+            f"({cov['speaker']} @ {cov['timestamp_sec']}s -> '{cov['cover_words']}').",
+            flush=True,
+        )
+        return cov["cover_path"], int(cov.get("thumb_offset_ms") or thumb_offset_ms)
+    except Exception as exc:
+        print(f"[Instagram] Custom cover image skipped ({exc}); using closeup thumb_offset={thumb_offset_ms}ms.", flush=True)
+        return None, thumb_offset_ms
+
+
 @contextmanager
-def _github_temp_release_video(video_path: Path):
-    """Upload MP4 to a temporary public GitHub Release asset so graph.instagram.com can fetch video_url."""
+def _github_temp_release_video(video_path: Path, cover_path: Path | None = None):
+    """Upload MP4 (and optional custom cover JPG) to a temporary public GitHub Release asset."""
     gh_token = os.environ.get("GITHUB_TOKEN", "").strip()
     gh_repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
     if not (gh_token and gh_repo):
-        yield None
+        yield None, None
         return
 
     gh_headers = {
@@ -210,10 +355,10 @@ def _github_temp_release_video(video_path: Path):
             timeout=30,
         )
         if repo_info.get("private", True):
-            yield None
+            yield None, None
             return
     except Exception:
-        yield None
+        yield None, None
         return
 
     tag = f"ig-tmp-{int(time.time())}"
@@ -230,7 +375,7 @@ def _github_temp_release_video(video_path: Path):
         release_id = str(rel.get("id", "")).strip()
         upload_url = str(rel.get("upload_url", "")).split("{", 1)[0]
         if not (release_id and upload_url):
-            yield None
+            yield None, None
             return
 
         video_bytes = video_path.read_bytes()
@@ -244,7 +389,21 @@ def _github_temp_release_video(video_path: Path):
             headers={**gh_headers, "Content-Type": "video/mp4"},
             timeout=300,
         )
-        yield str(asset.get("browser_download_url", "")).strip() or None
+        cover_url: str | None = None
+        if cover_path and cover_path.exists():
+            try:
+                cov_name = urllib.parse.quote(cover_path.name)
+                cov_asset = _http_json(
+                    f"{upload_url}?name={cov_name}",
+                    method="POST",
+                    raw_bytes=cover_path.read_bytes(),
+                    headers={**gh_headers, "Content-Type": "image/jpeg"},
+                    timeout=120,
+                )
+                cover_url = str(cov_asset.get("browser_download_url", "")).strip() or None
+            except Exception as cov_exc:
+                print(f"[Instagram] Warning: cover upload to temp release failed ({cov_exc}).", flush=True)
+        yield (str(asset.get("browser_download_url", "")).strip() or None), cover_url
     finally:
         if release_id:
             try:
@@ -271,14 +430,18 @@ def _upload_via_graph_api(
     video_path: Path,
     caption: str,
     video_url: str | None = None,
+    cover_path: Path | None = None,
+    cover_url: str | None = None,
+    thumb_offset_ms: int = 3500,
 ) -> str:
     """Publish a Reel via the official Instagram Graph API (video_url or resumable binary upload)."""
     base, version, user_id, token = _graph_config()
     public_url = (video_url or os.environ.get("IG_VIDEO_URL", "")).strip()
+    public_cover_url = (cover_url or os.environ.get("IG_COVER_URL", "")).strip() or None
     is_ig_login_host = base.startswith("https://graph.instagram.com/")
 
     if not public_url and is_ig_login_host:
-        with _github_temp_release_video(video_path) as temp_url:
+        with _github_temp_release_video(video_path, cover_path=cover_path) as (temp_url, temp_cover_url):
             if temp_url:
                 return _publish_graph_container_from_url(
                     base=base,
@@ -286,6 +449,8 @@ def _upload_via_graph_api(
                     token=token,
                     public_url=temp_url,
                     caption=caption,
+                    cover_url=public_cover_url or temp_cover_url,
+                    thumb_offset_ms=thumb_offset_ms,
                 )
 
     if public_url:
@@ -295,21 +460,27 @@ def _upload_via_graph_api(
             token=token,
             public_url=public_url,
             caption=caption,
+            cover_url=public_cover_url,
+            thumb_offset_ms=thumb_offset_ms,
         )
 
     print(f"Initializing Instagram Graph API resumable Reel upload ({base})...", flush=True)
+    form_data = {
+        "media_type": "REELS",
+        "upload_type": "resumable",
+        "caption": caption,
+        "share_to_feed": "true",
+        "access_token": token,
+    }
+    if public_cover_url:
+        form_data["cover_url"] = public_cover_url
+    else:
+        form_data["thumb_offset"] = str(max(0, int(thumb_offset_ms)))
     try:
         container = _http_json(
             f"{base}/{user_id}/media",
             method="POST",
-            form_data={
-                "media_type": "REELS",
-                "upload_type": "resumable",
-                "caption": caption,
-                "share_to_feed": "true",
-                "thumb_offset": "2500",
-                "access_token": token,
-            },
+            form_data=form_data,
         )
     except RuntimeError as exc:
         raise RuntimeError(
@@ -350,20 +521,38 @@ def _publish_graph_container_from_url(
     token: str,
     public_url: str,
     caption: str,
+    cover_url: str | None = None,
+    thumb_offset_ms: int = 3500,
 ) -> str:
     print(f"Creating Instagram Reel container from video_url ({base})...", flush=True)
-    container = _http_json(
-        f"{base}/{user_id}/media",
-        method="POST",
-        form_data={
-            "media_type": "REELS",
-            "video_url": public_url,
-            "caption": caption,
-            "share_to_feed": "true",
-            "thumb_offset": "2500",
-            "access_token": token,
-        },
-    )
+    base_form = {
+        "media_type": "REELS",
+        "video_url": public_url,
+        "caption": caption,
+        "share_to_feed": "true",
+        "access_token": token,
+    }
+    if cover_url:
+        try:
+            container = _http_json(
+                f"{base}/{user_id}/media",
+                method="POST",
+                form_data={**base_form, "cover_url": cover_url},
+            )
+            print("[Instagram] Attached custom character closeup cover_url.", flush=True)
+        except RuntimeError as cov_exc:
+            print(f"[Instagram] cover_url rejected ({cov_exc}); falling back to closeup thumb_offset={thumb_offset_ms}ms.", flush=True)
+            container = _http_json(
+                f"{base}/{user_id}/media",
+                method="POST",
+                form_data={**base_form, "thumb_offset": str(max(0, int(thumb_offset_ms)))},
+            )
+    else:
+        container = _http_json(
+            f"{base}/{user_id}/media",
+            method="POST",
+            form_data={**base_form, "thumb_offset": str(max(0, int(thumb_offset_ms)))},
+        )
     container_id = str(container.get("id", "")).strip()
     if not container_id:
         raise RuntimeError(f"No container id returned by Instagram Graph API: {container}")
@@ -617,6 +806,7 @@ def _upload_via_playwright(
     caption: str,
     session_path: Path = DEFAULT_WEB_SESSION_PATH,
     headless: bool | None = None,
+    cover_path: Path | None = None,
 ) -> str:
     with open_instagram_web_page(session_path=session_path, headless=headless) as (page, _ctx):
         print(f"Uploading {video_path.name} to Instagram Reels via Web...", flush=True)
@@ -694,6 +884,26 @@ def _upload_via_playwright(
             raise RuntimeError("Could not advance past Instagram crop step ('Next').")
         time.sleep(2.5)
 
+        if cover_path and cover_path.exists():
+            try:
+                if _click_if_visible(
+                    page,
+                    [
+                        "div[role='dialog'] button:has-text('Select from computer')",
+                        "div[role='dialog'] span:text-is('Select from computer')",
+                        "div[role='dialog'] button:has-text('Edit cover')",
+                    ],
+                    timeout_ms=2000,
+                ):
+                    time.sleep(0.8)
+                    cov_input = page.locator("div[role='dialog'] input[type='file']").first
+                    if cov_input.count() > 0:
+                        cov_input.set_input_files(str(cover_path.resolve()))
+                        print(f"[Instagram] Attached custom cover via Web UI: {cover_path.name}", flush=True)
+                        time.sleep(1.5)
+            except Exception:
+                pass
+
         _click_if_visible(page, next_selectors, timeout_ms=6000)
         time.sleep(2.0)
 
@@ -738,6 +948,7 @@ def upload_reel(
     session_path: Path = DEFAULT_WEB_SESSION_PATH,
     headless: bool | None = None,
     video_url: str | None = None,
+    cover_url: str | None = None,
 ) -> str:
     if not video_path.exists():
         raise FileNotFoundError(f"Video file not found: {video_path}")
@@ -747,11 +958,26 @@ def upload_reel(
             "(or legacy IG_WEB_SESSION_JSON / IG_USERNAME & IG_PASSWORD)."
         )
 
+    upload_video_path = _ensure_1080x1920_mp4(video_path)
+    cover_path, thumb_offset_ms = _resolve_cover_and_offset(upload_video_path, episode_json)
     final_caption = caption or build_reel_caption(title=title, episode_json=episode_json)
     if has_graph_api_credentials():
-        media_id = _upload_via_graph_api(video_path, final_caption, video_url=video_url)
+        media_id = _upload_via_graph_api(
+            upload_video_path,
+            final_caption,
+            video_url=video_url,
+            cover_path=cover_path,
+            cover_url=cover_url,
+            thumb_offset_ms=thumb_offset_ms,
+        )
     else:
-        media_id = _upload_via_playwright(video_path, final_caption, session_path=session_path, headless=headless)
+        media_id = _upload_via_playwright(
+            upload_video_path,
+            final_caption,
+            session_path=session_path,
+            headless=headless,
+            cover_path=cover_path,
+        )
 
     meta = load_episode_metadata(episode_json)
     if meta:
@@ -792,8 +1018,13 @@ def main() -> None:
     parser.add_argument("--title", default=None, help="Optional title used to build caption")
     parser.add_argument("--caption", default=None, help="Override full Instagram Reel caption")
     parser.add_argument("--video-url", default=None, help="Optional public MP4 URL for Graph API upload")
+    parser.add_argument("--cover-url", default=None, help="Optional public JPEG cover URL for Graph API upload")
     parser.add_argument("--check-graph", action="store_true", help="Verify IG_USER_ID and IG_ACCESS_TOKEN only")
     parser.add_argument("--refresh-token", action="store_true", help="Refresh long-lived IG_ACCESS_TOKEN")
+    parser.add_argument("--insights-report", action="store_true", help="Fetch weekly/2-week IG Reels Insights & update topic weights")
+    parser.add_argument("--insights-limit", type=int, default=30, help="Number of recent Reels to include in Insights report")
+    parser.add_argument("--reply-comments", action="store_true", help="Reply to unanswered comments on Reels posted in the first ~90 mins")
+    parser.add_argument("--dry-run", action="store_true", help="Preview replies without posting")
     parser.add_argument("--headless", action="store_true", help="Run Chromium headless")
     parser.add_argument("--login-only", action="store_true", help="Login and save ig_web_session.json only")
     parser.add_argument(
@@ -814,6 +1045,23 @@ def main() -> None:
             print(json.dumps(refreshed, indent=2))
             return
 
+        if args.insights_report:
+            from scripts.ig_insights import generate_insights_report
+
+            rep = generate_insights_report(limit=args.insights_limit)
+            print(
+                f"Insights saved ({rep['reels_count']} Reels, {rep['span_days']}d span, "
+                f"best slot={rep['best_slot_ist']}):\n  CSV: {rep['csv_path']}\n  MD : {rep['md_path']}"
+            )
+            return
+
+        if args.reply_comments:
+            from scripts.ig_insights import reply_first_hour_comments
+
+            cnt = reply_first_hour_comments(dry_run=args.dry_run)
+            print(f"Processed {cnt} first-hour Instagram comment reply(s).")
+            return
+
         if args.login_only:
             with open_instagram_web_page(
                 headless=True if args.headless else None,
@@ -831,6 +1079,7 @@ def main() -> None:
             title=args.title,
             headless=True if args.headless else None,
             video_url=args.video_url,
+            cover_url=args.cover_url,
         )
     except Exception as exc:
         print(f"\nINSTAGRAM ERROR: {exc}", file=sys.stderr)

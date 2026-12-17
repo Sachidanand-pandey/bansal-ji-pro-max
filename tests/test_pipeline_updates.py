@@ -17,7 +17,7 @@ if str(ROOT) not in sys.path:
 import render_3d_short
 import upload_instagram
 import upload_youtube
-from scripts import cinematic_episodes, cover_generator, episode_3d_generator, ig_insights, shorts_algorithm, trending_seo, video_builder
+from scripts import cinematic_episodes, cover_generator, episode_3d_generator, ig_insights, natural_voice, shorts_algorithm, trending_seo, video_builder
 
 
 class PipelineUpdatesTest(unittest.TestCase):
@@ -348,8 +348,11 @@ class PipelineUpdatesTest(unittest.TestCase):
                         "bgm_mood": "chaos",
                         "location": "office",
                         "shots": [
-                            {"speaker": "goli", "text": "Malik ka bhatija AI ka C... matlab AI ka chomu hai!"}
-                            for _ in range(6)
+                            {
+                                "speaker": ("goli" if i % 2 == 0 else "bunty"),
+                                "text": "Malik ka bhatija AI ka C... matlab AI ka chomu nikla yaar!",
+                            }
+                            for i in range(6)
                         ],
                     })
                 }
@@ -359,6 +362,81 @@ class PipelineUpdatesTest(unittest.TestCase):
              patch("scripts.episode_3d_generator._http_post_json", return_value=fake_ai_payload):
             rejected = episode_3d_generator._try_generate_ai_episode("2026-12-18", recent_titles=recent)
         self.assertIsNone(rejected)
+
+    def test_rejects_broken_all_narrator_or_empty_ai_script(self) -> None:
+        broken_payload = {
+            "choices": [{
+                "message": {
+                    "content": json.dumps({
+                        "title": "WFH BUFFET SCAM",
+                        "youtube_title": "WFH Buffet Scam #Shorts",
+                        "shots": [{"speaker": "narrator", "text": "..."} for _ in range(10)],
+                    })
+                }
+            }]
+        }
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "", "GROQ_API_KEY": "fake-key", "OPENAI_API_KEY": ""}, clear=False), \
+             patch("scripts.episode_3d_generator._http_post_json", return_value=broken_payload):
+            self.assertIsNone(episode_3d_generator._try_generate_ai_episode("2026-12-18", recent_titles=[]))
+
+        # Speaker alias & dialogue key normalization
+        shot = episode_3d_generator._resolve_shot({"speaker": "Malik Ji", "dialogue": "Sab log subah 6 baje call pe aao!"}, 1)
+        self.assertEqual(shot["speaker"], "malik")
+        self.assertIn("6 baje call", shot["text"])
+
+    def test_silent_ai_tts_triggers_edge_tts_fallback(self) -> None:
+        import asyncio
+        import subprocess
+
+        ff = shorts_algorithm._find_ffmpeg_optional()
+        if not ff:
+            return
+        with tempfile.TemporaryDirectory() as td:
+            silent_mp3 = Path(td) / "silent.mp3"
+            subprocess.run(
+                [ff, "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-t", "1.0", "-c:a", "libmp3lame", str(silent_mp3)],
+                check=True,
+            )
+            self.assertFalse(natural_voice._is_valid_speech_audio(silent_mp3, "Bhai ye toh bahut galat hua boss ke saath!"))
+
+            audible_mp3 = Path(td) / "audible.mp3"
+            subprocess.run(
+                [ff, "-y", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000", "-t", "1.2", "-c:a", "libmp3lame", str(audible_mp3)],
+                check=True,
+            )
+            self.assertTrue(natural_voice._is_valid_speech_audio(audible_mp3, "Bhai ye toh bahut galat hua boss!"))
+
+            out_mp3 = Path(td) / "out.mp3"
+
+            def fake_silent_gemini(_text, _sp, p, _hint=""):
+                p.write_bytes(silent_mp3.read_bytes())
+                return "GeminiTTS:Achird"
+
+            class FakeCommunicate:
+                def __init__(self, text, voice, rate="+0%", pitch="+0Hz"):
+                    self.text = text
+                    self.voice = voice
+
+                async def save(self, path: str) -> None:
+                    Path(path).write_bytes(audible_mp3.read_bytes())
+
+            with patch.dict(os.environ, {"GEMINI_API_KEY": "fake-gem", "SARVAM_API_KEY": "", "OPENAI_API_KEY": "", "ELEVENLABS_API_KEY": ""}, clear=False), \
+                 patch("scripts.natural_voice._try_gemini_tts", side_effect=fake_silent_gemini), \
+                 patch("scripts.natural_voice.edge_tts.Communicate", FakeCommunicate):
+                used = asyncio.run(
+                    natural_voice.synthesize_natural_voice(
+                        voice_text="भाई ये तो बहुत ग़लत हुआ!",
+                        edge_voice="hi-IN-MadhurNeural",
+                        rate="+4%",
+                        pitch="+0Hz",
+                        out_path=out_mp3,
+                        speaker_id="bunty",
+                        hinglish_text="Bhai ye toh bahut galat hua!",
+                    )
+                )
+            self.assertIn("hi-IN-MadhurNeural", used)
+            self.assertTrue(out_mp3.exists())
+            self.assertEqual(natural_voice._prepare_natural_tts_text("..."), "")
 
 
 if __name__ == "__main__":

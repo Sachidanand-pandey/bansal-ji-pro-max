@@ -157,6 +157,48 @@ def polish_voice_audio(
     return False
 
 
+def _is_valid_speech_audio(audio_path: Path, spoken_text: str = "") -> bool:
+    """Verify synthesized MP3 actually contains audible non-empty speech (guards against silent API outputs)."""
+    if not audio_path.exists() or audio_path.stat().st_size <= 800:
+        return False
+    ffmpeg = _find_ffmpeg_optional()
+    if not ffmpeg:
+        return True
+    try:
+        proc = subprocess.run(
+            [ffmpeg, "-loglevel", "error", "-i", str(audio_path), "-f", "s16le", "-ac", "1", "-ar", "8000", "-"],
+            capture_output=True,
+            check=True,
+            timeout=15,
+        )
+    except Exception:
+        return False
+    raw = proc.stdout
+    total_samples = len(raw) // 2
+    if total_samples < 3200:  # < 0.40s total audio
+        return False
+    word_cnt = len(re.findall(r"[A-Za-z0-9\u0900-\u097F]+", spoken_text or ""))
+    if word_cnt >= 4 and total_samples < 5600:  # >=4 spoken words cannot take < 0.70s
+        return False
+    import struct
+
+    step = 400  # 50ms slices @ 8kHz
+    peak = 0
+    active_slices = 0
+    for start in range(0, total_samples * 2, step * 2):
+        chunk_bytes = raw[start : start + step * 2]
+        if len(chunk_bytes) < 40:
+            continue
+        cnt = len(chunk_bytes) // 2
+        vals = struct.unpack(f"<{cnt}h", chunk_bytes[: cnt * 2])
+        slice_max = max(abs(v) for v in vals)
+        if slice_max > peak:
+            peak = slice_max
+        if slice_max >= 500:
+            active_slices += 1
+    return peak >= 500 and active_slices >= 2
+
+
 def _convert_raw_to_mp3(raw_path: Path, out_mp3: Path, is_pcm_s16le: bool = False, sample_rate: int = 24000) -> bool:
     ffmpeg = _find_ffmpeg_optional()
     if not ffmpeg or not raw_path.exists() or raw_path.stat().st_size == 0:
@@ -295,17 +337,12 @@ def _thinking_config_variants(model: str) -> list[dict | None]:
 
 
 def _order_text_candidates(discovered: list[str], max_models: int) -> list[str]:
-    """Put last-working model first, newest Flash second, then proven 2.5 fallbacks before extra 3.x."""
+    """Put last-working model first, newest Flash second, then active fallbacks (no hardcoded 404 models when live list exists)."""
     pool = list(discovered[:max_models])
-    for fast_fb in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
-        if fast_fb not in pool:
-            pool.append(fast_fb)
-
     prioritized: list[str] = []
     if _LAST_WORKING_TEXT_MODEL and _LAST_WORKING_TEXT_MODEL not in _UNHEALTHY_TEXT_MODELS:
         prioritized.append(_LAST_WORKING_TEXT_MODEL)
 
-    # Try at most one untested 3.x model before falling straight back to proven 2.5-flash
     head_3x = [m for m in pool if _gemini_model_version(m) >= 3.0 and m not in _UNHEALTHY_TEXT_MODELS]
     if head_3x and head_3x[0] not in prioritized:
         prioritized.append(head_3x[0])
@@ -432,7 +469,8 @@ def discover_gemini_models(api_key: str, kind: str = "text") -> list[str]:
     discovered.sort(key=lambda n: _gemini_model_rank(n, kind), reverse=True)
     merged: list[str] = []
     seen: set[str] = set()
-    for name in [*discovered, *defaults]:
+    pool_order = discovered if discovered else defaults
+    for name in [*pool_order, *(defaults if not discovered else [])]:
         if name not in seen:
             seen.add(name)
             merged.append(name)
@@ -485,26 +523,38 @@ def _try_gemini_tts(text: str, speaker_id: str, out_path: Path, emotion_hint: st
                 )
                 with urllib.request.urlopen(req, timeout=30) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
-                inline = data["candidates"][0]["content"]["parts"][0]["inlineData"]
+                parts = data["candidates"][0]["content"].get("parts") or []
+                inline = next(
+                    (p["inlineData"] for p in parts if isinstance(p, dict) and isinstance(p.get("inlineData"), dict) and p["inlineData"].get("data")),
+                    None,
+                )
+                if not inline:
+                    raise KeyError("inlineData")
                 audio_bytes = base64.b64decode(inline["data"])
                 mime = str(inline.get("mimeType", "")).lower()
+                converted_ok = False
                 if "mpeg" in mime or "mp3" in mime:
                     out_path.write_bytes(audio_bytes)
+                    converted_ok = out_path.exists() and out_path.stat().st_size > 800
+                else:
+                    raw_pcm.write_bytes(audio_bytes)
+                    sr = 24000
+                    if "rate=" in mime:
+                        try:
+                            sr = int(mime.split("rate=")[1].split(";")[0].strip())
+                        except Exception:
+                            sr = 24000
+                    converted_ok = _convert_raw_to_mp3(
+                        raw_pcm,
+                        out_path,
+                        is_pcm_s16le=("pcm" in mime or "l16" in mime),
+                        sample_rate=sr,
+                    )
+                if converted_ok and _is_valid_speech_audio(out_path, text):
                     return f"GeminiTTS:{voice_name}"
-                raw_pcm.write_bytes(audio_bytes)
-                sr = 24000
-                if "rate=" in mime:
-                    try:
-                        sr = int(mime.split("rate=")[1].split(";")[0].strip())
-                    except Exception:
-                        sr = 24000
-                if _convert_raw_to_mp3(
-                    raw_pcm,
-                    out_path,
-                    is_pcm_s16le=("pcm" in mime or "l16" in mime),
-                    sample_rate=sr,
-                ):
-                    return f"GeminiTTS:{voice_name}"
+                if out_path.exists():
+                    out_path.unlink(missing_ok=True)
+                print(f"  [Voice] Gemini TTS ({model}) produced silent/clipped audio; trying next TTS model...")
                 _TTS_COOLDOWN_UNTIL[model] = time.monotonic() + 20.0
                 return None
             except urllib.error.HTTPError as exc:
@@ -655,7 +705,10 @@ def _try_elevenlabs_tts(text: str, speaker_id: str, out_path: Path) -> str | Non
 
 def _prepare_natural_tts_text(raw_text: str) -> str:
     clean = " ".join(str(raw_text or "").split()).strip()
-    return re.sub(r"\s*\.{3,}\s*", ", ", clean)
+    clean = re.sub(r"\s*\.{3,}\s*", ", ", clean).strip(" ,;:-")
+    if not re.search(r"[A-Za-z0-9\u0900-\u097F]", clean):
+        return ""
+    return clean
 
 
 async def synthesize_natural_voice(
@@ -673,32 +726,29 @@ async def synthesize_natural_voice(
     """Synthesize conversational Indian speech via Sarvam/ElevenLabs/OpenAI/Gemini or Edge-TTS."""
     chosen_provider = (provider or os.environ.get("TTS_PROVIDER", "auto")).strip().lower()
     # Human-level AI models sound far more authentic on natural Hinglish text; Edge-TTS hi-IN needs Devanagari.
-    ai_text = _prepare_natural_tts_text(hinglish_text or voice_text)
-    edge_text = _prepare_natural_tts_text(voice_text or hinglish_text)
+    ai_text = _prepare_natural_tts_text(hinglish_text or voice_text) or _prepare_natural_tts_text(voice_text)
+    edge_text = _prepare_natural_tts_text(voice_text or hinglish_text) or _prepare_natural_tts_text(hinglish_text)
+    if not ai_text:
+        ai_text = "Are wah, office mein naya kaand ho gaya!"
+    if not edge_text:
+        edge_text = "अरे वाह, ऑफ़िस में नया कांड हो गया!"
 
-    if chosen_provider in ("auto", "sarvam") and os.environ.get("SARVAM_API_KEY"):
-        used = await asyncio.to_thread(_try_sarvam_tts, ai_text, speaker_id, out_path)
-        if used:
-            polish_voice_audio(out_path, speaker_id=speaker_id, apply_de_robot_eq=False)
-            return used
-
-    if chosen_provider in ("auto", "elevenlabs") and os.environ.get("ELEVENLABS_API_KEY"):
-        used = await asyncio.to_thread(_try_elevenlabs_tts, ai_text, speaker_id, out_path)
-        if used:
-            polish_voice_audio(out_path, speaker_id=speaker_id, apply_de_robot_eq=False)
-            return used
-
-    if chosen_provider in ("auto", "openai") and os.environ.get("OPENAI_API_KEY"):
-        used = await asyncio.to_thread(_try_openai_tts, ai_text, speaker_id, out_path, emotion_hint)
-        if used:
-            polish_voice_audio(out_path, speaker_id=speaker_id, apply_de_robot_eq=False)
-            return used
-
-    if chosen_provider in ("auto", "gemini") and os.environ.get("GEMINI_API_KEY"):
-        used = await asyncio.to_thread(_try_gemini_tts, ai_text, speaker_id, out_path, emotion_hint)
-        if used:
-            polish_voice_audio(out_path, speaker_id=speaker_id, apply_de_robot_eq=False)
-            return used
+    for env_key, fn_call, apply_eq in (
+        ("SARVAM_API_KEY", lambda: _try_sarvam_tts(ai_text, speaker_id, out_path), False),
+        ("ELEVENLABS_API_KEY", lambda: _try_elevenlabs_tts(ai_text, speaker_id, out_path), False),
+        ("OPENAI_API_KEY", lambda: _try_openai_tts(ai_text, speaker_id, out_path, emotion_hint), False),
+        ("GEMINI_API_KEY", lambda: _try_gemini_tts(ai_text, speaker_id, out_path, emotion_hint), False),
+    ):
+        prov_name = env_key.split("_")[0].lower()
+        if chosen_provider in ("auto", prov_name) and os.environ.get(env_key):
+            used = await asyncio.to_thread(fn_call)
+            if used:
+                polish_voice_audio(out_path, speaker_id=speaker_id, apply_de_robot_eq=apply_eq)
+                if _is_valid_speech_audio(out_path, ai_text):
+                    return used
+                print(f"  [Voice] {used} post-polish audio silent/invalid; falling back to Edge-TTS...")
+                if out_path.exists():
+                    out_path.unlink(missing_ok=True)
 
     # Free fallback: Studio-warmed Edge-TTS
     last_exc: Exception | None = None

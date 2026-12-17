@@ -2763,13 +2763,18 @@ def _resolve_shot(
     default_location: str = "office",
 ) -> dict:
     dyn = dynamic_chars or {}
-    raw_speaker = str(raw_shot.get("speaker", "narrator")).strip()
-    speaker = raw_speaker.lower()
+    raw_speaker = str(
+        raw_shot.get("speaker")
+        or raw_shot.get("character")
+        or raw_shot.get("char")
+        or "narrator"
+    ).strip()
+    speaker_low = raw_speaker.lower()
+    speaker = _SPEAKER_ALIAS_MAP.get(speaker_low, speaker_low)
     if speaker not in SPEAKER_STYLE and speaker not in dyn:
         norm_sp = _normalize_char_id(raw_speaker)
-        if norm_sp in dyn:
-            speaker = norm_sp
-        else:
+        speaker = _SPEAKER_ALIAS_MAP.get(norm_sp, norm_sp)
+        if speaker not in SPEAKER_STYLE and speaker not in dyn:
             speaker = "narrator"
 
     style = SPEAKER_STYLE.get(speaker) or dyn.get(speaker) or SPEAKER_STYLE["narrator"]
@@ -2814,8 +2819,14 @@ def _resolve_shot(
         else:
             cam = CAMERA_PRESETS.get(cam_name, CAMERA_PRESETS["wide_office"])
 
-    text = str(raw_shot.get("text", "")).strip() or "..."
-    voice_text = str(raw_shot.get("voice_text", text)).strip() or text
+    text = str(
+        raw_shot.get("text")
+        or raw_shot.get("dialogue")
+        or raw_shot.get("line")
+        or raw_shot.get("caption")
+        or ""
+    ).strip() or "..."
+    voice_text = str(raw_shot.get("voice_text") or text).strip() or text
     words = len(text.split())
     fallback_duration = max(1.6, min(4.0, 0.85 + words * 0.21))
 
@@ -3378,7 +3389,7 @@ def _try_generate_ai_episode(
                     temperature=1.0,
                     max_output_tokens=2400,
                     response_mime_type="application/json",
-                    timeout=18,
+                    timeout=25,
                     explicit_model=os.environ.get("GEMINI_MODEL", "").strip(),
                     max_models=6,
                     log_prefix="[Story]",
@@ -3419,6 +3430,30 @@ def _try_generate_ai_episode(
         if not parsed or not isinstance(parsed.get("shots"), list) or len(parsed["shots"]) < 5:
             return None
         parsed = _sanitize_malik_branding(parsed)
+        valid_shots: list[dict] = []
+        non_narrator_speakers: set[str] = set()
+        total_spoken_words = 0
+        for rs in parsed["shots"]:
+            if not isinstance(rs, dict):
+                continue
+            sp_raw = str(rs.get("speaker") or rs.get("character") or rs.get("char") or "narrator").strip()
+            sp_low = _SPEAKER_ALIAS_MAP.get(sp_raw.lower(), _normalize_char_id(sp_raw))
+            txt = str(rs.get("text") or rs.get("dialogue") or rs.get("line") or "").strip()
+            word_tokens = re.findall(r"[A-Za-z0-9\u0900-\u097F]+", txt)
+            if len(word_tokens) >= 3:
+                rs["speaker"] = sp_low if sp_low in SPEAKER_STYLE else sp_raw
+                rs["text"] = txt
+                valid_shots.append(rs)
+                total_spoken_words += len(word_tokens)
+                if rs["speaker"] != "narrator":
+                    non_narrator_speakers.add(rs["speaker"])
+        if len(valid_shots) < max(5, int(len(parsed["shots"]) * 0.7)) or total_spoken_words < 36 or len(non_narrator_speakers) < 2:
+            print(
+                f"  [Story] AI script incomplete (valid_shots={len(valid_shots)}/{len(parsed['shots'])}, "
+                f"words={total_spoken_words}, cast={len(non_narrator_speakers)}); selecting fresh catalog episode."
+            )
+            return None
+        parsed["shots"] = valid_shots
         if not topic and (_contains_overused_ai_trope(parsed) or _is_already_uploaded(parsed, recent_titles or [], min_kw_overlap=3)):
             print("  [Story] AI script overlapped existing topic or repeated 'AI ka C / bhatija'; selecting fresh catalog episode.")
             return None

@@ -3363,7 +3363,8 @@ def _try_generate_ai_episode(
         "Allowed actions (per character dict): panic, hype, big_head, sigma_lean, float.\n"
         "Allowed vfx (per character dict): raincloud, sweatdrop, anger_vein.\n"
         f"Allowed sfx: {', '.join(sorted(s for s in VALID_SFX if s))}.\n"
-        "Always write Malik Ji in Devanagari voice_text as 'मालिक जी', Kajal as 'काजल', Monty as 'मोंटी', Bunty as 'बंटी', Goli as 'गोली', Shruti as 'श्रुति'.\n"
+        "INDIAN CORPORATE HINGLISH TALK STYLE: Characters MUST speak like real Gurgaon/Bengaluru/Mumbai corporate & IT colleagues chatting casually — mix everyday Hindi ('yaar', 'bhai', 'arre', 'kasam se', 'scene kya hai', 'chill maar', 'dimag ka dahi') with real corporate buzzwords ('quick sync-up', 'circle back', 'bandwidth', 'deliverables', 'EOD', 'escalation', 'appraisal', 'CTC', 'in-hand', 'notice period', 'WFH', 'townhall', 'weekend stretch', 'manager', 'HR'). NEVER write stiff textbook/shuddh Hindi.\n"
+        "For EVERY shot, provide BOTH `text` (Romanized Hinglish for subtitles, e.g. 'Yaar manager ne 5-minute quick sync-up bolke 2 ghante kha liye!') AND `voice_text` (exact same Hinglish sentence with Hindi words in natural Devanagari AND corporate English buzzwords kept in English, e.g. 'यार manager ने five-minute quick sync-up बोलकर दो घंटे खा लिए!'). Always write character names in Devanagari inside voice_text: मालिक जी, काजल, मोंटी, बंटी, गोली, श्रुति, चाचा जी.\n"
         "Also make situations people tag colleagues in (salary day, appraisal, Monday morning, WFH) while keeping full variety across all office comedy themes.\n"
         f"{top_shared_hint}"
         "End every episode with a punchy ONE-WORD either/or 'Comment karo' question (e.g. 'Hike mila: 5% ya EXPOSURE? Comment karo!', NEVER 'Comment mein likho').\n"
@@ -3373,8 +3374,7 @@ def _try_generate_ai_episode(
         "cover_text (2 to 4 big uppercase words for cover e.g. 'SALARY NAHI SMS'), youtube_title (with #Shorts, max 95 chars), "
         "bgm_mood ('quirky'|'suspense'|'chaos'), location ('office'|'meeting_room'), "
         "optional notice_board, optional laptop_chat ({header, messages:[{text, mine}]}), "
-        "optional characters, and shots (10-14 snappy shots, each 6-14 words, varied cameras including ots_* and insert_laptop, "
-        "poses, vfx, speed_lines on dramatic beats, and zero copied jokes)."
+        "optional characters, and shots (10-14 snappy shots using multiple cast speakers like malik/bunty/goli/shruti/monty/kajal/chacha, each 6-14 words with `speaker`, `text`, `voice_text`, `camera`, `poses`, `vfx`, and zero copied jokes)."
     )
 
     try:

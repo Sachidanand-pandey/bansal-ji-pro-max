@@ -38,39 +38,39 @@ SARVAM_VOICE_BY_SPEAKER: dict[str, tuple[str, float]] = {
     "chacha": ("rahul", 0.96),
 }
 
-# Gemini 2.5 Flash TTS expressive Hinglish character acting profiles
+# Gemini TTS expressive Indian corporate Hinglish acting profiles
 GEMINI_VOICE_BY_SPEAKER: dict[str, tuple[str, str]] = {
     "narrator": (
         "Achird",
-        "Speak like an energetic, funny young Indian reel storyteller chatting casually in Hinglish. Natural everyday Indian cadence, never like a newsreader.",
+        "Indian speaker from Mumbai/Delhi speaking crisp urban Hinglish office banter. Fast, witty reel storyteller Indian cadence — never American or British accent.",
     ),
     "malik": (
         "Orus",
-        "Speak like a dramatic, overconfident, kanjoos Indian office boss talking casually in Hinglish. Expressive Indian accent, crisp comic emphasis.",
+        "Indian startup/lala boss speaking expressive Gurgaon/Mumbai corporate Hinglish. Dramatic, overconfident kanjoos boss tone with natural Indian accent.",
     ),
     "bunty": (
         "Puck",
-        "Speak like a stressed, relatable 23-year-old Indian guy in Mumbai/Delhi complaining casually to his boss in Hinglish. Super natural conversational flow.",
+        "24-year-old Indian corporate IT developer from Bengaluru/Noida speaking tired, relatable Hinglish office complaints in genuine Indian accent.",
     ),
     "shruti": (
         "Aoede",
-        "Speak like a sharp, witty, sarcastic young Indian female colleague talking casually in Hinglish with natural Indian intonation.",
+        "Sharp, witty young Indian female corporate teammate speaking natural Delhi/Mumbai office Hinglish with crisp Indian English corporate buzzwords.",
     ),
     "kajal": (
         "Kore",
-        "Speak like a lively, gossip-loving young Indian female office PA talking fast and expressively in casual Hinglish.",
+        "Lively, fast-talking young Indian female office PA speaking expressive urban Indian Hinglish with natural corporate office inflection.",
     ),
     "monty": (
         "Charon",
-        "Speak like a overly dramatic, buzzword-loving Indian corporate HR manager saying 0% hike and fun-friday policies with fake sweet enthusiasm in Hinglish.",
+        "Over-dramatic Indian corporate HR manager speaking Gurgaon/Bengaluru Hinglish packed with fake-sweet buzzwords in an authentic Indian accent.",
     ),
     "goli": (
         "Fenrir",
-        "Speak like a cheeky, unfiltered, energetic 24-year-old Indian office coworker gossiping mischievously in casual Hinglish behind the boss's back.",
+        "Cheeky, unfiltered 24-year-old Indian office coworker gossiping over chai in casual, punchy Indian Hinglish.",
     ),
     "chacha": (
         "Fenrir",
-        "Speak like a chilled-out, humorous 55-year-old Indian office uncle talking in relaxed, witty Hinglish with a warm smile.",
+        "Chilled-out 55-year-old Indian office uncle speaking relaxed, humorous Hinglish with warm Delhi/UP Indian inflection.",
     ),
 }
 
@@ -259,18 +259,18 @@ def _try_sarvam_tts(text: str, speaker_id: str, out_path: Path) -> str | None:
 
 
 def _build_emotion_direction(speaker_id: str, emotion_hint: str = "") -> str:
-    """Concise metadata-only style tag (never placed inside spoken transcript text)."""
+    """Concise Indian corporate Hinglish acting metadata (never placed inside spoken transcript text)."""
     base_styles = {
-        "narrator": "energetic conversational Indian comedy storyteller",
-        "malik": "dramatic sarcastic Indian office boss",
-        "bunty": "relatable stressed young Indian employee",
-        "shruti": "witty sarcastic young Indian female colleague",
-        "kajal": "lively expressive Indian female office assistant",
-        "monty": "over-dramatic fake-sweet Indian corporate HR manager",
-        "goli": "cheeky unfiltered young Indian male coworker gossiping behind boss's back",
-        "chacha": "relaxed humorous senior Indian uncle",
+        "narrator": "energetic urban Indian Hinglish comedy storyteller, natural Indian accent",
+        "malik": "dramatic sarcastic Indian corporate boss, Mumbai/Delhi Indian Hinglish accent",
+        "bunty": "tired relatable young Indian IT developer speaking casual Indian Hinglish",
+        "shruti": "witty sarcastic young Indian female office colleague speaking natural Hinglish",
+        "kajal": "lively expressive Indian female executive assistant speaking fast urban Hinglish",
+        "monty": "over-dramatic fake-sweet Indian corporate HR manager speaking Hinglish",
+        "goli": "cheeky unfiltered young Indian coworker gossiping over office chai in Hinglish",
+        "chacha": "relaxed humorous senior Indian uncle speaking warm desi Hinglish",
     }
-    base = base_styles.get(speaker_id.lower(), "conversational Indian comedy")
+    base = base_styles.get(speaker_id.lower(), "conversational urban Indian corporate Hinglish")
     hint = (emotion_hint or "").lower()
     if "angry" in hint or "scold" in hint or "fist" in hint:
         return f"{base}, annoyed and dramatic"
@@ -283,12 +283,58 @@ def _build_emotion_direction(speaker_id: str, emotion_hint: str = "") -> str:
     return base
 
 
-def _build_gemini_tts_payload(text: str, voice_name: str, style: str, use_speech_metadata: bool) -> dict:
-    """Put only verbatim spoken dialogue in `text` so Gemini never reads instructions or repeats lines."""
+_CORPORATE_ENGLISH_RESTORES: tuple[tuple[str, str], ...] = (
+    ("डब्ल्यूएफ़एच", "WFH"),
+    ("सीटीसी", "CTC"),
+    ("केपीआई", "KPI"),
+    ("ईओडी", "EOD"),
+    ("एचआर", "HR"),
+    ("पीडीएफ", "PDF"),
+    ("एसएमएस", "SMS"),
+    ("सीईओ", "CEO"),
+    ("वाई-फ़ाई", "Wi-Fi"),
+    ("वाईफाई", "Wi-Fi"),
+    ("क्यू फ़ोर", "Q4"),
+    ("सिंक-अप", "sync-up"),
+    ("सिंक अप", "sync-up"),
+    ("अप्रेज़ल", "appraisal"),
+    ("ओवरटाइम", "overtime"),
+    ("डेडलाइन", "deadline"),
+    ("बायोमेट्रिक", "biometric"),
+    ("नोटिस पीरियड", "notice period"),
+    ("मंडे", "Monday"),
+    ("फ़्राइडे", "Friday"),
+    ("वीकेंड", "weekend"),
+    ("मीटिंग", "meeting"),
+    ("लैपटॉप", "laptop"),
+    ("बोनस", "bonus"),
+    ("फ़ैमिली", "family"),
+)
+
+
+def format_indian_corporate_hinglish_voice(voice_text: str, hinglish_text: str = "") -> str:
+    """Keep Hindi in Devanagari (for Indian hi-IN phonetics) and corporate terms in crisp Indian English."""
+    src = str(voice_text or hinglish_text or "").strip()
+    if not src:
+        return ""
+    out = src
+    for deva, eng in _CORPORATE_ENGLISH_RESTORES:
+        out = out.replace(deva, eng)
+    return " ".join(out.split())
+
+
+def _build_gemini_tts_payload(
+    text: str,
+    voice_name: str,
+    style: str,
+    use_speech_metadata: bool,
+    use_system_instruction: bool = True,
+) -> dict:
+    """Steer Gemini TTS to an authentic Indian Hinglish accent while keeping spoken text verbatim."""
     part: dict = {"text": text}
     if use_speech_metadata and style:
         part["speechMetadata"] = {"style": style}
-    return {
+    payload: dict = {
         "contents": [{"role": "user", "parts": [part]}],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
@@ -299,6 +345,15 @@ def _build_gemini_tts_payload(text: str, voice_name: str, style: str, use_speech
             },
         },
     }
+    if use_system_instruction:
+        accent_dir = (
+            "You are an Indian voice actor in a Mumbai/Bengaluru corporate office comedy. "
+            "Always speak in an authentic, everyday urban Indian Hinglish accent (natural hi-IN Hindi & en-IN Indian-English corporate pronunciation, never American or British). "
+            f"Character delivery: {style}. "
+            "Read ONLY the user's exact dialogue verbatim — never speak stage directions or extra commentary."
+        )
+        payload["systemInstruction"] = {"parts": [{"text": accent_dir}]}
+    return payload
 
 
 _GEMINI_QUOTA_EXHAUSTED = False
@@ -511,9 +566,16 @@ def _try_gemini_tts(text: str, speaker_id: str, out_path: Path, emotion_hint: st
     def _call_tts_model(model: str) -> str | None:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
         use_meta = "3.8" in model.lower()
+        use_sys_inst = True
         net_attempts = 0
         while True:
-            payload = _build_gemini_tts_payload(text, voice_name, direction, use_speech_metadata=use_meta)
+            payload = _build_gemini_tts_payload(
+                text,
+                voice_name,
+                direction,
+                use_speech_metadata=use_meta,
+                use_system_instruction=use_sys_inst,
+            )
             try:
                 req = urllib.request.Request(
                     url,
@@ -565,6 +627,9 @@ def _try_gemini_tts(text: str, speaker_id: str, out_path: Path, emotion_hint: st
                     pass
                 if exc.code == 400 and use_meta:
                     use_meta = False
+                    continue
+                if exc.code == 400 and use_sys_inst:
+                    use_sys_inst = False
                     continue
                 if exc.code in (400, 404):
                     _TTS_EXHAUSTED_MODELS.add(model)
@@ -725,13 +790,14 @@ async def synthesize_natural_voice(
 ) -> str:
     """Synthesize conversational Indian speech via Sarvam/ElevenLabs/OpenAI/Gemini or Edge-TTS."""
     chosen_provider = (provider or os.environ.get("TTS_PROVIDER", "auto")).strip().lower()
-    # Human-level AI models sound far more authentic on natural Hinglish text; Edge-TTS hi-IN needs Devanagari.
-    ai_text = _prepare_natural_tts_text(hinglish_text or voice_text) or _prepare_natural_tts_text(voice_text)
-    edge_text = _prepare_natural_tts_text(voice_text or hinglish_text) or _prepare_natural_tts_text(hinglish_text)
+    # Mixed Devanagari Hindi + crisp English corporate words ensures genuine Indian hi-IN/en-IN pronunciation across ALL TTS engines.
+    mixed_corporate = format_indian_corporate_hinglish_voice(voice_text, hinglish_text)
+    ai_text = _prepare_natural_tts_text(mixed_corporate or hinglish_text or voice_text) or _prepare_natural_tts_text(hinglish_text or voice_text)
+    edge_text = _prepare_natural_tts_text(mixed_corporate or voice_text or hinglish_text) or _prepare_natural_tts_text(hinglish_text)
     if not ai_text:
-        ai_text = "Are wah, office mein naya kaand ho gaya!"
+        ai_text = "अरे भाई, office में आज फिर नया kaand हो गया!"
     if not edge_text:
-        edge_text = "अरे वाह, ऑफ़िस में नया कांड हो गया!"
+        edge_text = "अरे भाई, office में आज फिर नया कांड हो गया!"
 
     for env_key, fn_call, apply_eq in (
         ("SARVAM_API_KEY", lambda: _try_sarvam_tts(ai_text, speaker_id, out_path), False),

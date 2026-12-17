@@ -438,6 +438,29 @@ class PipelineUpdatesTest(unittest.TestCase):
             self.assertTrue(out_mp3.exists())
             self.assertEqual(natural_voice._prepare_natural_tts_text("..."), "")
 
+    def test_indian_corporate_hinglish_voice_steering(self) -> None:
+        mixed = natural_voice.format_indian_corporate_hinglish_voice(
+            "एचआर ने क्यू फ़ोर अप्रेज़ल में डब्ल्यूएफ़एच और सिंक-अप बंद कर दिया!"
+        )
+        self.assertIn("HR", mixed)
+        self.assertIn("Q4", mixed)
+        self.assertIn("appraisal", mixed)
+        self.assertIn("WFH", mixed)
+        self.assertIn("sync-up", mixed)
+        self.assertIn("बंद कर दिया", mixed)
+
+        payload = natural_voice._build_gemini_tts_payload(
+            mixed,
+            "Puck",
+            "tiered Indian IT developer",
+            use_speech_metadata=False,
+            use_system_instruction=True,
+        )
+        sys_txt = payload["systemInstruction"]["parts"][0]["text"]
+        self.assertIn("Indian Hinglish", sys_txt)
+        self.assertIn("never American or British", sys_txt)
+        self.assertEqual(payload["contents"][0]["parts"][0]["text"], mixed)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -310,6 +310,11 @@ class PipelineUpdatesTest(unittest.TestCase):
         for text, _voice, _stamp in episode_3d_generator.GOLI_BOSS_ABSENT_BANTER:
             self.assertNotIn("ai ka c", text.lower())
             self.assertNotIn("bhatija", text.lower())
+        banter_texts = [b[0].lower() for b in episode_3d_generator.GOLI_BOSS_ABSENT_BANTER]
+        self.assertGreaterEqual(len(set(banter_texts)), 7)
+        self.assertTrue(any("gali chhoda" in t for t in banter_texts))
+        self.assertTrue(any("b...c..." in t for t in banter_texts))
+        self.assertGreaterEqual(len(episode_3d_generator.ROAST_SLANG_ROTATION), 6)
 
         recent = [
             "Subah 6 Baje Standup Call Ka Chakkar 😂 #mondayblues",

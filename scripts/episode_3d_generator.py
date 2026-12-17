@@ -2226,41 +2226,52 @@ KAJAL_BRAINROT_ACTIONS = ["sigma_lean", ""]
 MONTY_BRAINROT_ACTIONS = ["sigma_lean", ""]
 GOLI_BRAINROT_ACTIONS = ["big_head", "hype", ""]
 
+ROAST_SLANG_ROTATION = [
+    "'gali chhoda' unfiltered coworker roast (e.g. 'Aaj Goli ne boss ke peeche gali chhoda hai — ₹0 hike pe Sunday kaam!')",
+    "'B...C... matlab Bina Chai' cheeky wordplay (e.g. 'Subah se B...C... matlab Bina Chai bitha rakha hai kanjoos!')",
+    "'M...C... matlab Monday Chaos / Meeting Cancel' double-meaning corporate pun",
+    "'L... lag gaye' playful panic punchline (e.g. '5:59 pe call aa gaya, aaj toh L... matlab Lunch aur Life lag gaye!')",
+    "'ghanta' + 'bakchod' desi office roast (e.g. 'Hike ghanta mila aur bakchod boss Elon Musk level kaam maangta hai!')",
+    "'G... faad' -> 'G... matlab Gajab faad' workload rant",
+    "'fuddu' + 'chhapri' + 'bhaad mein jaaye' no-filter cubicle gossip",
+    "'dimag ka B...C... (Budget Cut)' + 'kamina' + 'makkhi-choos' appraisal roast",
+]
+
 GOLI_BOSS_ABSENT_BANTER = [
     (
-        "Boss bahar gaya! Saala yeh kanjoos makkhi-choos Malik subah se dimag ka dahi kar raha hai!",
-        "बॉस बाहर गया! साला यह कंजूस मक्खी-चूस मालिक सुबह से दिमाग़ का दही कर रहा है!",
-        "BOSS ABSENT 😈",
+        "Boss bahar gaya! Aaj toh Goli ne gali chhoda hai — saala ₹0 hike pe Sunday kaam karwa raha hai makkhi-choos!",
+        "बॉस बाहर गया! आज तो गोली ने गाली छोड़ा है — साला ज़ीरो हाइक पर संडे काम करवा रहा है मक्खी-चूस!",
+        "GALI CHHODA 😈",
     ),
     (
-        "9:01 pe half-day kaat diya aur khud 12 baje royal entry maar ke chai maangta hai boss!",
-        "नौ एक पर हाफ़-डे काट दिया और ख़ुद बारह बजे रॉयल एंट्री मारकर चाय माँगता है बॉस!",
-        "LATE BOSS TRAP 😂",
+        "Subah se B...C... matlab Bina Chai bitha rakha hai boss ne, aur 9:01 pe half-day kaat diya kamina!",
+        "सुबह से बी सी... मतलब बिना चाय बिठा रखा है बॉस ने, और नौ एक पर हाफ़-डे काट दिया कमीना!",
+        "B...C... SCAM 😂",
     ),
     (
-        "Abbe chomu HR aur kamina boss dono milke 0% hike pe ullu bana rahe hain, bhaad mein jaaye target!",
-        "अबे चोमू एचआर और कमीना बॉस दोनों मिलकर ज़ीरो परसेंट हाइक पर उल्लू बना रहे हैं, भाड़ में जाए टारगेट!",
-        "NO FILTER GOLI 😂",
+        "5:59 pe call bhej ke bolta hai '2 minute sync' — bhai aaj toh L... matlab Lunch aur Life lag gaye saala!",
+        "पाँच उनसठ पर कॉल भेजकर बोलता है दो मिनट सिंक — भाई आज तो एल... मतलब लंच और लाइफ़ लग गए साला!",
+        "L... LAG GAYE 😭",
     ),
     (
-        "Diwali bonus ke naam pe ₹10 ka sasta dabba deke LinkedIn pe 'We Are Family' post kar raha hai!",
-        "दिवाली बोनस के नाम पर दस रुपये का सस्ता डब्बा देकर लिंक्डइन पर फ़ैमिली पोस्ट कर रहा है!",
-        "ZERO BONUS SCAM 🤣",
+        "Hike ghanta mila aur ek number ka bakchod boss ₹10 ka dabba deke LinkedIn pe 'Family' likh raha hai!",
+        "हाइक घंटा मिला और एक नंबर का बकचोद बॉस दस रुपये का डब्बा देकर लिंक्डइन पर फ़ैमिली लिख रहा है!",
+        "BAKCHOD BOSS 🤣",
     ),
     (
-        "Boss gayab hai toh suno: fuddu rules bana ke gadha mazdoori karwa raha hai saala kanjoos!",
-        "बॉस ग़ायब है तो सुनो: फ़ुद्दू रूल्स बनाकर गधा मज़दूरी करवा रहा है साला कंजूस!",
-        "BACKBENCH ROAST 🤣",
+        "Weekend pe bhi M...C... matlab Meeting Cancel nahi kiya fuddu HR ne — bhaad mein jaaye target!",
+        "वीकेंड पर भी एम सी... मतलब मीटिंग कैंसल नहीं किया फ़ुद्दू एचआर ने — भाड़ में जाए टारगेट!",
+        "M...C... TRAP 🤣",
     ),
     (
-        "AC 28 degree pe lock karke bolta hai thand mein coding tez hoti hai — khud cabin mein 16 chala rakha hai!",
-        "एसी अट्ठाईस डिग्री पर लॉक करके बोलता है ठंड में कोडिंग तेज़ होती है — ख़ुद केबिन में सोलह चला रखा है!",
-        "AC HYPOCRISY 🤡",
+        "Salary ₹18,000 aur deadline G... matlab Gajab faad maang raha hai chhapri boss — khud 16°C AC mein sota hai!",
+        "सैलरी अठारह हज़ार और डेडलाइन जी... मतलब गजब फाड़ माँग रहा है छपरी बॉस — ख़ुद सोलह डिग्री एसी में सोता है!",
+        "G... FAAD WORK 🤡",
     ),
     (
-        "Jab tak boss cabin mein nahi hai, aaram se chai piyo yaar — kaun dekhta hai kamina ka target!",
-        "जब तक बॉस केबिन में नहीं है, आराम से चाय पियो यार — कौन देखता है कमीना का टारगेट!",
-        "CHAI TIME 😎",
+        "Dimag ka B...C... matlab Budget Cut kar diya kanjoos Malik ne — aaram se chai piyo jab tak bahar hai!",
+        "दिमाग़ का बी सी... मतलब बजट कट कर दिया कंजूस मालिक ने — आराम से चाय पियो जब तक बाहर है!",
+        "B...C... CUT 😎",
     ),
 ]
 
@@ -3320,6 +3331,8 @@ def _try_generate_ai_episode(
         if top_topics:
             top_shared_hint = f"Audience shares show high demand for these topics (prioritize when fitting): {', '.join(top_topics)}.\n"
 
+    day_ord = date.fromisoformat(day_string).toordinal()
+    today_slang = ROAST_SLANG_ROTATION[(day_ord + max(0, int(run_salt))) % len(ROAST_SLANG_ROTATION)]
     prompt = (
         "You write grounded, high-retention 3D Hindi/Hinglish Indian corporate comedy Shorts scripts for 'MALIK JI PRO MAX'.\n"
         "Match these two proven viral styles:\n"
@@ -3327,8 +3340,9 @@ def _try_generate_ai_episode(
         "2) Fast Multi-Gag Episodic Office Drama ('... • PART 1') with original Malik Ji Pvt. Ltd. corporate/startup comedy (Malik Ji's bizarre office policies, PA Kajal's dramatic memos, HR Monty's Fun-Friday/0%-hike scams, LinkedIn hustle stunts, client call chaos, WFH mixups), seated employees reacting at their cubicle desks, Chacha Ji register twists, WhatsApp laptop screen gags (camera='insert_laptop', unique group name like 'Malik Ji Squad'), floating time-skip cards (black_card='15 MINUTE BAAD\\nHR: Report bhejo!'), and a cliffhanger Part 2 ending.\n"
         "BRAND & COPYRIGHT RULE: NEVER copy or mention 'Lala', 'Lala Ji', or 'Lala company', and NEVER reuse reference phrases/jokes ('Office Family (48)', '9:01', 'Ek Naukri Jaayegi', 'Salary Ki Tareekh', '3 Ghante Baad', 'Passion se ghar') — create 100% original Malik Ji / Malik Ji Pro Max Pvt. Ltd. storylines inspired only by the pacing and editing style.\n"
         "COMEDY & LAUGHING BRAINROT VIBE (DEFAULT FOR EVERY VIDEO): Make every episode super punchy, chaotic, laugh-out-loud Hinglish Laughing Brainrot with `sfx='laugh'` on comedy punchlines (at least 3-4 shots per video!), comic actions (`big_head`, `hype`, `panic`, `sigma_lean`), and savage relatable office gags.\n"
-        "BOSS-ABSENT BANTER & VARIETY RULE: Whenever Malik Ji is NOT in the room / behind Boss's back, employees (especially `goli`, `bunty`, `shruti`) roast Malik Ji's cheapskate habits, ₹0 budget, HR traps, or TODAY'S specific office incident using fresh YouTube-safe Hinglish banter ('saala', 'kamina', 'gadha', 'fuddu', 'chhapri', 'bhaad mein jaaye', 'kanjoos makkhi-choos' — NEVER harsh NSFW profanity). When Malik Ji walks back in, they instantly flip to fake sweet praise ('Sir aap toh Elon Musk / visionary ho!').\n"
-        "STRICT ANTI-REPETITION RULE: NEVER repeat 'AI ka C', 'AI ka chomu', or 'bhatija' jokes unless the Topic explicitly asks for bhatija/AI — every video MUST explore a completely fresh corporate/office situation and original dialogue!\n\n"
+        "BOSS-ABSENT BANTER & SPICY SLANG VARIETY RULE: Whenever Malik Ji is NOT in the room / behind Boss's back, employees (`goli`, `bunty`, `shruti`) roast Malik Ji's cheapskate habits, ₹0 budget, HR traps, or TODAY'S specific office incident using raw, funny, YouTube-safe Hinglish corporate slang & clever censored double-meaning puns (`gali chhoda`, `B...C... matlab Bina Chai`, `M...C... matlab Monday Chaos`, `L... lag gaye`, `G... faad`, `bakchod`, `ghanta`, `saala`, `kamina`, `fuddu`, `chhapri`, `bhaad mein jaaye` — NEVER explicit hate/NSFW slurs). When Malik Ji walks back in, they instantly flip to fake sweet praise ('Sir aap toh Elon Musk / visionary ho!').\n"
+        f"TODAY'S FRESH ROAST SLANG FLAVOR (use a different punchy one each video, do NOT repeat 'AI ka C'): {today_slang}.\n"
+        "STRICT ANTI-REPETITION RULE: NEVER repeat 'AI ka C', 'AI ka chomu', or 'bhatija' jokes unless the Topic explicitly asks for bhatija/AI — every video MUST explore a completely fresh corporate/office situation and different roast slang!\n\n"
         "Core cast speaker IDs: malik (cheapskate boss Malik Ji, seated behind boss desk), kajal (dramatic PA at her desk), monty (over-dramatic fake-sweet HR manager in left-back cubicle), bunty (Gen-Z employee seated in left cubicle), goli (cheeky unfiltered male coworker next to Bunty who gossips whenever boss is away), shruti (witty colleague seated in right cubicle), chacha (chai/samosa-loving senior uncle at his desk), narrator.\n"
         "Characters sit at their cubicle desks by default in the employee sitting area — only use walks when Shruti/Bunty/Goli/Monty walks down the central aisle (`x = -0.5..0.5`).\n"
         "If the topic/script introduces ANY new character (e.g. Client John, CA Verma), use snake_case speaker ID and include them in optional `characters` list.\n"
@@ -3499,7 +3513,8 @@ def _build_procedural_brainrot_episode(
     bunty_act = rng.choice(BUNTY_BRAINROT_ACTIONS)
     monty_act = rng.choice(MONTY_BRAINROT_ACTIONS)
     goli_act = rng.choice(GOLI_BRAINROT_ACTIONS)
-    goli_text, goli_voice, goli_stamp = arc.get("goli_line") or rng.choice(GOLI_BOSS_ABSENT_BANTER)
+    banter_idx = (date.fromisoformat(day_string).toordinal() + max(0, int(run_salt))) % len(GOLI_BOSS_ABSENT_BANTER)
+    goli_text, goli_voice, goli_stamp = arc.get("goli_line") or GOLI_BOSS_ABSENT_BANTER[banter_idx]
     chacha_act = rng.choice(CHACHA_BRAINROT_ACTIONS)
 
     title = arc["title"]

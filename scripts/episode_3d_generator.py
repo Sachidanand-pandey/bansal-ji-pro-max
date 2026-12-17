@@ -2233,9 +2233,9 @@ GOLI_BOSS_ABSENT_BANTER = [
         "BOSS ABSENT 😈",
     ),
     (
-        "Malik ka bhatija khud ko AI ka C... matlab AI ka chomu samajhta hai — aur ChatGPT se Maggi recipe poochh raha hai!",
-        "मालिक का भतीजा ख़ुद को एआई का सी... मतलब एआई का चोमू समझता है — और चैटजीपीटी से मैगी रेसिपी पूछ रहा है!",
-        "AI KA CHOMU 😂",
+        "9:01 pe half-day kaat diya aur khud 12 baje royal entry maar ke chai maangta hai boss!",
+        "नौ एक पर हाफ़-डे काट दिया और ख़ुद बारह बजे रॉयल एंट्री मारकर चाय माँगता है बॉस!",
+        "LATE BOSS TRAP 😂",
     ),
     (
         "Abbe chomu HR aur kamina boss dono milke 0% hike pe ullu bana rahe hain, bhaad mein jaaye target!",
@@ -2243,9 +2243,9 @@ GOLI_BOSS_ABSENT_BANTER = [
         "NO FILTER GOLI 😂",
     ),
     (
-        "Boss gayab hai toh suno: Malik ke bhatije ne AI ke naam pe `if-else` chipka ke ₹1.5 lakh salary le li saala!",
-        "बॉस ग़ायब है तो सुनो: मालिक के भतीजे ने एआई के नाम पर इफ़-एल्स चिपकाकर डेढ़ लाख सैलरी ले ली साला!",
-        "BHATIJA AI SCAM 🤣",
+        "Diwali bonus ke naam pe ₹10 ka sasta dabba deke LinkedIn pe 'We Are Family' post kar raha hai!",
+        "दिवाली बोनस के नाम पर दस रुपये का सस्ता डब्बा देकर लिंक्डइन पर फ़ैमिली पोस्ट कर रहा है!",
+        "ZERO BONUS SCAM 🤣",
     ),
     (
         "Boss gayab hai toh suno: fuddu rules bana ke gadha mazdoori karwa raha hai saala kanjoos!",
@@ -2253,9 +2253,9 @@ GOLI_BOSS_ABSENT_BANTER = [
         "BACKBENCH ROAST 🤣",
     ),
     (
-        "Malik ka bhatija aur uska fake Jarvis AI dono chhapri hain — boss ke aate hi bolenge 'Sir aapka bhatija toh Elon Musk hai!'",
-        "मालिक का भतीजा और उसका फ़ेक जार्विस एआई दोनों छपरी हैं — बॉस के आते ही बोलेंगे सर आपका भतीजा तो एलन मस्क है!",
-        "PALTI READY 🤡",
+        "AC 28 degree pe lock karke bolta hai thand mein coding tez hoti hai — khud cabin mein 16 chala rakha hai!",
+        "एसी अट्ठाईस डिग्री पर लॉक करके बोलता है ठंड में कोडिंग तेज़ होती है — ख़ुद केबिन में सोलह चला रखा है!",
+        "AC HYPOCRISY 🤡",
     ),
     (
         "Jab tak boss cabin mein nahi hai, aaram se chai piyo yaar — kaun dekhta hai kamina ka target!",
@@ -2977,11 +2977,12 @@ def _load_local_history_titles(root: Path) -> list[str]:
     try:
         raw = json.loads(hist_path.read_text(encoding="utf-8"))
         titles: list[str] = []
-        for item in raw.get("uploaded", []) if isinstance(raw, dict) else []:
+        uploaded_list = raw.get("uploaded", []) if isinstance(raw, dict) else []
+        for item in reversed(uploaded_list):
             if isinstance(item, dict):
                 for key in ("youtube_title", "title", "slug"):
                     val = str(item.get(key, "")).strip()
-                    if val:
+                    if val and val not in titles:
                         titles.append(val)
         return titles
     except Exception:
@@ -3029,13 +3030,12 @@ def _get_recent_instagram_titles(max_results: int = 40) -> list[str]:
 
 
 def _get_recent_youtube_titles(root: Path, max_results: int = 200) -> list[str]:
-    titles: list[str] = _load_local_history_titles(root)
-    for ig_title in _get_recent_instagram_titles():
-        if ig_title not in titles:
-            titles.append(ig_title)
+    local_titles: list[str] = _load_local_history_titles(root)
+    ig_titles: list[str] = _get_recent_instagram_titles()
+    yt_titles: list[str] = []
     cred_candidates = [
-        (root / "token_channel.json", ["https://www.googleapis.com/auth/youtube"]),
         (root / "token.json", ["https://www.googleapis.com/auth/youtube.readonly"]),
+        (root / "token_channel.json", ["https://www.googleapis.com/auth/youtube"]),
     ]
     for token_path, fallback_scopes in cred_candidates:
         if not token_path.exists():
@@ -3075,16 +3075,16 @@ def _get_recent_youtube_titles(root: Path, max_results: int = 200) -> list[str]:
                 batch = pl.get("items", [])
                 for it in batch:
                     t = str(it.get("snippet", {}).get("title", "")).strip()
-                    if t and t not in titles:
-                        titles.append(t)
+                    if t and t not in yt_titles:
+                        yt_titles.append(t)
                 fetched += len(batch)
                 page_token = pl.get("nextPageToken")
                 if not page_token or not batch:
                     break
-            return titles
+            break
         except Exception:
             continue
-    return titles
+    return list(dict.fromkeys([*yt_titles, *ig_titles, *local_titles]))
 
 
 def _norm_title_tokens(text: str) -> str:
@@ -3102,8 +3102,78 @@ _ARC_STOPWORDS = {
     "ghar", "bhai", "time", "late", "free", "best", "real", "twist", "scam", "desk", "cabin",
     "meeting", "salary", "chai", "client", "hoga", "raha", "rahi", "rahe", "mera", "tera", "uska",
     "uski", "apna", "apne", "naya", "naye", "new", "daily", "life", "work", "3d", "cartoon",
-    "bhatija", "bhatije", "chomu", "saala",
+    "saala",
 }
+
+
+def _contains_overused_ai_trope(obj) -> bool:
+    """Return True when a script/arc leans on the overused 'AI ka C / bhatija AI' bit."""
+    if isinstance(obj, str):
+        blob = obj.lower()
+    elif isinstance(obj, dict):
+        parts = [
+            str(obj.get("slug", "")),
+            str(obj.get("title", "")),
+            str(obj.get("screen_title", "")),
+            str(obj.get("youtube_title", "")),
+            str(obj.get("cover_text", "")),
+        ]
+        for k in ("hook", "malik_rule", "bhatija_line", "goli_line", "bunty_reply", "shruti_burn", "malik_double", "chacha_twist"):
+            if k in obj:
+                parts.append(str(obj.get(k, "")))
+        for s in obj.get("shots") or []:
+            if isinstance(s, dict):
+                parts.append(f"{s.get('text', '')} {s.get('stamp', '')}")
+        blob = " ".join(parts).lower()
+    else:
+        blob = str(obj).lower()
+    return any(tok in blob for tok in ("ai ka c", "ai ka chomu", "bhatija", "bhatije", "jarvis"))
+
+
+def _pick_fresh_brainrot_angle(
+    day_string: str,
+    recent_titles: list[str] | None,
+    run_salt: int = 0,
+    topic_weights: dict[str, float] | None = None,
+) -> str:
+    """Rotate daily story angles while avoiding recent topics and overused bhatija/AI tropes."""
+    from scripts.trending_seo import classify_episode_topic
+
+    recent = recent_titles or []
+    recent_topics = [
+        classify_episode_topic(title=t, yt_title=t)["primary"]["id"]
+        for t in recent[:4]
+        if str(t).strip()
+    ]
+    cooldown_topics = set(recent_topics[:2])
+    fresh: list[str] = []
+    for ang in DAILY_BRAINROT_ANGLES:
+        if _contains_overused_ai_trope(ang):
+            continue
+        ang_topic = classify_episode_topic(title=ang, yt_title=ang)["primary"]["id"]
+        if ang_topic in cooldown_topics:
+            continue
+        ang_kw = _arc_keywords(ang)
+        overlaps = any(len(ang_kw & _arc_keywords(t)) >= 2 for t in recent[:12])
+        if not overlaps:
+            fresh.append(ang)
+    if not fresh:
+        fresh = [ang for ang in DAILY_BRAINROT_ANGLES if not _contains_overused_ai_trope(ang)]
+    if not fresh:
+        fresh = list(DAILY_BRAINROT_ANGLES)
+
+    day_ord = date.fromisoformat(day_string).toordinal()
+    pos = (day_ord + max(0, int(run_salt))) % len(fresh)
+    ordered = fresh[pos:] + fresh[:pos]
+    if topic_weights:
+        def _ang_score(ang: str) -> float:
+            tid = classify_episode_topic(title=ang, yt_title=ang)["primary"]["id"]
+            if tid in cooldown_topics:
+                return -10.0
+            return float(topic_weights.get(tid, 0.0))
+
+        return max(ordered, key=_ang_score)
+    return ordered[0]
 
 
 def _arc_keywords(text: str) -> set[str]:
@@ -3142,25 +3212,50 @@ def _pick_non_repeating_arc(
     run_salt: int = 0,
     topic_weights: dict[str, float] | None = None,
 ) -> dict:
+    from scripts.trending_seo import classify_episode_topic
+
     day_ord = date.fromisoformat(day_string).toordinal()
     n = len(BRAINROT_ARCS)
     pos = (day_ord + max(0, int(run_salt))) % n
     indices = list(range(n))
-    random.Random("malik-cycle-v1").shuffle(indices)
+    random.Random("malik-cycle-v2").shuffle(indices)
     ordered = indices[pos:] + indices[:pos]
+
+    recent_topics = [
+        classify_episode_topic(title=t, yt_title=t)["primary"]["id"]
+        for t in (recent_titles or [])[:4]
+        if str(t).strip()
+    ]
+    cooldown_topics = set(recent_topics[:2])
+
+    def _arc_topic(arc: dict) -> str:
+        return classify_episode_topic(
+            title=arc.get("title", ""),
+            yt_title=arc.get("youtube_title", ""),
+            slug=arc.get("slug", ""),
+        )["primary"]["id"]
+
+    fresh_non_trope = [
+        BRAINROT_ARCS[idx]
+        for idx in ordered
+        if not _is_already_uploaded(BRAINROT_ARCS[idx], recent_titles)
+        and _arc_topic(BRAINROT_ARCS[idx]) not in cooldown_topics
+        and not _contains_overused_ai_trope(BRAINROT_ARCS[idx])
+    ]
+    unused_non_trope = [
+        BRAINROT_ARCS[idx]
+        for idx in ordered
+        if not _is_already_uploaded(BRAINROT_ARCS[idx], recent_titles)
+        and not _contains_overused_ai_trope(BRAINROT_ARCS[idx])
+    ]
     unused = [BRAINROT_ARCS[idx] for idx in ordered if not _is_already_uploaded(BRAINROT_ARCS[idx], recent_titles)]
-    pool = unused or [BRAINROT_ARCS[idx] for idx in ordered]
+    pool = fresh_non_trope or unused_non_trope or unused or [BRAINROT_ARCS[idx] for idx in ordered]
     weights = topic_weights or {}
     if weights:
-        from scripts.trending_seo import classify_episode_topic
-
         def _arc_score(arc: dict) -> float:
-            tid = classify_episode_topic(
-                title=arc.get("title", ""),
-                yt_title=arc.get("youtube_title", ""),
-                slug=arc.get("slug", ""),
-            )["primary"]["id"]
-            return float(weights.get(tid, 0.0))
+            tid = _arc_topic(arc)
+            pen = -5.0 if tid in cooldown_topics else 0.0
+            return float(weights.get(tid, 0.0)) + pen
 
         return max(pool, key=_arc_score)
     return pool[0]
@@ -3197,8 +3292,12 @@ def _try_generate_ai_episode(
     if not (gemini_key or groq_key or openai_key):
         return None
 
-    day_ord = date.fromisoformat(day_string).toordinal()
-    angle = DAILY_BRAINROT_ANGLES[(day_ord + max(0, int(run_salt))) % len(DAILY_BRAINROT_ANGLES)]
+    angle = _pick_fresh_brainrot_angle(
+        day_string,
+        recent_titles=recent_titles,
+        run_salt=run_salt,
+        topic_weights=topic_weights,
+    )
     recent_block = ""
     if recent_titles:
         joined = "\n".join(f"- {t}" for t in recent_titles[:20])
@@ -3228,7 +3327,8 @@ def _try_generate_ai_episode(
         "2) Fast Multi-Gag Episodic Office Drama ('... • PART 1') with original Malik Ji Pvt. Ltd. corporate/startup comedy (Malik Ji's bizarre office policies, PA Kajal's dramatic memos, HR Monty's Fun-Friday/0%-hike scams, LinkedIn hustle stunts, client call chaos, WFH mixups), seated employees reacting at their cubicle desks, Chacha Ji register twists, WhatsApp laptop screen gags (camera='insert_laptop', unique group name like 'Malik Ji Squad'), floating time-skip cards (black_card='15 MINUTE BAAD\\nHR: Report bhejo!'), and a cliffhanger Part 2 ending.\n"
         "BRAND & COPYRIGHT RULE: NEVER copy or mention 'Lala', 'Lala Ji', or 'Lala company', and NEVER reuse reference phrases/jokes ('Office Family (48)', '9:01', 'Ek Naukri Jaayegi', 'Salary Ki Tareekh', '3 Ghante Baad', 'Passion se ghar') — create 100% original Malik Ji / Malik Ji Pro Max Pvt. Ltd. storylines inspired only by the pacing and editing style.\n"
         "COMEDY & LAUGHING BRAINROT VIBE (DEFAULT FOR EVERY VIDEO): Make every episode super punchy, chaotic, laugh-out-loud Hinglish Laughing Brainrot with `sfx='laugh'` on comedy punchlines (at least 3-4 shots per video!), comic actions (`big_head`, `hype`, `panic`, `sigma_lean`), and savage relatable office gags.\n"
-        "BOSS-ABSENT BANTER + BHATIJA/AI ROAST RULE: Whenever Malik Ji is NOT in the room / behind Boss's back, employees (especially `goli`, `bunty`, `shruti`) roast Malik Ji and his spoiled nepotism nephew (`bhatija`, e.g. 'Malik ka bhatija khud ko AI ka C... matlab AI ka chomu samajhta hai!', fake ChatGPT/Jarvis/if-else AI stunts, ₹1.5L fresher package) using funny YouTube-safe Hinglish banter ('saala', 'kamina', 'gadha', 'chomu', 'fuddu', 'chhapri', 'bhaad mein jaaye', 'kanjoos makkhi-choos' — NEVER harsh NSFW profanity; censor risky words playfully as 'AI ka C... matlab AI ka chomu'). When Malik Ji walks back in, they instantly flip to fake sweet 'Sir aap aur aapka bhatija toh Elon Musk ho!'.\n\n"
+        "BOSS-ABSENT BANTER & VARIETY RULE: Whenever Malik Ji is NOT in the room / behind Boss's back, employees (especially `goli`, `bunty`, `shruti`) roast Malik Ji's cheapskate habits, ₹0 budget, HR traps, or TODAY'S specific office incident using fresh YouTube-safe Hinglish banter ('saala', 'kamina', 'gadha', 'fuddu', 'chhapri', 'bhaad mein jaaye', 'kanjoos makkhi-choos' — NEVER harsh NSFW profanity). When Malik Ji walks back in, they instantly flip to fake sweet praise ('Sir aap toh Elon Musk / visionary ho!').\n"
+        "STRICT ANTI-REPETITION RULE: NEVER repeat 'AI ka C', 'AI ka chomu', or 'bhatija' jokes unless the Topic explicitly asks for bhatija/AI — every video MUST explore a completely fresh corporate/office situation and original dialogue!\n\n"
         "Core cast speaker IDs: malik (cheapskate boss Malik Ji, seated behind boss desk), kajal (dramatic PA at her desk), monty (over-dramatic fake-sweet HR manager in left-back cubicle), bunty (Gen-Z employee seated in left cubicle), goli (cheeky unfiltered male coworker next to Bunty who gossips whenever boss is away), shruti (witty colleague seated in right cubicle), chacha (chai/samosa-loving senior uncle at his desk), narrator.\n"
         "Characters sit at their cubicle desks by default in the employee sitting area — only use walks when Shruti/Bunty/Goli/Monty walks down the central aisle (`x = -0.5..0.5`).\n"
         "If the topic/script introduces ANY new character (e.g. Client John, CA Verma), use snake_case speaker ID and include them in optional `characters` list.\n"
@@ -3305,8 +3405,8 @@ def _try_generate_ai_episode(
         if not parsed or not isinstance(parsed.get("shots"), list) or len(parsed["shots"]) < 5:
             return None
         parsed = _sanitize_malik_branding(parsed)
-        if not topic and _is_already_uploaded(parsed, recent_titles or [], min_kw_overlap=3):
-            print("  [Story] AI script overlapped existing channel topic; selecting unused catalog episode.")
+        if not topic and (_contains_overused_ai_trope(parsed) or _is_already_uploaded(parsed, recent_titles or [], min_kw_overlap=3)):
+            print("  [Story] AI script overlapped existing topic or repeated 'AI ka C / bhatija'; selecting fresh catalog episode.")
             return None
         return parsed
     except (urllib.error.URLError, KeyError, IndexError, TimeoutError, ValueError, RuntimeError) as exc:
@@ -3405,7 +3505,12 @@ def _build_procedural_brainrot_episode(
     title = arc["title"]
     yt_title = arc["youtube_title"]
     if _is_already_uploaded(arc, recent_titles or []) and not topic:
-        remix_angle = DAILY_BRAINROT_ANGLES[(date.fromisoformat(day_string).toordinal() + max(0, run_salt)) % len(DAILY_BRAINROT_ANGLES)]
+        remix_angle = _pick_fresh_brainrot_angle(
+            day_string,
+            recent_titles=recent_titles,
+            run_salt=run_salt,
+            topic_weights=topic_weights,
+        )
         title = f"{remix_angle[:24].upper()} 😂"
         yt_title = f"{remix_angle[:54].capitalize()} 😂"
         hook_text = f"Breaking Brainrot! {remix_angle[:45]} — aur Goli ne sab bol diya!"

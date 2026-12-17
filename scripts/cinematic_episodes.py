@@ -4078,11 +4078,23 @@ for _i in range(max(len(FORMAT_A_LISTICLES), len(FORMAT_B_SKITS))):
 
 _GENERIC_TOPIC_WORDS = {
     "malik", "bunty", "goli", "shruti", "chacha", "kajal", "monty", "chintu", "tanvi", "mona",
-    "bhatija", "bhatije", "office", "shorts", "part", "mein", "liye", "naam", "ne", "ka", "ki", "ke", "se",
+    "office", "shorts", "part", "mein", "liye", "naam", "ne", "ka", "ki", "ke", "se",
     "ko", "aur", "bhi", "par", "toh", "hai", "haan", "nahi", "kar", "kiya", "karna",
     "diya", "gaya", "gaye", "walon", "wale", "types", "stages", "rules", "comedy",
-    "kaand", "video", "max", "pro", "ai", "chomu", "saala",
+    "kaand", "video", "max", "pro", "saala",
 }
+
+
+def _episode_blob(ep: dict) -> str:
+    shot_txt = " ".join(
+        f"{s.get('text', '')} {s.get('stamp', '')}" for s in (ep.get("shots") or []) if isinstance(s, dict)
+    )
+    return f"{ep.get('slug', '')} {ep.get('title', '')} {ep.get('youtube_title', '')} {shot_txt}".lower()
+
+
+def _has_overused_bhatija_ai_trope(text: str) -> bool:
+    low = (text or "").lower()
+    return any(tok in low for tok in ("ai ka c", "ai ka chomu", "bhatija", "bhatije", "jarvis"))
 
 
 def _topic_keywords(text: str) -> set[str]:
@@ -4124,7 +4136,7 @@ def pick_cinematic_episode(
     run_salt: int = 0,
     topic_weights: dict[str, float] | None = None,
 ) -> dict:
-    """Select an original, non-repeating Format A or Format B cinematic episode (preferring Laughing Brainrot & high-share topics)."""
+    """Select an original, non-repeating Format A or Format B cinematic episode with trope & topic cooldowns."""
     n = len(ALL_CINEMATIC_EPISODES)
     recent_low = [t.lower() for t in (recent_titles or [])]
     if episode_idx is not None:
@@ -4133,13 +4145,21 @@ def pick_cinematic_episode(
         day_ord = date.fromisoformat(day_string).toordinal()
         pos = (day_ord + max(0, int(run_salt))) % n
         indices = list(range(n))
-        random.Random("malik-cinematic-v3").shuffle(indices)
+        random.Random("malik-cinematic-v4").shuffle(indices)
         ordered = indices[pos:] + indices[:pos]
+
+        from scripts.trending_seo import classify_episode_topic
+
+        recent_topic_ids = [
+            classify_episode_topic(title=t, yt_title=t)["primary"]["id"]
+            for t in recent_low[:3]
+            if t.strip()
+        ]
+        cooldown_topics = set(recent_topic_ids[:2])
+        recent_ai_trope = any(_has_overused_bhatija_ai_trope(t) for t in recent_low[:8])
 
         weights = topic_weights or {}
         if weights:
-            from scripts.trending_seo import classify_episode_topic
-
             def _priority_key(idx: int) -> tuple[float, int]:
                 ep = ALL_CINEMATIC_EPISODES[idx]
                 t_id = classify_episode_topic(
@@ -4148,8 +4168,10 @@ def pick_cinematic_episode(
                     slug=ep.get("slug", ""),
                 )["primary"]["id"]
                 share_boost = float(weights.get(t_id, 0.0))
+                cooldown_penalty = -3.0 if t_id in cooldown_topics else 0.0
+                trope_penalty = -4.0 if _has_overused_bhatija_ai_trope(_episode_blob(ep)) else 0.0
                 laugh_bonus = 1.0 if _is_laughing_brainrot(ep) else 0.0
-                return (share_boost + laugh_bonus, -ordered.index(idx))
+                return (share_boost + laugh_bonus + cooldown_penalty + trope_penalty, -ordered.index(idx))
 
             prioritized = sorted(ordered, key=_priority_key, reverse=True)
         else:
@@ -4157,11 +4179,38 @@ def pick_cinematic_episode(
             other_after = [i for i in ordered if not _is_laughing_brainrot(ALL_CINEMATIC_EPISODES[i])]
             prioritized = [*laugh_first, *other_after]
 
+        def _cand_topic_id(ep: dict) -> str:
+            return classify_episode_topic(
+                title=ep.get("title", ""),
+                yt_title=ep.get("youtube_title", ""),
+                slug=ep.get("slug", ""),
+            )["primary"]["id"]
+
         chosen = ALL_CINEMATIC_EPISODES[prioritized[0]]
-        for idx in prioritized:
-            cand = ALL_CINEMATIC_EPISODES[idx]
-            if not _is_title_similar(cand["title"], cand["youtube_title"], recent_low):
-                chosen = cand
+        tiers = [
+            # Tier 1: unseen title, fresh topic category, no overused AI/bhatija gag
+            lambda ep: (
+                not _is_title_similar(ep["title"], ep["youtube_title"], recent_low)
+                and _cand_topic_id(ep) not in cooldown_topics
+                and not _has_overused_bhatija_ai_trope(_episode_blob(ep))
+            ),
+            # Tier 2: unseen title, no overused AI/bhatija gag (or only if recent uploads didn't have it)
+            lambda ep: (
+                not _is_title_similar(ep["title"], ep["youtube_title"], recent_low)
+                and (not recent_ai_trope or not _has_overused_bhatija_ai_trope(_episode_blob(ep)))
+            ),
+            # Tier 3: unseen title fallback
+            lambda ep: not _is_title_similar(ep["title"], ep["youtube_title"], recent_low),
+        ]
+        matched = False
+        for pred in tiers:
+            for idx in prioritized:
+                cand = ALL_CINEMATIC_EPISODES[idx]
+                if pred(cand):
+                    chosen = cand
+                    matched = True
+                    break
+            if matched:
                 break
 
     # Deep copy so mutations never pollute module catalog

@@ -31,11 +31,16 @@ CHARACTER_NAMES = {
 }
 
 
+BUNDLED_FONT_PATH = Path(__file__).resolve().parent.parent / "godot_3d" / "assets" / "fonts" / "Poppins-Bold.ttf"
+
+
 def font(size):
     candidates = [
-        "C:/Windows/Fonts/mangal.ttf",
+        str(BUNDLED_FONT_PATH),
         "C:/Windows/Fonts/Nirmala.ttf",
         "C:/Windows/Fonts/NirmalaUI.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
     ]
     for path in candidates:
         if Path(path).exists():

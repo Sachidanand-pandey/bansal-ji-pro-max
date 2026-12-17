@@ -349,20 +349,42 @@ func _load_episode_from_json(path: String) -> Dictionary:
 	return data
 
 
+const UNIFORM_FONT_PATH := "res://assets/fonts/Poppins-Bold.ttf"
+
+
 func _create_font() -> Font:
-	var f := SystemFont.new()
-	f.font_names = PackedStringArray([
-		"Segoe UI",
-		"Nirmala UI",
-		"Noto Sans",
+	var emoji_fallback := SystemFont.new()
+	emoji_fallback.font_names = PackedStringArray([
+		"Noto Color Emoji",
+		"Segoe UI Emoji",
+		"Apple Color Emoji",
 		"Noto Sans Devanagari",
 		"Lohit Devanagari",
+		"Nirmala UI",
+	])
+	if FileAccess.file_exists(UNIFORM_FONT_PATH):
+		var font_bytes := FileAccess.get_file_as_bytes(UNIFORM_FONT_PATH)
+		if not font_bytes.is_empty():
+			var f := FontFile.new()
+			f.data = font_bytes
+			f.fallbacks = [emoji_fallback]
+			return f
+		var abs_font := ProjectSettings.globalize_path(UNIFORM_FONT_PATH)
+		var f2 := FontFile.new()
+		if f2.load_dynamic_font(abs_font) == OK:
+			f2.fallbacks = [emoji_fallback]
+			return f2
+	var sys := SystemFont.new()
+	sys.font_names = PackedStringArray([
+		"Poppins",
+		"Noto Sans",
+		"Segoe UI",
 		"Arial",
-		"Segoe UI Emoji",
 		"Noto Color Emoji",
+		"Segoe UI Emoji",
 		"DejaVu Sans",
 	])
-	return f
+	return sys
 
 
 func _init_episode_shots() -> void:

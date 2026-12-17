@@ -292,6 +292,69 @@ class PipelineUpdatesTest(unittest.TestCase):
             self.assertTrue((Path(td) / "ig.csv").exists())
             self.assertTrue((Path(td) / "ig.md").exists())
 
+    def test_uniform_bundled_font_used_everywhere(self) -> None:
+        bundled = ROOT / "godot_3d" / "assets" / "fonts" / "Poppins-Bold.ttf"
+        self.assertTrue(bundled.exists(), f"Missing bundled font: {bundled}")
+        self.assertGreater(bundled.stat().st_size, 50_000)
+
+        cov_font = cover_generator._load_bold_font(64)
+        vid_font = video_builder.font(36)
+        self.assertEqual(Path(cov_font.path).resolve(), bundled.resolve())
+        self.assertEqual(Path(vid_font.path).resolve(), bundled.resolve())
+
+        main_gd = (ROOT / "godot_3d" / "scripts" / "main.gd").read_text(encoding="utf-8")
+        self.assertIn("res://assets/fonts/Poppins-Bold.ttf", main_gd)
+        self.assertIn("FontFile.new()", main_gd)
+
+    def test_no_ai_ka_c_or_topic_repetition(self) -> None:
+        for text, _voice, _stamp in episode_3d_generator.GOLI_BOSS_ABSENT_BANTER:
+            self.assertNotIn("ai ka c", text.lower())
+            self.assertNotIn("bhatija", text.lower())
+
+        recent = [
+            "Subah 6 Baje Standup Call Ka Chakkar 😂 #mondayblues",
+            "Malik ka bhatija khud ko AI ka chomu samajhta hai 😂",
+            "MALIK KA BHATIJA AI KA C... 🤖😂",
+        ]
+        ep = cinematic_episodes.pick_cinematic_episode(
+            day_string="2026-12-18",
+            recent_titles=recent,
+            run_salt=3,
+        )
+        ep_blob = f"{ep['slug']} {ep['title']} {ep['youtube_title']} " + " ".join(s.get("text", "") for s in ep["shots"])
+        self.assertNotIn("ai ka c", ep_blob.lower())
+        self.assertNotIn("bhatija", ep_blob.lower())
+        self.assertNotEqual(
+            trending_seo.classify_episode_topic(title=ep["title"], yt_title=ep["youtube_title"], slug=ep["slug"])["primary"]["id"],
+            "monday_morning",
+        )
+
+        arc = episode_3d_generator._pick_non_repeating_arc("2026-12-18", recent_titles=recent, run_salt=3)
+        self.assertFalse(episode_3d_generator._contains_overused_ai_trope(arc))
+
+        fake_ai_payload = {
+            "choices": [{
+                "message": {
+                    "content": json.dumps({
+                        "title": "AI KA C... BHATIJA",
+                        "screen_title": "Malik ka bhatija AI ka chomu nikla 😂",
+                        "youtube_title": "Malik ka bhatija AI ka chomu #Shorts",
+                        "cover_text": "AI KA CHOMU",
+                        "bgm_mood": "chaos",
+                        "location": "office",
+                        "shots": [
+                            {"speaker": "goli", "text": "Malik ka bhatija AI ka C... matlab AI ka chomu hai!"}
+                            for _ in range(6)
+                        ],
+                    })
+                }
+            }]
+        }
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "", "GROQ_API_KEY": "fake-key", "OPENAI_API_KEY": ""}, clear=False), \
+             patch("scripts.episode_3d_generator._http_post_json", return_value=fake_ai_payload):
+            rejected = episode_3d_generator._try_generate_ai_episode("2026-12-18", recent_titles=recent)
+        self.assertIsNone(rejected)
+
 
 if __name__ == "__main__":
     unittest.main()

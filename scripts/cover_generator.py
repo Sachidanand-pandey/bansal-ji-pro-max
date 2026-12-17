@@ -52,9 +52,12 @@ def find_ffprobe_optional(ffmpeg_exe: str | None = None) -> str | None:
     return None
 
 
+BUNDLED_FONT_PATH = Path(__file__).resolve().parent.parent / "godot_3d" / "assets" / "fonts" / "Poppins-Bold.ttf"
+
+
 def _load_bold_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     candidates = [
-        "C:/Windows/Fonts/impact.ttf",
+        str(BUNDLED_FONT_PATH),
         "C:/Windows/Fonts/segoeuib.ttf",
         "C:/Windows/Fonts/arialbd.ttf",
         "C:/Windows/Fonts/NirmalaB.ttf",

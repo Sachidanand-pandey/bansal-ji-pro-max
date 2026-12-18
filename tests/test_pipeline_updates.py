@@ -15,6 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import render_3d_short
+import upload_facebook
 import upload_instagram
 import upload_youtube
 from scripts import cinematic_episodes, cover_generator, episode_3d_generator, ig_insights, natural_voice, shorts_algorithm, trending_seo, video_builder
@@ -460,6 +461,82 @@ class PipelineUpdatesTest(unittest.TestCase):
         self.assertIn("Indian Hinglish", sys_txt)
         self.assertIn("never American or British", sys_txt)
         self.assertEqual(payload["contents"][0]["parts"][0]["text"], mixed)
+
+    def test_facebook_reel_upload_and_token_exchange(self) -> None:
+        with patch.dict(os.environ, {"FB_PAGE_ACCESS_TOKEN": "", "FB_PAGE_ID": ""}, clear=False):
+            self.assertFalse(upload_facebook.has_facebook_credentials())
+            self.assertIsNone(upload_facebook.upload_facebook_reel_if_configured(ROOT / "nonexistent.mp4"))
+
+        calls: list[tuple[str, str, dict | None, bool]] = []
+
+        def fake_fb_http(url: str, method: str = "GET", form_data=None, raw_bytes=None, headers=None, timeout=120):
+            calls.append((method, url.split("?")[0], form_data, raw_bytes is not None))
+            if "oauth/access_token" in url:
+                return {"access_token": "long_user_tok"}
+            if "/me/accounts" in url:
+                return {
+                    "data": [
+                        {"id": "61597548788568", "name": "Malik Ji Pro Max", "access_token": "perm_page_tok_123"}
+                    ]
+                }
+            if method == "GET" and url.split("?")[0].endswith("/61597548788568"):
+                return {"id": "61597548788568", "name": "Malik Ji Pro Max"}
+            if url.endswith("/video_reels") and form_data and form_data.get("upload_phase") == "start":
+                return {
+                    "video_id": "fb_vid_999",
+                    "upload_url": "https://rupload.facebook.com/video-upload/v26.0/fb_vid_999",
+                }
+            if "rupload.facebook.com" in url:
+                return {"success": True}
+            if url.endswith("/video_reels") and form_data and form_data.get("upload_phase") == "finish":
+                return {"success": True}
+            if "fb_vid_999" in url:
+                return {"status": {"video_status": "ready"}}
+            return {}
+
+        with patch("upload_facebook._fb_http_json", side_effect=fake_fb_http):
+            tok_info = upload_facebook.exchange_for_permanent_page_token(
+                app_id="12345",
+                app_secret="sec",
+                short_user_token="short_tok",
+                page_id="61597548788568",
+            )
+            self.assertEqual(tok_info["page_id"], "61597548788568")
+            self.assertEqual(tok_info["page_access_token"], "perm_page_tok_123")
+
+            with tempfile.TemporaryDirectory() as td:
+                fake_mp4 = Path(td) / "short.mp4"
+                fake_mp4.write_bytes(b"ftypmp42" + b"\x00" * 1024)
+                ep_json = Path(td) / "ep.json"
+                ep_json.write_text(
+                    json.dumps(
+                        {
+                            "title": "SALARY SMS KAAND 😭",
+                            "screen_title": "1 tarikh ko salary ki jagah ye SMS aaya 😭",
+                            "shots": [{"speaker": "malik", "text": "Bank server down hai!"}],
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+                with patch.dict(
+                    os.environ,
+                    {"FB_PAGE_ID": "61597548788568", "FB_PAGE_ACCESS_TOKEN": "perm_page_tok_123"},
+                    clear=False,
+                ), patch("upload_facebook._ensure_1080x1920_mp4", return_value=fake_mp4), patch(
+                    "scripts.episode_3d_generator.record_upload_history"
+                ):
+                    vid_id = upload_facebook.upload_facebook_reel(fake_mp4, episode_json=ep_json)
+                self.assertEqual(vid_id, "fb_vid_999")
+
+        finish_calls = [c for c in calls if c[2] and c[2].get("upload_phase") == "finish"]
+        self.assertEqual(len(finish_calls), 1)
+        self.assertEqual(finish_calls[0][2]["video_state"], "PUBLISHED")
+        self.assertIn("Roz naya episode, follow karo", finish_calls[0][2]["description"])
+
+        wf_yml = (ROOT / ".github" / "workflows" / "daily_short.yml").read_text(encoding="utf-8")
+        self.assertIn("FB_PAGE_ID", wf_yml)
+        self.assertIn("FB_PAGE_ACCESS_TOKEN", wf_yml)
+        self.assertIn("--skip-facebook", wf_yml)
 
 
 if __name__ == "__main__":

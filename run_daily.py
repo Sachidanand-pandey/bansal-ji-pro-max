@@ -5,6 +5,11 @@ from pathlib import Path
 
 from render_3d_short import render_short
 from scripts.episode_3d_generator import resolve_episode_or_topic
+from upload_facebook import (
+    has_facebook_credentials,
+    has_facebook_reel_uploaded_today,
+    upload_facebook_reel_if_configured,
+)
 from upload_instagram import (
     has_graph_api_credentials,
     has_instagram_credentials,
@@ -41,10 +46,16 @@ def main() -> None:
     parser.add_argument("--skip-upload", action="store_true", help="Only generate & render MP4")
     parser.add_argument("--skip-youtube", action="store_true", help="Skip YouTube Shorts upload")
     parser.add_argument("--skip-instagram", action="store_true", help="Skip Instagram Reels upload")
+    parser.add_argument("--skip-facebook", action="store_true", help="Skip Facebook Page Reels upload")
     parser.add_argument(
         "--strict-instagram",
         action="store_true",
         help="Fail the run if Instagram upload errors after YouTube succeeds",
+    )
+    parser.add_argument(
+        "--strict-facebook",
+        action="store_true",
+        help="Fail the run if Facebook Page upload errors after YouTube succeeds",
     )
     parser.add_argument(
         "--skip-if-uploaded-today",
@@ -80,19 +91,24 @@ def main() -> None:
     mp4_path = ROOT / "output" / f"episode_3d_{args.date}.mp4"
     skip_youtube = args.skip_youtube
     skip_instagram = args.skip_instagram
+    skip_facebook = args.skip_facebook
     try:
         if args.skip_if_uploaded_today and not args.skip_upload:
             yt_done = skip_youtube or has_video_uploaded_today()
             ig_done = skip_instagram or not has_instagram_credentials() or has_reel_uploaded_today()
-            if yt_done and ig_done:
-                print("Today's Short & Reel are already uploaded; skipping duplicate scheduled run.")
+            fb_done = skip_facebook or not has_facebook_credentials() or has_facebook_reel_uploaded_today()
+            if yt_done and ig_done and fb_done:
+                print("Today's Short, IG Reel & FB Reel are already uploaded; skipping duplicate scheduled run.")
                 return
             if yt_done and not skip_youtube:
-                print("Today's YouTube Short is already uploaded; skipping YouTube and retrying Instagram.")
+                print("Today's YouTube Short is already uploaded; skipping YouTube and retrying remaining platforms.")
                 skip_youtube = True
             if ig_done and not skip_instagram and has_instagram_credentials():
                 print("Today's Instagram Reel is already uploaded; skipping Instagram.")
                 skip_instagram = True
+            if fb_done and not skip_facebook and has_facebook_credentials():
+                print("Today's Facebook Reel is already uploaded; skipping Facebook.")
+                skip_facebook = True
         elif args.one_youtube_per_day and not args.skip_upload and not skip_youtube:
             if has_video_uploaded_today():
                 print(
@@ -140,6 +156,16 @@ def main() -> None:
                 print(f"[Instagram] Warning: {ig_exc}", file=sys.stderr, flush=True)
         else:
             print("Skipping Instagram Reels upload (--skip-instagram).")
+
+        if not skip_facebook:
+            try:
+                upload_facebook_reel_if_configured(video_path=mp4_path)
+            except Exception as fb_exc:
+                if args.strict_facebook:
+                    raise
+                print(f"[Facebook] Warning: {fb_exc}", file=sys.stderr, flush=True)
+        else:
+            print("Skipping Facebook Page Reels upload (--skip-facebook).")
     except Exception as exc:
         print(f"\nDAILY PIPELINE ERROR: {exc}", file=sys.stderr)
         sys.exit(1)
